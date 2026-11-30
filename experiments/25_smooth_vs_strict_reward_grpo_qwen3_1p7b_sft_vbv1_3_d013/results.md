@@ -66,3 +66,7 @@ Training strict successes per 128 rollouts (mean of first 6 updates -> last 6; t
 
 ## Files
 `expt_v1/results/full_run_at1788/`: `analysis_e25.json` (all intervals and run summaries), `per_task_u48.csv`, `evals/summary_eval_*.json` (12 evaluations), `full/<lane>/log.jsonl`, `gate_report.json`, run manifests, launch scripts, rescore logs. Raw rollouts (4.8 GB) and checkpoints stay on skampere1 (`/lfs/skampere1/0/brando9/at1788/evals`, `/dfs/scratch1/brando9/at1788_ckpt`).
+
+## Dated check 11-29-2026: `job-1ca3e7a2` (optional fourth B seed)
+
+The three-seed result above is unchanged. A live check of `job-1ca3e7a2` on skampere1 at 20:59 America/Los_Angeles found the AT-3558 fourth B seed **stopped** (wrapper exit 124 at 11-25 22:49 America/Los_Angeles, no `RUN_DONE`, durable checkpoint only `ckpt_u008`, no evaluations). It was not cancelled here and a new fourth seed was not started. Details: [job_1ca3e7a2_status_11-29-2026.md](job_1ca3e7a2_status_11-29-2026.md).

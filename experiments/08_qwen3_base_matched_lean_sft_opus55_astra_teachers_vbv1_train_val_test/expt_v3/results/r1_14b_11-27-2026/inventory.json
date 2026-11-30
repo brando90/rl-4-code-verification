@@ -1,0 +1,497 @@
+{
+  "title": "SNAP GPU and disk inventory for experiment 08 version-3 14B relaunch",
+  "timezone": "America/Los_Angeles",
+  "queried_at": "2026-11-29T21:06:00-08:00",
+  "observer": "Grok Bot, from Brando's Mac via existing SNAP ControlMaster sockets (no new whale login, no Duo)",
+  "method": "nvidia-smi query + compute-apps + ps owners; sherlockctl exec 'squeue -u brando9' (no Duo)",
+  "primary_snapshot": "2026-11-29T21:06:00-08:00 device rows (uuid query); compute-apps refreshed 21:07",
+  "earlier_snapshots": [
+    {
+      "at": "2026-11-29T20:57:00-08:00",
+      "note": "skampere3 GPU 4 still occupied by alexspan pid 3336621 (12,508 MiB); GPUs 5-7 idle."
+    },
+    {
+      "at": "2026-11-29T21:05:00-08:00",
+      "note": "skampere3 GPU 4 had become exclusive-idle; still only 4 of 8 B200s free."
+    }
+  ],
+  "hosts": {
+    "skampere3": {
+      "devices": [
+        {
+          "index": 0,
+          "uuid": "GPU-d2b20a67-f975-dadf-d7fc-2e2d7d57a79d",
+          "name": "NVIDIA B200",
+          "total_mib": 183359,
+          "used_mib": 154240,
+          "free_mib": 28392,
+          "utilization": 0
+        },
+        {
+          "index": 1,
+          "uuid": "GPU-603974b5-3f52-99dd-44a8-321490694235",
+          "name": "NVIDIA B200",
+          "total_mib": 183359,
+          "used_mib": 154946,
+          "free_mib": 27686,
+          "utilization": 98
+        },
+        {
+          "index": 2,
+          "uuid": "GPU-d781dd11-80f3-8979-073a-4248052fe3f6",
+          "name": "NVIDIA B200",
+          "total_mib": 183359,
+          "used_mib": 47124,
+          "free_mib": 135508,
+          "utilization": 99
+        },
+        {
+          "index": 3,
+          "uuid": "GPU-367818bd-ffe9-1a17-7640-8f232ea2622e",
+          "name": "NVIDIA B200",
+          "total_mib": 183359,
+          "used_mib": 154248,
+          "free_mib": 28384,
+          "utilization": 0
+        },
+        {
+          "index": 4,
+          "uuid": "GPU-9b167139-7ecf-47bd-e09d-27a60c24783f",
+          "name": "NVIDIA B200",
+          "total_mib": 183359,
+          "used_mib": 0,
+          "free_mib": 182632,
+          "utilization": 0
+        },
+        {
+          "index": 5,
+          "uuid": "GPU-e7551271-928d-689f-5095-a60da72fc720",
+          "name": "NVIDIA B200",
+          "total_mib": 183359,
+          "used_mib": 0,
+          "free_mib": 182632,
+          "utilization": 0
+        },
+        {
+          "index": 6,
+          "uuid": "GPU-49ced701-4696-492c-dd56-ace9e3e4b67e",
+          "name": "NVIDIA B200",
+          "total_mib": 183359,
+          "used_mib": 0,
+          "free_mib": 182632,
+          "utilization": 0
+        },
+        {
+          "index": 7,
+          "uuid": "GPU-a5c7f7bc-a809-c60f-64a9-cbe06d425df5",
+          "name": "NVIDIA B200",
+          "total_mib": 183359,
+          "used_mib": 0,
+          "free_mib": 182632,
+          "utilization": 0
+        }
+      ],
+      "apps": [
+        {
+          "uuid": "GPU-d2b20a67-f975-dadf-d7fc-2e2d7d57a79d",
+          "pid": 1545392,
+          "process_name": "VLLM::Worker_TP0",
+          "used_mib": 154224,
+          "user": "srivats+",
+          "cmd": "VLLM::Worker_TP0",
+          "started": "2026-11-24 17:45:35 America/Los_Angeles"
+        },
+        {
+          "uuid": "GPU-603974b5-3f52-99dd-44a8-321490694235",
+          "pid": 3167977,
+          "process_name": "python3",
+          "used_mib": 154932,
+          "user": "alexspan",
+          "cmd": "recon_train_lora.py Qwen2.5-7B-Instruct",
+          "started": "2026-11-29 16:51:16 America/Los_Angeles"
+        },
+        {
+          "uuid": "GPU-d781dd11-80f3-8979-073a-4248052fe3f6",
+          "pid": 3332768,
+          "process_name": "python",
+          "used_mib": 47110,
+          "user": "rschaef",
+          "cmd": "poisonpt/train.py awc-d8-ot1-lr0.008-s0",
+          "started": "2026-11-29 20:51:29 America/Los_Angeles"
+        },
+        {
+          "uuid": "GPU-367818bd-ffe9-1a17-7640-8f232ea2622e",
+          "pid": 1545394,
+          "process_name": "VLLM::Worker_TP1",
+          "used_mib": 154232,
+          "user": "srivats+",
+          "cmd": "VLLM::Worker_TP1",
+          "started": "2026-11-24 17:45:35 America/Los_Angeles"
+        }
+      ],
+      "disk": {
+        "path": "/lfs/skampere3/0",
+        "size": "84T",
+        "used": "79T",
+        "avail": "870G",
+        "use_pct": "99%"
+      },
+      "exclusive_idle_gpus": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "skampere2": {
+      "devices": [
+        {
+          "index": 0,
+          "uuid": "GPU-8f1f5d5f-90e1-52c9-e4f5-5f597fd007cd",
+          "name": "NVIDIA H200",
+          "total_mib": 143771,
+          "used_mib": 142582,
+          "free_mib": 575,
+          "utilization": 0
+        },
+        {
+          "index": 1,
+          "uuid": "GPU-67e360c9-5174-e4c6-e701-fc9f64ebf5ed",
+          "name": "NVIDIA H200",
+          "total_mib": 143771,
+          "used_mib": 93165,
+          "free_mib": 49992,
+          "utilization": 100
+        },
+        {
+          "index": 2,
+          "uuid": "GPU-eeb03279-21ec-4141-fc25-4ca2003a4eee",
+          "name": "NVIDIA H200",
+          "total_mib": 143771,
+          "used_mib": 25589,
+          "free_mib": 117568,
+          "utilization": 100
+        },
+        {
+          "index": 3,
+          "uuid": "GPU-ebef7ee4-d6cc-6572-7e46-ebde1a8e4fb1",
+          "name": "NVIDIA H200",
+          "total_mib": 143771,
+          "used_mib": 118795,
+          "free_mib": 24362,
+          "utilization": 90
+        },
+        {
+          "index": 4,
+          "uuid": "GPU-d040097c-ad5e-bd3b-6e43-8ec396c65c89",
+          "name": "NVIDIA H200",
+          "total_mib": 143771,
+          "used_mib": 125215,
+          "free_mib": 17942,
+          "utilization": 87
+        },
+        {
+          "index": 5,
+          "uuid": "GPU-7cc58f63-1fda-ed17-3af3-a0c659675257",
+          "name": "NVIDIA H200",
+          "total_mib": 143771,
+          "used_mib": 19439,
+          "free_mib": 123718,
+          "utilization": 100
+        },
+        {
+          "index": 6,
+          "uuid": "GPU-f51c6f9f-41de-ab1c-f252-1cdd03bb7be9",
+          "name": "NVIDIA H200",
+          "total_mib": 143771,
+          "used_mib": 89049,
+          "free_mib": 54108,
+          "utilization": 100
+        },
+        {
+          "index": 7,
+          "uuid": "GPU-fad2ed61-7b71-aaf4-66cd-73329e45e28f",
+          "name": "NVIDIA H200",
+          "total_mib": 143771,
+          "used_mib": 106825,
+          "free_mib": 36332,
+          "utilization": 100
+        }
+      ],
+      "apps": [
+        {
+          "uuid": "GPU-8f1f5d5f-90e1-52c9-e4f5-5f597fd007cd",
+          "pid": 80601,
+          "process_name": "VLLM::EngineCore",
+          "used_mib": 124240,
+          "user": "ericc27",
+          "started": "2026-11-25 15:13:18 America/Los_Angeles"
+        },
+        {
+          "uuid": "GPU-8f1f5d5f-90e1-52c9-e4f5-5f597fd007cd",
+          "pid": 965254,
+          "process_name": "python",
+          "used_mib": 8190,
+          "user": "ericc27",
+          "cmd": "expk.m1svc --port 8703",
+          "started": "2026-11-25 16:23:28 America/Los_Angeles"
+        },
+        {
+          "uuid": "GPU-8f1f5d5f-90e1-52c9-e4f5-5f597fd007cd",
+          "pid": 3845765,
+          "process_name": "python",
+          "used_mib": 10130,
+          "user": "ericc27",
+          "cmd": "expk.m1svc --port 8704",
+          "started": "2026-11-25 22:01:09 America/Los_Angeles"
+        },
+        {
+          "uuid": "GPU-67e360c9-5174-e4c6-e701-fc9f64ebf5ed",
+          "pid": 1521093,
+          "process_name": "python",
+          "used_mib": 93140,
+          "user": "rschaef",
+          "cmd": "tokeval/train.py superbpe262k-d32-s0",
+          "started": "2026-11-29 19:48:43 America/Los_Angeles"
+        },
+        {
+          "uuid": "GPU-eeb03279-21ec-4141-fc25-4ca2003a4eee",
+          "pid": 624549,
+          "process_name": "python",
+          "used_mib": 25542,
+          "user": "ericc27",
+          "cmd": "expk.rl2 t2_control",
+          "started": "2026-11-25 22:28:34 America/Los_Angeles"
+        },
+        {
+          "uuid": "GPU-ebef7ee4-d6cc-6572-7e46-ebde1a8e4fb1",
+          "pid": 624550,
+          "process_name": "python",
+          "used_mib": 118748,
+          "user": "ericc27",
+          "cmd": "expk.rl2 t2_control",
+          "started": "2026-11-25 22:28:34 America/Los_Angeles"
+        },
+        {
+          "uuid": "GPU-d040097c-ad5e-bd3b-6e43-8ec396c65c89",
+          "pid": 624559,
+          "process_name": "python",
+          "used_mib": 57038,
+          "user": "ericc27",
+          "cmd": "expk.rl2 t2_fixed",
+          "started": "2026-11-25 22:28:34 America/Los_Angeles"
+        },
+        {
+          "uuid": "GPU-7cc58f63-1fda-ed17-3af3-a0c659675257",
+          "pid": 624561,
+          "process_name": "python",
+          "used_mib": 46130,
+          "user": "ericc27",
+          "cmd": "expk.rl2 t2_fixed",
+          "started": "2026-11-25 22:28:34 America/Los_Angeles"
+        },
+        {
+          "uuid": "GPU-f51c6f9f-41de-ab1c-f252-1cdd03bb7be9",
+          "pid": 3722448,
+          "process_name": "python",
+          "used_mib": 89040,
+          "user": "rschaef",
+          "cmd": "tokeval/train.py bpescaled-d32-s0",
+          "started": "2026-11-29 15:57:11 America/Los_Angeles"
+        },
+        {
+          "uuid": "GPU-fad2ed61-7b71-aaf4-66cd-73329e45e28f",
+          "pid": 3722850,
+          "process_name": "python",
+          "used_mib": 106816,
+          "user": "rschaef",
+          "cmd": "tokeval/train.py bpescaled-d36-s0",
+          "started": "2026-11-29 15:57:12 America/Los_Angeles"
+        }
+      ],
+      "disk": {
+        "path": "/lfs/skampere2/0",
+        "size": "56T",
+        "used": "42T",
+        "avail": "12T",
+        "use_pct": "79%"
+      },
+      "exclusive_idle_gpus": [],
+      "note": "GPU 4/5 memory was moving during the 20:57-21:07 window; foreign PIDs remained."
+    },
+    "skampere1": {
+      "devices": [
+        {
+          "index": 0,
+          "uuid": "GPU-4a898d48-860a-9abc-bda7-59057400018e",
+          "name": "NVIDIA A100-SXM4-80GB",
+          "total_mib": 81920,
+          "used_mib": 19325,
+          "free_mib": 61828,
+          "utilization": 94
+        },
+        {
+          "index": 1,
+          "uuid": "GPU-d0c5c290-bea0-6d04-1751-91ec2527da30",
+          "name": "NVIDIA A100-SXM4-80GB",
+          "total_mib": 81920,
+          "used_mib": 10015,
+          "free_mib": 71139,
+          "utilization": 23
+        },
+        {
+          "index": 2,
+          "uuid": "GPU-e98e645a-d860-3666-a80b-2cea81363c51",
+          "name": "NVIDIA A100-SXM4-80GB",
+          "total_mib": 81920,
+          "used_mib": 19371,
+          "free_mib": 61782,
+          "utilization": 57
+        },
+        {
+          "index": 3,
+          "uuid": "GPU-e84fe984-b611-073b-53b2-de8eb53ac36c",
+          "name": "NVIDIA A100-SXM4-80GB",
+          "total_mib": 81920,
+          "used_mib": 19625,
+          "free_mib": 61528,
+          "utilization": 95
+        },
+        {
+          "index": 4,
+          "uuid": "GPU-97f40e03-59dd-83e1-8de4-52f2fdb5839e",
+          "name": "NVIDIA A100-SXM4-80GB",
+          "total_mib": 81920,
+          "used_mib": 19345,
+          "free_mib": 61808,
+          "utilization": 95
+        },
+        {
+          "index": 5,
+          "uuid": "GPU-579425f1-a901-99fc-f0c8-f1100a713892",
+          "name": "NVIDIA A100-SXM4-80GB",
+          "total_mib": 81920,
+          "used_mib": 19207,
+          "free_mib": 61946,
+          "utilization": 94
+        },
+        {
+          "index": 6,
+          "uuid": "GPU-030a1de4-d323-e947-aaf2-804435744526",
+          "name": "NVIDIA A100-SXM4-80GB",
+          "total_mib": 81920,
+          "used_mib": 19525,
+          "free_mib": 61628,
+          "utilization": 94
+        },
+        {
+          "index": 7,
+          "uuid": "GPU-71a581cf-2704-6ea4-2c9e-423a07a674da",
+          "name": "NVIDIA A100-SXM4-80GB",
+          "total_mib": 81920,
+          "used_mib": 23441,
+          "free_mib": 57712,
+          "utilization": 99
+        }
+      ],
+      "apps": [
+        {
+          "uuid": "GPU-4a898d48-860a-9abc-bda7-59057400018e",
+          "pid": 848385,
+          "user": "rschaef",
+          "cmd": "_sample_arm.py qwen he T0.25 shard 3"
+        },
+        {
+          "uuid": "GPU-d0c5c290-bea0-6d04-1751-91ec2527da30",
+          "pid": 1805037,
+          "user": "brando9",
+          "cmd": "zip-mix Exp04 v2 train.py (claimed by Zip-Mix, do not touch)",
+          "used_mib": 1732
+        },
+        {
+          "uuid": "GPU-d0c5c290-bea0-6d04-1751-91ec2527da30",
+          "pid": 2503002,
+          "user": "rschaef",
+          "cmd": "rws_official python",
+          "used_mib": 8118
+        },
+        {
+          "uuid": "GPU-e98e645a-d860-3666-a80b-2cea81363c51",
+          "pid": 3706310,
+          "user": "rschaef",
+          "cmd": "_sample_arm.py qwen he T0.25 shard 2"
+        },
+        {
+          "uuid": "GPU-e84fe984-b611-073b-53b2-de8eb53ac36c",
+          "pid": 2159730,
+          "user": "rschaef",
+          "cmd": "_sample_arm.py qwen gpqa T0.4 shard 5"
+        },
+        {
+          "uuid": "GPU-97f40e03-59dd-83e1-8de4-52f2fdb5839e",
+          "pid": 13499,
+          "user": "rschaef",
+          "cmd": "_sample_arm.py qwen gpqa T0.4 shard 4"
+        },
+        {
+          "uuid": "GPU-579425f1-a901-99fc-f0c8-f1100a713892",
+          "pid": 3174541,
+          "user": "rschaef",
+          "cmd": "_sample_arm.py qwen he T0.25 shard 1"
+        },
+        {
+          "uuid": "GPU-030a1de4-d323-e947-aaf2-804435744526",
+          "pid": 884637,
+          "user": "rschaef",
+          "cmd": "_sample_arm.py qwen gpqa T0.25 shard 0"
+        },
+        {
+          "uuid": "GPU-71a581cf-2704-6ea4-2c9e-423a07a674da",
+          "pid": 2326771,
+          "user": "rschaef",
+          "cmd": "_sample_arm.py qwen he T0.25 shard 0"
+        }
+      ],
+      "disk": {
+        "path": "/lfs/skampere1/0",
+        "size": "56T",
+        "used": "46T",
+        "avail": "7.6T",
+        "use_pct": "86%"
+      },
+      "exclusive_idle_gpus": []
+    }
+  },
+  "sherlock_squeue_brando9": {
+    "queried_at": "2026-11-29T20:56:00-08:00",
+    "route": "sherlockctl (no Duo)",
+    "jobs": [
+      {
+        "jobid": "54133409_[0-11]",
+        "partition": "gpu",
+        "name": "jr1-e07",
+        "user": "brando9",
+        "state": "PD",
+        "reason": "None",
+        "owner_note": "Antigravity unified-training Exp 07. Do not cancel or resubmit."
+      },
+      {
+        "jobid": "48402562",
+        "partition": "service",
+        "name": "sherlock-agent-bridge",
+        "user": "brando9",
+        "state": "R",
+        "nodelist": "sh03-01n70",
+        "time": "11:56:38",
+        "owner_note": "sherlockctl runner. Do not cancel."
+      }
+    ],
+    "absent": "No ub9sc xf-* or Exp 08 v28 Gemma smoke jobs were in the queue at this check. They were not cancelled here.",
+    "r1_eligibility": "Sherlock H100_SXM5 / L40S are not eligible for R1 (plan requires exclusive 8x B200 or 8x H200; A100-80GB and other classes are refused)."
+  },
+  "dfs_scratch": {
+    "scratch0": "73T used, 0 avail, 100%",
+    "scratch1": "78T used, 4.2G avail, 100%",
+    "note": "Work stays under /lfs/<host>/0/brando9, never AFS/DFS home."
+  }
+}

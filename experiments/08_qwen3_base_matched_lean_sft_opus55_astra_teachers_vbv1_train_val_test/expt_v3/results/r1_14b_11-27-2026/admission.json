@@ -1,0 +1,26 @@
+{
+  "title": "admit_node result for experiment 08 version-3 14B rungs",
+  "timezone": "America/Los_Angeles",
+  "evaluated_at": "2026-11-29T21:07:00-08:00",
+  "script": "experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v3/r1_14b_memory_budget_11-27-2026.py",
+  "inventory_source": "results/r1_14b_11-27-2026/inventory.json primary snapshot",
+  "result": {
+    "admitted": false,
+    "host": null,
+    "kind": null,
+    "gpus": [],
+    "min_free_mib": null,
+    "planning_peak_gib": 73.18,
+    "planning_peak_is_upper_bound": false,
+    "launch_env": {
+      "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+    },
+    "reasons": [
+      "skampere3: gpu 0: foreign compute pid [1545392]; gpu 1: foreign compute pid [3167977]; gpu 2: foreign compute pid [3332768]; gpu 3: foreign compute pid [1545394]",
+      "skampere2: gpu 0: foreign compute pid [80601, 965254, 3845765]; gpu 1: foreign compute pid [1521093]; gpu 2: foreign compute pid [624549]; gpu 3: foreign compute pid [624550]; gpu 4: foreign compute pid [624559]; gpu 5: foreign compute pid [624561]; gpu 6: foreign compute pid [3722448]; gpu 7: foreign compute pid [3722850]",
+      "skampere1: A100-80GB is refused for this tensor-parallel 14B rank: the 73.18 GiB planning peak is not an upper bound, so an 80 GB card has no safe margin"
+    ]
+  },
+  "decision": "NOT LAUNCHED",
+  "why": "admit_node returned admitted=false. skampere3 had only four exclusive idle B200s (GPUs 4-7; GPUs 0-3 held by srivats+, alexspan, rschaef). skampere2 had zero exclusive idle H200s (ericc27 and rschaef on all eight). skampere1 A100-80GB is refused by the plan. Locked PROTOCOL.md, frozen forecast, and the 12,960 measured cells were not touched. No agent-sync launch claim was posted for R1 because no job was started."
+}
