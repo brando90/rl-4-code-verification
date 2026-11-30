@@ -23,6 +23,10 @@ RUNS=runs; [ "${SMOKE:-0}" = 1 ] && RUNS=runs_smoke
 MODEL=$EXP/$RUNS/$RUN/hf; OUT=$EXP/gen/$L
 grep -q '"status": "COMPLETE"' $EXP/$RUNS/$RUN/result.json || { echo "training $RUN not COMPLETE"; exit 5; }
 mkdir -p $OUT $EXP/cache
+# Gemma-3 4B is Gemma3ForConditionalGeneration: vLLM needs the image/processor configs next to the weights, and the trainer export
+# (save_pretrained + tokenizer) leaves them out. Copy them from the pinned base snapshot (AT-3575, 11-30-2026). The 1B is text-only.
+case $RUN in gemma4b*) BASE4B=$SCRATCH/.huggingface/models--unsloth--gemma-3-4b-pt/snapshots/52aba93981c6ad7712b030eb6dd496ece1d279d6
+  for f in preprocessor_config.json processor_config.json; do [ -e $MODEL/$f ] || cp -L $BASE4B/$f $MODEL/$f; done;; esac
 for k in $(env | cut -d= -f1 | grep -E 'API_KEY|AUTH_TOKEN|ACCESS_TOKEN|BEARER_TOKEN' || true); do unset $k; done
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader | tee $OUT/gpu.txt
 # Driver 550 is CUDA 12.4 and the image is CUDA 13.0: try the image's forward-compat libcuda first, then the host's.
@@ -35,7 +39,7 @@ echo "ldenv=$LDENV" | tee -a $OUT/gpu.txt
 FAMILY=llama3; case $RUN in gemma*) FAMILY=gemma3;; esac
 if [ $FAMILY = llama3 ]; then STOPS="--stop-token <|eot_id|> --stop-token <|end_of_text|>"; else STOPS="--stop-token <end_of_turn> --stop-token <eos>"; fi
 GENARGS="--samples 8 --max-tokens 12288"
-if [ "${SMOKE:-0}" = 1 ]; then head -3 $IDS > $OUT/smoke_ids.txt; IDS=$OUT/smoke_ids.txt; GENARGS="--samples 2 --max-tokens 1024"; fi
+if [ "${SMOKE:-0}" = 1 ]; then head -3 $IDS > $OUT/smoke_ids.txt; IDS=$OUT/smoke_ids.txt; GENARGS="--samples 2 --max-tokens ${SMOKE_MAXTOK:-1024}"; fi
 T0=$(date +%s)
 apptainer exec --nv -B /scratch,/home/groups --env PYTHONPATH=$G/src,VERIBENCH_ROOT=$G/external/veribench,HF_HUB_OFFLINE=1,TOKENIZERS_PARALLELISM=false,OMP_NUM_THREADS=4,VLLM_WORKER_MULTIPROC_METHOD=spawn,FLASHINFER_WORKSPACE_BASE=$EXP/cache/flashinfer,XDG_CACHE_HOME=$EXP/cache,VLLM_CACHE_ROOT=$EXP/cache/vllm,TRITON_CACHE_DIR=$EXP/cache/triton,HF_HOME=$EXP/cache/hf$LDENV \
   $SIF python3 -m rl4cv.veribench.generate --pack $B/run/validation_pack --task-ids $IDS --model $MODEL --label $L \
