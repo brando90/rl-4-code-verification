@@ -18,9 +18,13 @@ Smoke = 4 steps over the 8 longest examples (longest 17,221 tokens first), so pe
 - 4B (53779926): FAILED, exit 1 after 45 s. Cause ours: the export is Gemma3ForConditionalGeneration, and vLLM looks for preprocessor_config.json next to the weights; trainer export (save_pretrained plus tokenizer) does not write it (`OSError: Can't load image processor for .../runs_smoke/gemma4b_s20260830/hf`).
 - Fix (no change to train_v28.py, whose hash is pinned in prepare_receipt.json): gen_v28.sbatch copies preprocessor_config.json and processor_config.json from the pinned base snapshot into the export dir for gemma4b runs; SMOKE_MAXTOK (default 1024) lets the smoke use a longer cap. Resubmitted on Sherlock 11-30-2026 08:56 with SMOKE_MAXTOK=4096: 4B gen 54186495, 1B gen 54186499 (labels *_mt4096). Pending in the queue when this was written.
 
+## Update 11-30-2026 10:10: generation smokes after the fix (4,096-token cap, 3 tasks x 2 samples, 4-step checkpoints)
+- 4B gen 54186495: COMPLETED exit 0 in 3:10. vLLM resolves Gemma3ForConditionalGeneration and loads the export (the processor-file fix works). 6/6 cells, 18,755 tokens, 110 tok/s; finish stop 2, length 4 (truncated at 4,096). The one 1-token stop cell has no Lean block.
+- 1B gen 54186499: COMPLETED exit 0 in 1:47. 6/6 cells, 17,371 tokens, 197 tok/s; finish stop 5, length 1.
+- Reading: both exports load in vLLM and generations do stop on `<end_of_turn>`/`<eos>` (2/6 for the 4B, 5/6 for the 1B). With only 4 smoke steps the base models often run past 4,096 tokens, so the stop rate here is a plumbing check, not a quality measure.
+
 ## Open choice: keep all 1315 rows or drop the 2 long ones
 The 4B fits at the 17,221-token worst case with sdpa: 47.97 GiB GPU peak of 80 GB, host RAM 107 of 128 GB. Recommendation: keep all 1315 rows (nothing in memory forces dropping the 2 long ones). The tight resource is host RAM for the 4B (107 of 128 GB); give real runs the 128 GB request or more.
 
 ## Still open
-- 4B vLLM load and stop-finish rate: jobs 54186495 and 54186499.
-- Eager 4B was not shown to fit; not required.
+- Nothing blocking. 4B eager was not shown to fit; not required.
