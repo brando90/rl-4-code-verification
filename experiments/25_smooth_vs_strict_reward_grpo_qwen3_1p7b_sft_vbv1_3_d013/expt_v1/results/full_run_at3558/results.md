@@ -1,6 +1,6 @@
 # Exp 25, fourth seed of arm B (AT-3558): launch record and B seed 2 stall check
 
-**Dated 11-25-2026 10:55 PST (ub9sc, for Brando).** Status: **RUNNING, no result yet.** Harness: none (Slurm-free local lane on skampere1 with the repo's own `lane.sh` / `eval_local.sh`; no agent harness, no model API). Model: Qwen3-1.7B Lean SFT start checkpoint `step_658_float16` (Exp 08), fp16 trainer. DT label: no DT (local Lean strict pass@1 on the VeriBench v1 validation split, D-013).
+**Dated 11-25-2026 10:55 PST (ub9sc, for Brando).** Status: superseded by `results_11-30-2026.md` (final result); the text below is the 11-25 launch record. Harness: none (Slurm-free local lane on skampere1 with the repo's own `lane.sh` / `eval_local.sh`; no agent harness, no model API). Model: Qwen3-1.7B Lean SFT start checkpoint `step_658_float16` (Exp 08), fp16 trainer. DT label: no DT (local Lean strict pass@1 on the VeriBench v1 validation split, D-013).
 
 ## Launch record
 - 11-25-2026 10:49 PST: arm B (smooth reward), seed 3, 48 updates, lr 5e-6, same flags as AT-2925 (`full_run_at2925/full_run5.sh`), one lane on skampere1 GPU 3 (the only A100 with 0 MiB used at 10:46; the other 7 carry other users' jobs and were not touched).
