@@ -104,4 +104,4 @@ Ranked Probability Score (RPS), cross-entropy / calibration error (CE), and tota
 
 ## QA note (12-01-2026)
 
-Independent read-only QA of this register (Claude Opus 5.5 via Claude Code on Stanford Claude, 4 narrow passes, plus a partial Codex gpt-6-astra pass, no DT): the cited commits, tags, D-113/D-114 and the R1 to R6 blockers match the repo. The statements about 12-01-2026 GPU occupancy and the expired Valkyrie login rest on Brando's host check, with no committed receipt.
+Independent read-only QA of this register (Claude Opus 5.5 via Claude Code on Stanford Claude, 4 narrow passes, plus a partial Codex gpt-6-astra pass and a medium-effort Antigravity CLI (Gemini 4 Carbon) review of the fixes, no DT): the cited commits, tags, D-113/D-114 and the R1 to R6 blockers match the repo. The statements about 12-01-2026 GPU occupancy and the expired Valkyrie login rest on Brando's host check, with no committed receipt.
