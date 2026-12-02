@@ -19,7 +19,7 @@
 - **Input verification (all passed before replay):**
   - `per_cell_e07.jsonl.gz` SHA-256 `f064c3951860cf4d88879e7c3b81ec42c8b42780923c61198c71f98dc6463a4d` (164 systems × 424 tasks = 69,536 measured entries, 1 inconsistent entry).
   - `analysis_e07.json` SHA-256 `16d551328ab9aedaad399f50fd4d59cf12759e0b377c8040d063dd5ef2c5b3f5`.
-  - `expt_v1/forecasts/e14_forecast.json` SHA-256 `33de7cd2268f60ed4d4d828d6eec7f5c5b79a9ce457cc8da881f5d54dc706890` (`verify_forecast == True`).
+  - `expt_v1/forecasts/e14_forecast.json` forecast freeze hash `33de7cd2268f60ed4d4d828d6eec7f5c5b79a9ce457cc8da881f5d54dc706890` (recorded at freeze in commit `9c421666`; the file's own SHA-256 is `3a5c4c18…2d24d2d`, unchanged since that commit) (`verify_forecast == True`).
   - Locked `PROTOCOL.md`, `expt_v1/analyze_e14.py`, `results.md`, and `expt_v1/results/` were not modified.
 
 ---
