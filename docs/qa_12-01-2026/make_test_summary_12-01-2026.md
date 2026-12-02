@@ -13,7 +13,7 @@
 | Venv setup on fresh `main` clone (`a27c62cd`) | Passed | Failed | Skipped | Errors | Subtests passed | Wall time (25-min cap) | Exit code | Full log |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | **`-e ".[dev]"` + `scipy==1.18.1` + `psutil==7.2.2`** (`numpy==2.5.5`, `pytest==9.2.0`, `pyyaml==6.0.4`) | **1,415** | **3** | **67** | **0** | **6** | **135.33 s (complete)** | `1` | [`make_test_12-01-2026.log`](make_test_12-01-2026.log) |
-| Strict `-e ".[dev]"` only (`pyproject.toml` at `a27c62cd` omitted `scipy`, `psutil`; HEAD `903658ba` adds them to the dev extras and a plain `.[dev]` run at HEAD has not been repeated) | `0` | `0` | `12` | `78` | `0` | `5.35 s` (collection abort) | `2` | [`make_test_strict_dev_12-01-2026.log`](make_test_strict_dev_12-01-2026.log) |
+| Strict `-e ".[dev]"` only (`pyproject.toml` at `a27c62cd` omitted `scipy`, `psutil`; commit `903658ba` adds them to the dev extras and a plain `.[dev]` run at HEAD has not been repeated) | `0` | `0` | `12` | `78` | `0` | `5.35 s` (collection abort) | `2` | [`make_test_strict_dev_12-01-2026.log`](make_test_strict_dev_12-01-2026.log) |
 
 ---
 
