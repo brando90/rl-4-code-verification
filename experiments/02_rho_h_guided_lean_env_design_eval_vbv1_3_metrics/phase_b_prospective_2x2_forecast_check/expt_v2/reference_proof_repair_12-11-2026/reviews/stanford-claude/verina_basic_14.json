@@ -1,0 +1,13 @@
+{
+  "task": "verina_basic_14",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "s = \"zebra\" (test.json); precond is True, checked in Lean via `example : containsZ_precond \"zebra\" := trivial`.",
+  "postcond_nontrivial": "Refuted wrong values by decide: ¬ containsZ_postcond \"hello\" true trivial and ¬ containsZ_postcond \"zebra\" false trivial; expected containsZ_postcond \"hello\" false holds. verify.py: unexpected refuted 5/5.",
+  "spec_vs_description": "Matches: postcond says (∃ x ∈ s.toList, x = 'z' ∨ x = 'Z') ↔ result, exactly 'true iff string contains z or Z'; precond True matches 'no preconditions'.",
+  "issues": ["Note: repaired file is byte-identical to the original (sha256 d277ab86...); the original proof `unfold containsZ containsZ_postcond; simp_all` already compiles under Lean 4.22.0, so no repair was actually made. Only linter warnings (unused variables) emitted."]
+}

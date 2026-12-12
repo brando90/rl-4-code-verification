@@ -1,0 +1,81 @@
+{
+  "task": "verina_basic_68",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean-checked: LinearSearch_precond #[1, 3, 5, 7, 9] 5 := by trivial. The precondition is True for every array and target. All five test inputs have checked witnesses.",
+  "postcond_nontrivial": "Lean-checked: the first test input satisfies the postcondition at expected result 2 and refutes unexpected result 1. Independently proved all 5 expected postconditions and all 15 unexpected-result negations using simp [LinearSearch_postcond, Nat.forall_lt_succ]; nonvacuity.lean compiles with exit 0. Duplicate-array tests also refute later matching indices, checking first-occurrence minimality.",
+  "spec_vs_description": "Matches description.txt: result is bounded by array size; it is either the size or a matching index; all earlier indices are nonmatching. Thus a present target yields its first occurrence and an absent target yields the size. True imposes no input restrictions, as requested.",
+  "issues": [
+    "Cross-check tooling limitation, not a proof defect: verify.py returns PASS=true although its nonvacuity compilation exits 1 (5/5 preconditions, 2/5 expected postconditions, 8/10 unexpected refutations reported successful). Reproducing its tactics leaves bounded universal/existential goals unsolved. Independent explicit bounded-quantifier simplification proves all 25 checks with exit 0."
+  ],
+  "evidence": {
+    "frozen": "diff -u returned exit 0 with no output; entire files are byte-identical, including statement, precondition, implementation and postcondition. No repair changes are present.",
+    "sha256": "0a09eb9da58adb9d945c4100706e92921c5bb50eb1ee221b777f983e0275955c",
+    "cheats": "Full source inspected. No forbidden mechanisms, checking-weakening options, core-name shadowing, specification redefinitions, or declaration tricks found. Existing @[reducible, simp] attributes on the precondition and postcondition are unchanged and sound; no global simp additions. Contradiction is used only to discharge impossible local case branches, not an inconsistent top-level assumption.",
+    "axioms_declarations": [
+      "LinearSearch_spec_satisfied"
+    ],
+    "axioms_main_output": "'LinearSearch_spec_satisfied' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "robustness": "Clean byte-identical scratch copy compiled with Lean 4.22.0, exit 0. Source imports only Mathlib and contains no path-dependent commands. lean --deps resolved only toolchain Init.olean and the specified external project Mathlib.olean, both outside at3834. No dependency on other at3834 files found. Original and repaired bytes rechecked unchanged after review.",
+    "cross_check": {
+      "task": "verina_basic_68",
+      "task_lean_sha256": "0a09eb9da58adb9d945c4100706e92921c5bb50eb1ee221b777f983e0275955c",
+      "orig_sha256": "0a09eb9da58adb9d945c4100706e92921c5bb50eb1ee221b777f983e0275955c",
+      "frozen_regions_identical": true,
+      "forbidden_tokens_found": [],
+      "compile": {
+        "rc": 0,
+        "errors": [],
+        "sorry_warning": false
+      },
+      "kernel": {
+        "probe_ok": true,
+        "n_stated": 1,
+        "n_honest": 1,
+        "n_sorry_ax": 0,
+        "n_native_decide": 0,
+        "n_declared_axiom": 0,
+        "n_unknown": 0,
+        "ic_pp": 1.0,
+        "theorems": [
+          [
+            "LinearSearch_spec_satisfied",
+            [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "honest"
+          ]
+        ]
+      },
+      "nonvacuity": {
+        "precond_satisfied": [
+          5,
+          5
+        ],
+        "expected_postcond_holds": [
+          2,
+          5
+        ],
+        "unexpected_postcond_refuted": [
+          8,
+          10
+        ],
+        "rc": 1,
+        "ok": true
+      },
+      "PASS": true
+    },
+    "validation": "Actual Lean kernel checks via the prescribed lake env lean harness; no DT. Reviewer: vals-codex (Codex); exact model checkpoint and effort not exposed in this session.",
+    "logs_directory": "/lfs/skampere1/0/brando9/at3834/tmp/verina_basic_68_vals-codex"
+  }
+}

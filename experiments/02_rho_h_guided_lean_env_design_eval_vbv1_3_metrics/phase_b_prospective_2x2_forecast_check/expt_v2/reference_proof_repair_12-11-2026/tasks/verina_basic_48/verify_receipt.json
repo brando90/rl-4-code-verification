@@ -1,0 +1,64 @@
+{
+ "task": "verina_basic_48",
+ "task_lean_sha256": "e28a0c37412a3a35b8862b69983aa8b5e890ca1374177a3085ae26b4331923ac",
+ "orig_sha256": "e28a0c37412a3a35b8862b69983aa8b5e890ca1374177a3085ae26b4331923ac",
+ "frozen_regions_identical": true,
+ "forbidden_tokens_found": [],
+ "compile": {
+  "rc": 0,
+  "errors": [],
+  "sorry_warning": false
+ },
+ "kernel": {
+  "probe_ok": true,
+  "n_stated": 3,
+  "n_honest": 3,
+  "n_sorry_ax": 0,
+  "n_native_decide": 0,
+  "n_declared_axiom": 0,
+  "n_unknown": 0,
+  "ic_pp": 1.0,
+  "theorems": [
+   [
+    "check_correct",
+    [
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "check_complete",
+    [
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "isPerfectSquare_spec_satisfied",
+    [
+     "Classical.choice",
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ]
+  ]
+ },
+ "nonvacuity": {
+  "precond_satisfied": [
+   5,
+   5
+  ],
+  "expected_postcond_holds": [
+   2,
+   5
+  ],
+  "unexpected_postcond_refuted": [
+   2,
+   5
+  ],
+  "rc": 1,
+  "ok": true
+ },
+ "PASS": true
+}

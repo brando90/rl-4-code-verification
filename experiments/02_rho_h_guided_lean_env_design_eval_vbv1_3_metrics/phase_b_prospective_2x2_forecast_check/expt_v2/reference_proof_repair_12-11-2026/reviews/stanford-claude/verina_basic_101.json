@@ -1,0 +1,13 @@
+{
+  "task": "verina_basic_101",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "x = 5 (test.json): `example : Triple_precond 5 := trivial` compiles (precond is True).",
+  "postcond_nontrivial": "`Triple_postcond 5 15 trivial` proved by decide; `¬ Triple_postcond 5 14`, `¬ Triple_postcond 0 1`, `¬ Triple_postcond (-10) (-20)` all proved by decide. verify.py: 10/10 unexpected refuted, 5/5 expected hold.",
+  "spec_vs_description": "Matches: result/3 = x ∧ result/3*3 = result is equivalent to result = 3*x over Int (the exact-divisibility conjunct rules out result = 3x+1, 3x+2). Precond True matches 'any integer'.",
+  "issues": ["Note only: repaired file is byte-identical to the original (sha256 0f46ca1f...); the original proof already compiles under Lean 4.22.0, so no repair was made. Proof uses unfold/simp/rw/simp +arith only; no global simp attributes added. Clean scratch copy compiles rc=0 with no path dependence; verify.py PASS."]
+}

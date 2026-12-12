@@ -1,0 +1,35 @@
+{
+  "task": "verina_advanced_48",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked: theorem review_pre_0 : mergeSort_precond ([5, 2, 9, 1, 5, 6]) := by decide. All 8 test inputs satisfy the precondition (True); no contradictory hypothesis is required.",
+  "postcond_nontrivial": "Lean checked by decide: not (mergeSort_postcond [5, 2, 9, 1, 5, 6] [5, 2, 9, 1, 5, 6] (by trivial)). This unexpected output is unsorted. All 12 unexpected outputs were refuted and all 8 expected outputs satisfy the postcondition by decide, including multiplicity and empty-list cases. Also checked all 8 implementation outputs against expected outputs using simp [mergeSort, mergeSort.sort, mergeSort.insert].",
+  "spec_vs_description": "The spec matches the described output: a nondecreasing permutation of the input, preserving multiplicities. It does not require a particular sorting algorithm. The description explicitly requests divide-and-conquer merge sort, but the unchanged original code implements insertion sort. This existing algorithm mismatch is not a repaired-proof defect.",
+  "issues": [
+    "Existing task mismatch: description requires merge sort, while frozen code implements insertion sort; the output spec cannot distinguish the algorithms.",
+    "verify.py cross-check reports PASS=false because its has_h regex fails to detect the postcondition proof argument after typed parameters. It generates applications missing h_precond, which have type mergeSort_precond input -> Prop instead of Prop. Reproduced this error in a scratch copy. Direct correctly applied probes all compile; this is a verifier defect, not a proof defect."
+  ],
+  "evidence": {
+    "harness": "Codex adversarial source review plus Lean 4.22.0 kernel checks; no DT harness used.",
+    "frozen": "diff changes occur only inside proof_aux and proof; independently compared all other source bytes after masking these two bodies.",
+    "simp_attribute": "The only added global attribute is attribute [simp] List.isPerm. It registers the existing definition for sound simplification, is file-local, and does not redefine the spec or any core constant. The pre-existing reducible/simp attributes on precondition and postcondition are unchanged.",
+    "axiom_output": [
+      "'mergeSort_insert_perm' depends on axioms: [propext]",
+      "'mergeSort_insert_sorted' depends on axioms: [propext, Quot.sound]",
+      "'mergeSort_sort_correct' depends on axioms: [propext, Quot.sound]",
+      "'mergeSort_spec_satisfied' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "robustness": "Original repaired file compilation passed via verify.py. A byte-identical clean scratch copy compiled successfully (exit 0). lean --deps lists only the Lean 4.22.0 toolchain Init.olean. No explicit imports, path-dependent commands, external reads, or dependencies on other at3834 files occur in the repaired source. Original and repaired hashes remained unchanged.",
+    "cross_check": "python3 /lfs/skampere1/0/brando9/at3834/verify.py verina_advanced_48: process exit 0, PASS=false; frozen and compilation pass, 4/4 theorem axiom checks honest; faulty non-vacuity probes cause failure as explained in issues.",
+    "scratch_directory": "/lfs/skampere1/0/brando9/at3834/tmp/verina_advanced_48_vals-codex",
+    "repaired_sha256": "a93776a03bc483e464f0bfbe9442227318ed5ee75e3a66737a60589bf4b6827d"
+  }
+}

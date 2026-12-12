@@ -1,0 +1,18 @@
+{
+  "task": "verina_advanced_53",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked minimumRightShifts_precond [3, 4, 5, 1, 2] by decide. All 8 test.json preconditions also passed. No contradictory hypothesis is needed.",
+  "postcond_nontrivial": "Lean checked that [3, 4, 5, 1, 2] satisfies the postcondition for expected result 2 and refuted unexpected result -1 (also 4 and 5). Across all 8 test cases, all 8 expected postconditions and all 22 unexpected-result refutations compiled. Full compilation, axiom, sound simp-addition, fresh-copy robustness, and verify.py PASS evidence is recorded in tmp/verina_advanced_53_vals-codex/review_evidence.json and its linked logs.",
+  "spec_vs_description": "The postcondition correctly specifies the minimum right rotation yielding ascending order, 0 for already sorted input, and -1 if no rotation sorts it. The precondition requires distinctness but omits the description's positivity restriction, so it covers a broader domain of distinct integers. This is a pre-existing specification difference, not a proof defect. Empty/singleton lists are explicitly assigned result 0.",
+  "issues": [
+    "Pre-existing specification difference: minimumRightShifts_precond enforces List.Nodup but does not require positive integers."
+  ]
+}

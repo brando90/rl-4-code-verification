@@ -1,0 +1,16 @@
+{
+  "task": "verina_advanced_48",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Classical.choice", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "list = [5, 2, 9, 1, 5, 6]; precond is True, checked `example : mergeSort_precond [5,2,9,1,5,6] := by trivial` in Lean (compiles).",
+  "postcond_nontrivial": "By decide in Lean: postcond holds for expected [1,2,5,5,6,9]; refuted for unexpected [5,2,9,1,5,6] and [9,6,5,5,2,1]; also refuted [5,5,5,5]->[5,5,5] and []->[1]. verify.py: 8/8 unexpected refuted, 5/5 expected hold.",
+  "spec_vs_description": "Postcondition (Pairwise (<=) result and isPerm list result) matches the described output (ascending sort, same elements with multiplicity). The frozen implementation is insertion sort rather than merge sort as the description requires; that is an implementation/description mismatch in the frozen code, not a proof defect.",
+  "issues": [
+    "proof_aux adds file-local `attribute [simp] List.isPerm` (unfolds a core def for simp); sound and file-local, does not change any meaning.",
+    "Frozen code implements insertion sort, not merge sort as described (benchmark issue, not proof defect)."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "task": "verina_basic_5",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext"],
+  "axioms_all_ok": true,
+  "precond_witness": "a=3, b=4 (test.json case 1); precond is `True`, checked `example : multiply_precond 3 4 := trivial` compiles.",
+  "postcond_nontrivial": "`multiply_postcond 3 4 12 trivial` proved by decide; `¬ multiply_postcond 3 4 11 trivial` and `¬ multiply_postcond (-3) 4 12 trivial` proved by decide. verify.py: 10/10 unexpected refuted.",
+  "spec_vs_description": "Matches: postcond (result - a*b = 0 ∧ a*b - result = 0) is equivalent to result = a*b over Int; precond True is appropriate for integer multiplication.",
+  "issues": []
+}

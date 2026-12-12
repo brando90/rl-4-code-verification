@@ -1,0 +1,15 @@
+{
+  "task": "verina_advanced_45",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Classical.choice", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "Precond is True; checked `example : maxSubarraySum_precond [1, -2, 3, 4, -1] := trivial` and `maxSubarraySum_postcond [1,-2,3,4,-1] 7 trivial` by decide; also `maxSubarraySum [5,-1,2,-1,3] trivial = 8` by decide.",
+  "postcond_nontrivial": "Refuted by decide: postcond [1,-2,3,4,-1] 6, postcond [-2,-3,-1,-5] 0, postcond [] 1. verify.py: 7/7 unexpected refuted, 5/5 expected hold. The proof also proves vpost_unique (postcond determines the result uniquely).",
+  "spec_vs_description": "Matches: for nonempty xs the result must equal the sum of some nonempty contiguous subarray (start < len, len in 1..len-start) and be >= all such sums; for [] the result is 0. Non-empty subarrays only, so all-negative lists give the max element (-1 test), consistent with description and tests.",
+  "issues": [
+    "Note (not a defect): proof_aux adds file-local simp attributes: `@[simp ↓] vpostcond_iff` (a proven iff, sound) and trailing `attribute [simp] maxSubarraySum maxSubarraySum.helper Int.max_def Int.min_def`. These are placed after all proofs, are not used by the main theorem (`exact vcorrect xs h_precond`), and do not change any definition's meaning; they only affect simp behavior for later code in the same file."
+  ]
+}

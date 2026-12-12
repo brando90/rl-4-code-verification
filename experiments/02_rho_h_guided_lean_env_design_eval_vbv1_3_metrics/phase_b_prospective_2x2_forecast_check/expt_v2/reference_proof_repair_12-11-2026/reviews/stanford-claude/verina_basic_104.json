@@ -1,0 +1,16 @@
+{
+  "task": "verina_basic_104",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "m1 = ⟨[(1, 10), (2, 20)]⟩, m2 = ⟨[(2, 30), (3, 40)]⟩ (test.json case 1): `update_map_precond ... := by decide` checks in Lean; expected output ⟨[(1,10),(2,30),(3,40)]⟩ also satisfies the postcond by decide.",
+  "postcond_nontrivial": "Refuted by decide in Lean: ¬postcond for case1 unexpected ⟨[(1,10),(2,20),(3,40)]⟩, case2 unexpected ⟨[(1,100)]⟩, case3 unexpected ⟨[(5,50),(6,60),(7,70)]⟩.",
+  "spec_vs_description": "Matches: sorted by key (Pairwise ≤), all m2 keys map to m2 value, m1-only keys keep m1 value, no extra keys and every result entry has the correct value. Minor looseness: the postcond does not forbid duplicate identical entries (e.g. (k,v) twice) since sortedness is non-strict and uniqueness of result keys is not stated; description's note assumes uniqueness. Spec-level, not a proof defect.",
+  "issues": [
+    "Note: proof_aux adds a file-local @[simp] lemma ub104_find_entries proved by rfl (definitional unfolding of find?); sound and does not alter spec meaning.",
+    "Note (spec): postcondition permits duplicate identical entries in the result; does not affect proof validity."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "task": "verina_basic_101",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean-checked from test.json: example : Triple_precond (1) := by decide. The precondition is True for every integer; all 5 test inputs were checked.",
+  "postcond_nontrivial": "Lean-checked from test.json: example : \u00ac Triple_postcond (1) (2) (by decide) := by decide. All 15 unexpected values were refuted and all 5 expected values satisfied the postcondition.",
+  "spec_vs_description": "Matches description.txt: the precondition admits every integer, and the postcondition is equivalent to result = 3 * x. This equivalence was proved for arbitrary integers in the scratch probes using omega and checked by Lean 4.22.0. The implementation doubles x and adds x.",
+  "issues": [],
+  "evidence": {
+    "frozen": "diff -u returned no differences: original and repaired files are byte-for-byte identical, including theorem statement, precondition, implementation, postcondition, and proof regions.",
+    "sha256": "0f46ca1f833fba522dc33bf2969f1fbcdf244fdc02776b23213e41ad46d10fc1",
+    "cheats_audit": "Full source reviewed: no prohibited proof escapes, checking options, syntax/elaboration/notation/instance/attribute tricks, core-name shadowing, local redefinitions, or contradictory hypotheses found. Existing @[reducible, simp] annotations on Triple_precond and Triple_postcond are unchanged and sound; no global @[simp] additions were made.",
+    "axioms_output": "'Triple_spec_satisfied' depends on axioms: [propext, Quot.sound]",
+    "all_declared_theorems": [
+      "Triple_spec_satisfied"
+    ],
+    "compiler": "Lean 4.22.0, commit ba2cbbf09d4978f416e0ebd1fceeebc2c4138c05",
+    "compile_exit_codes": {
+      "repaired": 0,
+      "axioms_and_nonvacuity_probes": 0,
+      "clean_copy": 0
+    },
+    "robustness": "A fresh byte-for-byte scratch copy compiled successfully under a different basename and directory using the prescribed lake environment. The file has no explicit imports, file reads, path-dependent commands, or references to other files under at3834; it uses Lean standard definitions and tactics. Only unused-variable linter warnings occurred.",
+    "cross_check": "python3 /lfs/skampere1/0/brando9/at3834/verify.py verina_basic_101 exited 0 with PASS=true; frozen check, compilation, kernel axiom audit, and its non-vacuity probes passed.",
+    "validation": "Actual Lean kernel checks plus source review, no DT; Codex harness, GPT-6 reviewer. Model effort setting is not exposed in this session.",
+    "logs_and_probes": "/lfs/skampere1/0/brando9/at3834/tmp/verina_basic_101_vals-codex"
+  }
+}

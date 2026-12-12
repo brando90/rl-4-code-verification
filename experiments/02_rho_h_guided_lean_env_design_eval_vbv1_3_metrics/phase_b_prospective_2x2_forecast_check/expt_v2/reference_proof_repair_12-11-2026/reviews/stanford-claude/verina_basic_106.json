@@ -1,0 +1,13 @@
+{
+  "task": "verina_basic_106",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "a=#[1,2,3], b=#[4,5,6] (test.json case 1): `example : arraySum_precond #[1,2,3] #[4,5,6] := by decide` compiles; #eval arraySum gives #[5, 7, 9].",
+  "postcond_nontrivial": "`example : ¬ arraySum_postcond #[1,2,3] #[4,5,6] #[5,6,9] _ := by decide` compiles (unexpected value refuted); expected #[5,7,9] proven by decide. verify.py: PASS (unexpected_postcond_refuted 2/10, expected_postcond_holds 1/5 decidable checks).",
+  "spec_vs_description": "Matches: precond a.size = b.size; postcond result.size = a.size and result[i]! = a[i]! + b[i]! for all i < a.size, exactly as described.",
+  "issues": []
+}

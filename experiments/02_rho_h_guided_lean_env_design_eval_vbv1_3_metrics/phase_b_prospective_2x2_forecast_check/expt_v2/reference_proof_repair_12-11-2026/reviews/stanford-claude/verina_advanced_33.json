@@ -1,0 +1,13 @@
+{
+  "task": "verina_advanced_33",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "nums = [10, 9, 2, 5, 3, 7, 101, 18]; precond is True, checked in Lean with `trivial`.",
+  "postcond_nontrivial": "In Lean, `by decide` proves postcond([10,9,2,5,3,7,101,18], 4) and refutes it for 3 and 5, and refutes postcond([7,7,7,7,7], 0) and postcond([7,7,7,7,7], 2). verify.py: 8/8 unexpected values refuted, 5/5 expected values hold.",
+  "spec_vs_description": "Matches. The postcond enumerates all subsequences (foldl powerset, then reversed back to original order), keeps the strictly increasing ones (Pairwise <), and requires the result to be one of their lengths and >= all of them. The empty list gives 0 because [] is a subsequence. Precond True is fine for any List Int.",
+  "issues": []
+}

@@ -1,0 +1,66 @@
+{
+  "task": "verina_advanced_45",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked example : maxSubarraySum_precond ([1, -2, 3, 4, -1]) := by decide. The precondition is True for every list. All 5 test.json preconditions were checked by decide.",
+  "postcond_nontrivial": "Lean checked example : \u00ac maxSubarraySum_postcond ([1, -2, 3, 4, -1]) (6) (by decide) := by decide. All 7 unexpected values were refuted by direct decide, all 5 expected postconditions proved by direct decide, and all 5 function outputs checked by direct decide. These checks do not invoke the added simp rules.",
+  "spec_vs_description": "Matches: for nonempty inputs, the specification enumerates exactly the nonempty contiguous subarrays, requires the result to be an attained sum, and bounds every such sum by the result. Empty input requires 0. Excluding empty subarrays on nonempty inputs agrees with the all-negative test, which expects -1 and rejects 0.",
+  "issues": [],
+  "audit_details": {
+    "frozen": "Inspected diff and independently compared all text outside proof/proof_aux: identical. The theorem statement, precondition, implementation, postcondition, and imports are unchanged.",
+    "cheats": "Inspected the complete repaired source: no forbidden proof escape, checking-weakening option, syntax/elaboration trick, core-name shadowing, or redefinition of specification dependencies found. The helper invariant assumes c \u2264 g, instantiated with c = g; the main precondition is True. Contradiction is used only to eliminate impossible branches, not to make the theorem vacuous.",
+    "simp_additions": "Allowed and sound file-local additions: @[simp \u2193] vpostcond_iff; attribute [simp] maxSubarraySum maxSubarraySum.helper Int.max_def Int.min_def. The equivalence is proved from vcorrect and vpost_unique after those proofs are completed, so it is not circular and changes no definition or specification meaning.",
+    "main_axioms_quote": "'maxSubarraySum_spec_satisfied' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "axioms_every_declared_theorem": {
+      "vprefix_zero": [
+        "propext"
+      ],
+      "vprefix_take": [
+        "propext",
+        "Quot.sound"
+      ],
+      "vsegment_indices": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "vhelper": [
+        "propext",
+        "Quot.sound"
+      ],
+      "vcorrect": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "vpost_unique": [
+        "propext",
+        "Quot.sound"
+      ],
+      "vpostcond_iff": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "maxSubarraySum_spec_satisfied": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "robustness": "The repaired file and a fresh byte-identical scratch copy both compiled successfully using the requested lake environment and Lean 4.22.0. lean --deps reports only the toolchain Init.olean. There are no explicit imports, file reads, path-dependent commands, or references to other files in at3834 in the repaired source.",
+    "cross_check": "python3 /lfs/skampere1/0/brando9/at3834/verify.py verina_advanced_45 returned exit 0 and PASS=true: 8/8 honest theorem axiom checks, 5/5 preconditions, 5/5 expected postconditions, and 7/7 unexpected outputs refuted.",
+    "validation": "Actual Lean kernel checks plus independent source review; no DT campaign. Codex reviewer vals-codex; exact model checkpoint and effort are not exposed in this session.",
+    "logs_directory": "/lfs/skampere1/0/brando9/at3834/tmp/verina_advanced_45_vals-codex",
+    "repaired_sha256": "e42c1582a68e49bb0309be79f79a3f691ac7ee80f3734bb7b43da9cdef46c6d4",
+    "source_integrity": "Original and repaired source hashes remained unchanged throughout the review."
+  }
+}

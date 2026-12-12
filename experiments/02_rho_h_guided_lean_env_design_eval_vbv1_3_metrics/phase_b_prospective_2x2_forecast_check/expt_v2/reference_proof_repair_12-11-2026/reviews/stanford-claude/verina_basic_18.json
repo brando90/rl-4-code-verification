@@ -1,0 +1,16 @@
+{
+  "task": "verina_basic_18",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "n = 12345 (test.json): `example : sumOfDigits_precond 12345 := trivial` compiles (precond is True).",
+  "postcond_nontrivial": "`sumOfDigits_postcond 12345 15 trivial` proved by decide; `¬ sumOfDigits_postcond 12345 16`, `¬ ... 12345 14`, `¬ sumOfDigits_postcond 1001 11` all proved by decide. verify.py: 10/10 unexpected values refuted.",
+  "spec_vs_description": "Matches: postcond says result equals the sum of (digit char - '0') over the decimal repr of n, i.e. the digit sum (the two truncated subtractions = 0 encode equality). Precond True is fine for Nat input.",
+  "issues": [
+    "Note (not a defect): proof_aux adds file-local global @[simp] lemmas (sumOfDigits_repr_data/toList, toDigits_lt/ge, digitChar_toNat); all are proved theorems with standard axioms, so sound. Some aux lemmas (core_append, core_fuel, toDigits_*) are unused by the main proof.",
+    "Note: `decide` on sumOfDigits itself does not reduce (well-founded recursion), irrelevant to proof soundness; postcond checks via decide succeed."
+  ]
+}

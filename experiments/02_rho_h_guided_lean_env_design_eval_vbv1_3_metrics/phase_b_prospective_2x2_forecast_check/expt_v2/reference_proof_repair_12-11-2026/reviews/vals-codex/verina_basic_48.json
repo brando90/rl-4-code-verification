@@ -1,0 +1,51 @@
+{
+  "task": "verina_basic_48",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked example : isPerfectSquare_precond 4 := by decide, using n = 4 from test.json. The precondition is True. Independently checked preconditions for all 10 test inputs. The main theorem has no extra hypotheses. Helper hypotheses are satisfiable: n=4, x=1, fuel=4, i=2; check 4 1 4 = true and 1 <= 2, 2*2=4, 2 < 1+4 were checked in Lean. Contradictions in induction branches eliminate impossible cases and do not make the overall proof vacuous.",
+  "postcond_nontrivial": "Lean checked that isPerfectSquare_postcond 4 true holds and isPerfectSquare_postcond 4 false is false; false is the unexpected value in test.json. The refutation applies the backward implication to witness i=2 and derives false = true. Also independently checked all 10 expected postconditions, all 10 unexpected-value refutations, and all 10 implementation outputs. These probes do not use the reference correctness theorem. An unbounded existential over Nat need not have a computable Decidable instance, so explicit square witnesses and arithmetic bounds were used instead of relying on decide for postconditions.",
+  "spec_vs_description": "Matches description.txt: for any natural input, the Bool result is true iff a natural square root exists. Bool-to-Prop coercion means result = true. The output paragraph says integer rather than natural root; these are equivalent for a natural input because the absolute value of an integer root is a natural root. No specification defect found.",
+  "issues": [
+    "Cross-check limitation, not a proof defect: verify.py exited 0 and reported PASS=true, but its nonvacuity subprocess exited 1, reporting 5/5 preconditions, 2/5 expected postconditions, and 2/5 unexpected-value refutations. Its generic decide/simp probes do not establish all arithmetic existential goals. Independent explicit Lean probes passed for all 10 test cases."
+  ],
+  "validation": {
+    "frozen": "diff -u exited 0 with empty output. Original and repaired files are byte-for-byte identical, including theorem statements, precondition, code, and postcondition. No repair was necessary in the supplied file pair.",
+    "sha256": "e28a0c37412a3a35b8862b69983aa8b5e890ca1374177a3085ae26b4331923ac",
+    "cheat_audit": "Read the entire source and scanned forbidden constructs. No sorry/admit/native_decide, added axiom, checking bypass, custom syntax/elaboration, shadowing, spec redefinition, or other prohibited mechanism found. Existing @[reducible, simp] attributes on precondition and postcondition are unchanged and sound; no global simp additions.",
+    "axioms_all": {
+      "check_correct": [
+        "propext"
+      ],
+      "check_complete": [
+        "propext"
+      ],
+      "isPerfectSquare_spec_satisfied": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "axioms_main_quote": "'isPerfectSquare_spec_satisfied' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "axioms_method": "Appended #print axioms for all three theorem/lemma declarations to scratch/axioms.lean; Lean exited 0.",
+    "robustness": "Byte-identical clean.lean compiled separately with exit 0 under Lean 4.22.0 from the prescribed external lake directory. The only import is Mathlib; no task-local imports, file access, source-path macros, or other dependencies on files in at3834 occur in the proof. Compilation produces only the existing unused-n linter warning.",
+    "compiler": "Lean 4.22.0, commit ba2cbbf09d4978f416e0ebd1fceeebc2c4138c05",
+    "cross_check": "python3 /lfs/skampere1/0/brando9/at3834/verify.py verina_basic_48; exit 0; PASS=true; kernel probe reports 3/3 honest declarations.",
+    "independent_probe_exit_codes": {
+      "axioms": 0,
+      "clean": 0,
+      "nonvacuity": 0,
+      "all_tests": 0
+    },
+    "scratch_probe_note": "An initial extra nonsquare probe using nlinarith alone failed; its log is retained. Replacing that scratch-only argument with explicit natural-number interval bounds passed. The supplied proof was never modified.",
+    "logs_directory": "/lfs/skampere1/0/brando9/at3834/tmp/verina_basic_48_vals-codex",
+    "review_method": "Codex agent (GPT-6), source inspection plus actual Lean kernel checks and verify.py; no DT (no external-language differential testing)."
+  }
+}

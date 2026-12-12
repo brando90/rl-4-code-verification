@@ -1,0 +1,16 @@
+{
+  "task": "verina_basic_58",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "s = #[1,2,3,4,5] (test.json); precond is True, checked `example : double_array_elements_precond #[1,2,3,4,5] := by trivial` compiles.",
+  "postcond_nontrivial": "Checked in Lean via decide: postcond #[1,2,3,4,5] #[2,4,6,8,10] holds; ¬postcond #[1,2,3,4,5] #[2,4,6,8,9], ¬postcond #[] #[1], ¬postcond #[-3,-4] #[-6,-7] all proven. verify.py: 5/5 precond, 5/5 expected, 10/10 unexpected refuted.",
+  "spec_vs_description": "Matches: result has same size and result[i] = 2*s[i] for every valid i; precond True is consistent with 'any array'. Int is unbounded, so the overflow note is moot.",
+  "issues": [
+    "Note (harmless): proof_aux adds `attribute [local simp] Nat.forall_lt_succ_right Nat.exists_lt_succ_right`, which is file-local, unused by the proof, and does not alter the spec's meaning.",
+    "Note: `decide` cannot evaluate double_array_elements itself on concrete input (well-founded recursion does not reduce in the kernel); non-vacuity was shown on the postcondition with explicit candidate outputs instead."
+  ]
+}

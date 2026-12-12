@@ -1,0 +1,18 @@
+{
+  "task": "verina_basic_9",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked: hasCommonElement_precond #[1, 2, 3] #[4, 5, 6] := by decide (first test.json input). All 8 supplied preconditions were checked. The main proof uses an unconditional auxiliary theorem and does not exploit contradictory assumptions.",
+  "postcond_nontrivial": "Lean checked rejection of unexpected=true for a=#[1, 2, 3], b=#[4, 5, 6]. After unfolding the postcondition and rewriting with the kernel-checked hasCommonElement_indices equivalence, ordinary decide proves the negation. All 8 expected postconditions and all 8 unexpected-value negations passed; all 8 implementation outputs also matched expected. These probes use explicit rules, not the added global simp lemma.",
+  "spec_vs_description": "The postcondition correctly expresses existence of a common integer via bounded indices, and the implementation computes that property. The precondition requires both arrays to be nonempty, whereas description.txt only assumes non-null arrays. Thus the formal theorem covers a narrower input domain than the prose; this is a pre-existing specification issue, not a repair defect.",
+  "issues": [
+    "Pre-existing specification restriction: nonempty arrays are required, although the description only requires non-null arrays."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "task": "verina_basic_42",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext"],
+  "axioms_all_ok": true,
+  "precond_witness": "s = \"123abc456\": precond is True; `example : countDigits_precond \"123abc456\" := trivial` compiles; `countDigits \"123abc456\" trivial = 6` by decide.",
+  "postcond_nontrivial": "Checked in Lean by decide: ¬ postcond \"123abc456\" 5, ¬ postcond \"123abc456\" 7, ¬ postcond \"a1b2c3\" 2 all hold; postcond \"a1b2c3\" 3 holds. The two truncated subtractions = 0 force result = digit count.",
+  "spec_vs_description": "Matches: postcond is equivalent to result = length (filter isDigit s.toList), isDigit is '0'<=c<='9'. Note the postcond restates the code's own expression, so it is correct but implementation-mirroring.",
+  "issues": ["Repaired file is byte-identical to the original (sha256 100a8efb...); the original proof (unfold; simp) already compiles, so no repair was made.", "verify.py nonvacuity reported expected_postcond_holds 1/5 and unexpected refuted 2/10 (its probe rc=1), but my direct decide checks confirm both on test inputs; ok=true and PASS=true."]
+}

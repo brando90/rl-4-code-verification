@@ -1,0 +1,20 @@
+{
+  "task": "verina_advanced_71",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked by decide: shortestBeautifulSubstring_precond \"100011001\" 3. All 9 test.json preconditions were independently proved with closed witnesses; the main theorem does not rely on contradictory hypotheses.",
+  "postcond_nontrivial": "Lean 4.22.0 checked by decide: \u00ac shortestBeautifulSubstring_postcond \"100011001\" 3 \"00011\" review_pre_0, where review_pre_0 is the proved precondition. All 27 unexpected outputs were refuted; all 9 expected postconditions and all 9 implementation outputs were checked. Evidence: tmp/verina_advanced_71_vals-codex/nonvacuity.lean and nonvacuity.log. No DT.",
+  "spec_vs_description": "Matches shortest length, lexicographic tie-breaking, exactly k ones, and empty-string fallback under the nonempty-substring convention. The specification explicitly filters out empty substrings. The description leaves that convention implicit, but test.json confirms it: s=\"1001\", k=0 expects \"0\". Allowing empty substrings would instead make \"\" shortest for k=0. This is a description ambiguity, not a repaired-proof defect.",
+  "issues": [
+    "Description ambiguity: nonempty substrings are intended by the spec and tests but are not stated explicitly; this matters for k=0.",
+    "verify.py reported PASS=true, with compile rc=0 and 7/7 honest theorems, despite its nonvacuity subprocess returning rc=1 and refuting 0/10 unexpected outputs. Reproducing its probe showed that decide rejects the free proof variable h; its fallback simp leaves goals. Independent closed-witness probes compiled successfully and refuted all 27 unexpected outputs. This is a cross-check harness limitation, not a proof defect."
+  ]
+}

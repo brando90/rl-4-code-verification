@@ -1,0 +1,13 @@
+{
+  "task": "verina_advanced_12",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Classical.choice", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "lst = [1, 2, 3, 2, 4] (test.json case 1); precond is True, checked in Lean with `example : firstDuplicate_precond [1,2,3,2,4] := trivial`; also `firstDuplicate [1,2,3,2,4] trivial = some 2` by decide.",
+  "postcond_nontrivial": "Refuted by decide in Lean: postcond [1,2,3,2,4] with some 1, some 3, none; [1,2,2,1] with some 1; [3,1,2,1,3] with some 3; [1,2,3,4,5] with some 1. Expected [3,1,2,1,3] -> some 1 holds by decide. verify.py: 9/9 unexpected refuted, 5/5 expected hold.",
+  "spec_vs_description": "Matches: 'first duplicate scanning left to right' is formalized as the value with count>1 whose second-occurrence index is minimal among all repeated values (unique, since second-occurrence indices of distinct values differ); none <-> Nodup. Only quirk: description text mentions 'return -1' while the declared output is Option Int (none) — a description inconsistency, not a spec/proof defect.",
+  "issues": []
+}

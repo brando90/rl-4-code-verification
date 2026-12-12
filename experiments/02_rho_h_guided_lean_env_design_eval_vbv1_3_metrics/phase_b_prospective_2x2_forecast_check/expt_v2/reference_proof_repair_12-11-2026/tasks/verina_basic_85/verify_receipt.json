@@ -1,0 +1,83 @@
+{
+ "task": "verina_basic_85",
+ "task_lean_sha256": "c187f10644e005bf4654de7773d0d6e690bf52979760a2ee6b912b1a1ad10290",
+ "orig_sha256": "80ed1519f022e42ea23f50fc94804ee8f0cabb6d11e7162d9a61b4a9823de176",
+ "frozen_regions_identical": true,
+ "forbidden_tokens_found": [],
+ "compile": {
+  "rc": 0,
+  "errors": [],
+  "sorry_warning": false
+ },
+ "kernel": {
+  "probe_ok": true,
+  "n_stated": 5,
+  "n_honest": 5,
+  "n_sorry_ax": 0,
+  "n_native_decide": 0,
+  "n_declared_axiom": 0,
+  "n_unknown": 0,
+  "ic_pp": 1.0,
+  "theorems": [
+   [
+    "forall_lt_succ_aux",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "exists_lt_succ_aux",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "set!_get!_aux",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "reverse_core_spec_aux",
+    [
+     "Classical.choice",
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "reverse_spec_satisfied",
+    [
+     "Classical.choice",
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ]
+  ]
+ },
+ "nonvacuity": {
+  "precond_satisfied": [
+   5,
+   5
+  ],
+  "expected_postcond_holds": [
+   5,
+   5
+  ],
+  "unexpected_postcond_refuted": [
+   10,
+   10
+  ],
+  "rc": 0,
+  "ok": true
+ },
+ "PASS": true
+}

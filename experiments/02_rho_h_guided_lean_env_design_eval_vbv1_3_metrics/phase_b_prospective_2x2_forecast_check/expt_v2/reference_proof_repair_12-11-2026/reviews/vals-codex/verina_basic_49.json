@@ -1,0 +1,19 @@
+{
+  "task": "verina_basic_49",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked: example : findFirstOdd_precond (#[2, 4, 6, 8]) := by decide. This input is from test.json. All six test inputs satisfy the precondition; the proof does not rely on contradictory hypotheses.",
+  "postcond_nontrivial": "Lean 4.22.0 checked: example : \u00ac findFirstOdd_postcond (#[2, 4, 6, 8]) (some (0)) (by decide) := by simp [findFirstOdd_postcond, isOdd]. This is an unexpected value from test.json. All 14 unexpected values were refuted, all six expected postconditions proved, and all six implementation results checked. Bounded universal quantifiers over Nat were discharged by sound simp lemmas; no native_decide was used.",
+  "spec_vs_description": "The spec correctly requires the smallest index containing an odd integer, or no odd integers when the result is none. It differs from description.txt in representation: Option Nat (some idx/none) instead of (Bool, Int) ((true, idx)/(false, -1)). It also requires a.size > 0, whereas the description assumes only non-null input and does not exclude empty arrays. test.json agrees with the Option Nat representation. These are pre-existing specification differences, not proof defects.",
+  "issues": [
+    "Pre-existing specification/description mismatch: Option Nat replaces the described (Bool, Int) result and -1 sentinel.",
+    "Pre-existing domain restriction: the formal precondition excludes empty arrays; the description only assumes non-null input."
+  ]
+}

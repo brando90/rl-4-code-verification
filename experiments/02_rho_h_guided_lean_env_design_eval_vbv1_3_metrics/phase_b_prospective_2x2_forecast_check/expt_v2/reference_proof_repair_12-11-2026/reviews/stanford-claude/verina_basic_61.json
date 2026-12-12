@@ -1,0 +1,16 @@
+{
+  "task": "verina_basic_61",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "s = \"123456\" (test.json case 1): `example : allDigits_precond \"123456\" := trivial` compiles (precond is True).",
+  "postcond_nontrivial": "`¬ allDigits_postcond \"123456\" false trivial`, `¬ allDigits_postcond \"123a56\" true trivial`, `¬ allDigits_postcond \"98 76\" true trivial` all proved by decide; verify.py refutes 5/5 unexpected values. (decide on allDigits itself gets stuck on the well-founded loop, which is expected and irrelevant to the spec.)",
+  "spec_vs_description": "Matches: result = true iff every char of s.toList satisfies isDigit ('0' <= c <= '9'); empty string gives true, as the description says.",
+  "issues": [
+    "Note only: proof_aux adds file-local `attribute [simp] isDigit` at the end of the region; it is file-local, comes after all aux lemmas, and does not change any definition. Sound.",
+    "Note only: the aux definition ad61Len (UTF-8 byte length of a char list) and lemmas endPos_L/getAux_L/loop_spec are honest, general (any l1 prefix) inductive proofs with no vacuous hypotheses."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "task": "verina_advanced_46",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Classical.choice", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "Precondition is literally True; checked `example : maxSubarraySum_precond [1, 2, 3, -2, 5] := trivial` in Lean (compiles). verify.py: precond satisfied 5/5.",
+  "postcond_nontrivial": "In Lean, by decide: postcond [1,2,3,-2,5] 9 holds; postcond [1,2,3,-2,5] 10 and 6 are refuted; postcond [-1,-2,-3,-4] (-1) is refuted, while 0 holds; also maxSubarraySum [-5,8,-3,4,-1] = 9 by decide. verify.py: unexpected values refuted 10/10.",
+  "spec_vs_description": "Matches. The postcondition says the result is one of the contiguous-slice sums (including the empty slice, sum 0) and is at least as large as all of them. That is the maximum subarray sum with the empty subarray allowed, which gives 0 for empty or all-negative lists, as the description says.",
+  "issues": [
+    "Note (not a defect): the proof_aux adds file-local simp attributes. The private lemma postcond_iff_best is marked `@[simp ↓]`, the private defs prefixBest and subarrayBest are marked `@[simp]`, and a trailing `attribute [local simp] Int.max_def` is never used. None of these changes the meaning of the spec or the code, and the main proof does not depend on simp. All new names are private and new, so nothing is shadowed.",
+    "No vacuity: the precondition is True, and the proof is a real characterisation (the implementation equals subarrayBest, and the postcondition holds exactly when result = subarrayBest)."
+  ]
+}

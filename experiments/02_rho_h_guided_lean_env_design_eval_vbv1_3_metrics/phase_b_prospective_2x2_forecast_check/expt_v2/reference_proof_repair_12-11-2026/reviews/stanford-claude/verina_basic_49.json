@@ -1,0 +1,16 @@
+{
+  "task": "verina_basic_49",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "a = #[2, 4, 5, 8] (test.json case 3): `example : findFirstOdd_precond #[2, 4, 5, 8] := by decide` compiles; verify.py reports precond satisfied 5/5.",
+  "postcond_nontrivial": "Checked by decide in a scratch copy: postcond for #[2,4,5,8] rejects some 0, some 3 and none, and accepts some 2; postcond for #[2,4,6,8] rejects some 0. verify.py refutes 8/8 unexpected outputs and confirms 5/5 expected ones.",
+  "spec_vs_description": "Matches in substance. The description asks for a (Bool, Int) pair with -1 for not found; the spec uses Option Nat (none = not found, some idx = smallest odd index), which is an equivalent encoding. The postcond requires idx < size, a[idx] odd and every earlier element even, or all elements even for none. isOdd uses x % 2 != 0, which is correct for negative Ints.",
+  "issues": [
+    "Note (not a defect): proof_aux adds three file-local @[simp] lemmas (findFirstOdd_aux_ball_succ, findFirstOdd_aux_isOdd_false, findFirstOdd_aux_isOdd_true). All three are true statements proved without sorry, so they are sound and do not change the spec.",
+    "Note: the proof uses the deprecated Option.map_eq_none and Option.map_eq_some' lemmas. These only produce warnings."
+  ]
+}

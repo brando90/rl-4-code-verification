@@ -1,0 +1,36 @@
+{
+  "task": "verina_advanced_23",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean-checked: test.json input n = 16 satisfies isPowerOfTwo_precond 16 by True.intro. All seven test inputs also have Lean-checked preconditions. The main theorem has no contradictory hypothesis; the helper fuel-zero case is legitimately impossible under 0 < m and m <= fuel, while its hypotheses are satisfiable, e.g. m = fuel = 16.",
+  "postcond_nontrivial": "Lean-checked independently of the repaired theorems: for n = 16, expected true satisfies the postcondition with exponent 4; unexpected false is refuted by the same witness (pow 2 4 = 16 and 16 > 0, both checked by decide). Also refuted unexpected true for n = 0. The unbounded existential over Nat does not have a computational Decidable instance, so direct decide is insufficient for the postcondition; explicit witnesses avoid that limitation. All seven implementation outputs were checked using simp [isPowerOfTwo, isPowerOfTwo.aux].",
+  "spec_vs_description": "Matches the intended Boolean power-of-two predicate and all tests. The description says integer exponent, while the formal spec uses a Nat exponent and explicitly requires n > 0. Under the usual mathematical interpretation of integer exponents this gives the same predicate on positive integer inputs, since negative powers of two are not integers; this is a harmless domain clarification, not a proof defect.",
+  "issues": [
+    "Cross-check tooling limitation: verify.py reports PASS=true and its repaired-file compilation and four-theorem kernel audit pass, but its generic non-vacuity probe compilation returns rc=1 (preconditions 5/5, expected postconditions 2/5, unexpected results refuted 2/5). The independent explicit non-vacuity audit compiles successfully; the generic probe failures are not evidence of a repaired-proof defect."
+  ],
+  "validation": {
+    "harness": "Codex vals-codex independent review; Lean 4.22.0 kernel checks and verify.py; no DT",
+    "model": "GPT-6; reasoning effort not exposed in session metadata",
+    "frozen": "Unified diff and independent region comparison show edits only in proof_aux and proof; theorem statement, precondition, code, postcondition, and existing pow definition are unchanged.",
+    "cheats": "Full source inspected; no forbidden constructs, weakening options, core-name shadowing, meaning-changing elaborator or attribute tricks, or added global @[simp] declarations. pow is an unchanged original specification definition.",
+    "axiom_output": [
+      "'pow_two_pos' depends on axioms: [propext, Quot.sound]",
+      "'power_two_step' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'power_two_aux_correct' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'isPowerOfTwo_spec_satisfied' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "robustness": "Original repaired-file compilation via verify.py, augmented audit.lean compilation, and byte-identical clean.lean compilation all exit 0 using the requested external lake directory. lean --deps reports only /lfs/skampere1/0/brando9/.elan/toolchains/leanprover--lean4---v4.22.0/lib/lean/Init.olean. There are no explicit imports or path-sensitive commands and no dependencies on other files under at3834. orig and work were not edited.",
+    "lean_version": "4.22.0, commit ba2cbbf09d4978f416e0ebd1fceeebc2c4138c05",
+    "source_sha256": "8df8f0b9c44862668f36ba9fcf1b6cacfb9b15057283afa9d64535885dabdbee",
+    "logs": "/lfs/skampere1/0/brando9/at3834/tmp/verina_advanced_23_vals-codex",
+    "scratch_probe_note": "Initial optional implementation-output probes using decide could not reduce well-founded recursion on positive inputs. Saved audit_initial.lean/log; final audit uses the existing function equation lemmas through simp and compiles successfully."
+  }
+}

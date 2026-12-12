@@ -1,0 +1,111 @@
+{
+ "task": "verina_advanced_33",
+ "task_lean_sha256": "94048a158c9a29cee0bf3465d27a8d9df44fb688890aa5c41ed332571a45f6e2",
+ "orig_sha256": "7c8554cc346d4b3ea27589cf6845e2a7b6d393b352142537935f1a6c3c3e6e32",
+ "frozen_regions_identical": true,
+ "forbidden_tokens_found": [],
+ "compile": {
+  "rc": 0,
+  "errors": [],
+  "sorry_warning": false
+ },
+ "kernel": {
+  "probe_ok": true,
+  "n_stated": 9,
+  "n_honest": 9,
+  "n_sorry_ax": 0,
+  "n_native_decide": 0,
+  "n_declared_axiom": 0,
+  "n_unknown": 0,
+  "ic_pp": 1.0,
+  "theorems": [
+   [
+    "lis_fold_reverse",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "lis_enumeration",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "lis_valid_nil",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "lis_valid_cons",
+    [
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "lis_best_nil",
+    [
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "lis_best_cons",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "lis_best_bound",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "lis_best_attained",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "longestIncreasingSubsequence_spec_satisfied",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ]
+  ]
+ },
+ "nonvacuity": {
+  "precond_satisfied": [
+   5,
+   5
+  ],
+  "expected_postcond_holds": [
+   5,
+   5
+  ],
+  "unexpected_postcond_refuted": [
+   8,
+   8
+  ],
+  "rc": 0,
+  "ok": true
+ },
+ "PASS": true
+}

@@ -1,0 +1,1170 @@
+{
+ "receipt": "AT-3834 acceptance receipt, VERINA reference-proof repair under Lean 4.22.0 (ba2cbbf0...)",
+ "date": "2026-12-11",
+ "written_beside": "results/ ; training_readiness_manifest_2026-10-06.json is not modified",
+ "summary": {
+  "n_tasks": 24,
+  "n_repaired": 18,
+  "n_verify_pass": 24,
+  "n_compile_ok": 24,
+  "n_kernel_honest_all_theorems": 24,
+  "review_vals-codex": {
+   "ACCEPT": 11,
+   "ACCEPT_WITH_NOTES": 13
+  },
+  "review_stanford-claude": {
+   "ACCEPT": 6,
+   "ACCEPT_WITH_NOTES": 18
+  }
+ },
+ "decontamination": {
+  "repaired_proof_bodies": {
+   "n_pool": 24,
+   "n_protected": 1795,
+   "n_exact": 0,
+   "n_near": 0,
+   "threshold": 0.7,
+   "shingle_n": 5
+  },
+  "repaired_whole_files": {
+   "n_pool": 24,
+   "n_protected": 1795,
+   "n_exact": 0,
+   "n_near": 0,
+   "threshold": 0.7,
+   "shingle_n": 5
+  },
+  "original_whole_files": {
+   "n_pool": 24,
+   "n_protected": 1795,
+   "n_exact": 0,
+   "n_near": 0,
+   "threshold": 0.7,
+   "shingle_n": 5
+  },
+  "max_jaccard_repaired_proof_body_per_task": {
+   "n_pool": null,
+   "n_protected": null,
+   "n_exact": null,
+   "n_near": null,
+   "threshold": null,
+   "shingle_n": null
+  }
+ },
+ "harness_and_model_per_pass": {
+  "prover_passes": "per task in tasks[].prover_rounds_in_order: stanford-claude = Claude Code CLI, claude-opus-5-5 (Stanford plan); vals-codex = Codex CLI, gpt-6-astra (Vals plan); tasks with no prover round kept their original proof",
+  "verify_pass": "verify.py (scripts/), Lean 4.22.0, pinned kernel_axioms_v4_2026-09-09 allowlist propext, Classical.choice, Quot.sound; no model",
+  "decontamination_pass": "rl4cv.screens exact + word-5-gram Jaccard >= 0.7; no model",
+  "review_codex_family": "Codex CLI, gpt-6-astra, effort high (Vals plan)",
+  "review_claude_family": "Claude Code CLI, claude-opus-5-5 (Stanford plan)"
+ },
+ "tasks": [
+  {
+   "task": "verina_advanced_12",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:stanford-claude",
+    "round1:vals-codex"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 4,
+   "kernel_honest": 4,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     9,
+     9
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "ee39530dbac7bad076fafb2bcf98886d005a34f8eec51a21e6e60bfb1c5573d5",
+   "orig_sha256": "ecf93e31a7ac07fe8dfa4c9922ee870127f64f3ca003762d4d43bcbf10efb4bd",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Pre-existing description inconsistency: the introductory prose says return -1 for no duplicates, while the output section, implementation, spec, and tests use none."
+     ]
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT",
+     "issues": []
+    }
+   }
+  },
+  {
+   "task": "verina_advanced_23",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:stanford-claude",
+    "round1:vals-codex"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 4,
+   "kernel_honest": 4,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     2,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     2,
+     5
+    ],
+    "rc": 1,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "8df8f0b9c44862668f36ba9fcf1b6cacfb9b15057283afa9d64535885dabdbee",
+   "orig_sha256": "b72e113f529b69234eef3246ae8a05eef30ce8bdd4800d761eeb34c5ba05944f",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Cross-check tooling limitation: verify.py reports PASS=true and its repaired-file compilation and four-theorem kernel audit pass, but its generic non-vacuity probe compilation returns rc=1 (preconditions 5/5, expected postconditions 2/5, unexpected results refuted 2/5). The independent explicit non-vacuity audit compiles successfully; the generic probe failures are not evidence of a repaired-proof defect."
+     ]
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT",
+     "issues": []
+    }
+   }
+  },
+  {
+   "task": "verina_advanced_33",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:stanford-claude",
+    "round1:vals-codex"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 9,
+   "kernel_honest": 9,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     8,
+     8
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "94048a158c9a29cee0bf3465d27a8d9df44fb688890aa5c41ed332571a45f6e2",
+   "orig_sha256": "7c8554cc346d4b3ea27589cf6845e2a7b6d393b352142537935f1a6c3c3e6e32",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT",
+     "issues": []
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT",
+     "issues": []
+    }
+   }
+  },
+  {
+   "task": "verina_advanced_45",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:stanford-claude",
+    "round1:vals-codex"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 8,
+   "kernel_honest": 8,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     7,
+     7
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "e42c1582a68e49bb0309be79f79a3f691ac7ee80f3734bb7b43da9cdef46c6d4",
+   "orig_sha256": "3b7d0e3952fcaab80555954f52670df5be30f1ab05f043306a33c9d42a5a32d1",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT",
+     "issues": []
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note (not a defect): proof_aux adds file-local simp attributes: `@[simp \u2193] vpostcond_iff` (a proven iff, sound) and trailing `attribute [simp] maxSubarraySum maxSubarraySum.helper Int.max_def Int.min_def`. These are placed after all proofs, are not used by the main theorem (`exact vcorrect xs h_precond`), and do not change any definition's meaning; they only affect simp behavior for later code in the same file."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_advanced_46",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:vals-codex"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 12,
+   "kernel_honest": 12,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     10,
+     10
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "fd2cef011ebb4ff8a1b8a50c24b423cc9e7b5372d70dbe1570747330c8c46ba7",
+   "orig_sha256": "6b06dfc2b5cd7a179a984612f30c94d55976a7d6687d706b5f125ee4408b119e",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Cross-check harness defect, not a proof defect: the requested verify.py invocation reports PASS=false because its has_h regex stops at the first typed-parameter colon and fails to recognize h_precond. It generates postcondition probes missing the required proof argument, causing a type-expected error (reproduced in scratch). Its frozen, compile, and all 12 kernel-axiom checks pass. Independent probes supplying the argument pass all 44 checks; verify.py was not modified."
+     ]
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note (not a defect): the proof_aux adds file-local simp attributes. The private lemma postcond_iff_best is marked `@[simp \u2193]`, the private defs prefixBest and subarrayBest are marked `@[simp]`, and a trailing `attribute [local simp] Int.max_def` is never used. None of these changes the meaning of the spec or the code, and the main proof does not depend on simp. All new names are private and new, so nothing is shadowed.",
+      "No vacuity: the precondition is True, and the proof is a real characterisation (the implementation equals subarrayBest, and the postcondition holds exactly when result = subarrayBest)."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_advanced_48",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:vals-codex"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 4,
+   "kernel_honest": 4,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     8,
+     8
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "a93776a03bc483e464f0bfbe9442227318ed5ee75e3a66737a60589bf4b6827d",
+   "orig_sha256": "a7b155b5da0578478456963b650e1c7c21fc6c265a04200451ae116f11f93b77",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Existing task mismatch: description requires merge sort, while frozen code implements insertion sort; the output spec cannot distinguish the algorithms.",
+      "verify.py cross-check reports PASS=false because its has_h regex fails to detect the postcondition proof argument after typed parameters. It generates applications missing h_precond, which have type mergeSort_precond input -> Prop instead of Prop. Reproduced this error in a scratch copy. Direct correctly applied probes all compile; this is a verifier defect, not a proof defect."
+     ]
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "proof_aux adds file-local `attribute [simp] List.isPerm` (unfolds a core def for simp); sound and file-local, does not change any meaning.",
+      "Frozen code implements insertion sort, not merge sort as described (benchmark issue, not proof defect)."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_advanced_53",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:vals-codex"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 7,
+   "kernel_honest": 7,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     10,
+     10
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "b50ba846de7a6351289c122d464ef6ba87423e6dcb0d854ece5dde28183f2da8",
+   "orig_sha256": "76692b24b1245e97c6cedc103e7dcec67b394b52aa0dc3002401ee46adcc7ff0",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Pre-existing specification difference: minimumRightShifts_precond enforces List.Nodup but does not require positive integers."
+     ]
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note: proof_aux adds two file-local @[simp] lemmas (v53_forall_lt_succ, proven; v53_rotate_eval, proven by rfl unfolding List.rotateRight). Both are sound and do not alter the spec's meaning.",
+      "Note: v53_shift is a private copy of the local rightShiftOnce, used definitionally in v53_search; sound (kernel accepted, axioms clean)."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_advanced_71",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:vals-codex",
+    "round1:stanford-claude"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 7,
+   "kernel_honest": 7,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     0,
+     10
+    ],
+    "rc": 1,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "8662c50c382790abd89fcc5c24e9357364a12fe3ad655c009b75cd25d9f8dd58",
+   "orig_sha256": "44f06e6e6ec42c16c7991a50a4a01c99973fde26be1364c6f1fce3a6975509e6",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Description ambiguity: nonempty substrings are intended by the spec and tests but are not stated explicitly; this matters for k=0.",
+      "verify.py reported PASS=true, with compile rc=0 and 7/7 honest theorems, despite its nonvacuity subprocess returning rc=1 and refuting 0/10 unexpected outputs. Reproducing its probe showed that decide rejects the free proof variable h; its fallback simp leaves goals. Independent closed-witness probes compiled successfully and refuted all 27 unexpected outputs. This is a cross-check harness limitation, not a proof defect."
+     ]
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT",
+     "issues": []
+    }
+   }
+  },
+  {
+   "task": "verina_basic_101",
+   "repaired": false,
+   "prover_rounds_in_order": [],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 1,
+   "kernel_honest": 1,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     10,
+     10
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "0f46ca1f833fba522dc33bf2969f1fbcdf244fdc02776b23213e41ad46d10fc1",
+   "orig_sha256": "0f46ca1f833fba522dc33bf2969f1fbcdf244fdc02776b23213e41ad46d10fc1",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT",
+     "issues": []
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note only: repaired file is byte-identical to the original (sha256 0f46ca1f...); the original proof already compiles under Lean 4.22.0, so no repair was made. Proof uses unfold/simp/rw/simp +arith only; no global simp attributes added. Clean scratch copy compiles rc=0 with no path dependence; verify.py PASS."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_basic_104",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:stanford-claude",
+    "round1:vals-codex"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 7,
+   "kernel_honest": 7,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     10,
+     10
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "3dac30aca68a19aec8a6c5885b2812b758c11d75e20bfbe0e9680ae066ff5a56",
+   "orig_sha256": "2d53b0e9c2dc01f86caa87b720e97868ed2e0ecdd28ffd6a99f88142dcbe8ba2",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Pre-existing specification gap: identical duplicate output entries satisfy the postcondition despite the description\u2019s output-key uniqueness assumption."
+     ]
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note: proof_aux adds a file-local @[simp] lemma ub104_find_entries proved by rfl (definitional unfolding of find?); sound and does not alter spec meaning.",
+      "Note (spec): postcondition permits duplicate identical entries in the result; does not affect proof validity."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_basic_106",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:stanford-claude",
+    "round1:vals-codex"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 2,
+   "kernel_honest": 2,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     1,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     2,
+     10
+    ],
+    "rc": 1,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "39cf8cbe5b4bf0300760a25ad2b0575d2d1adc1982574b823350afba544ba2b9",
+   "orig_sha256": "a6ac835bae79bccd139e8c05706789e356774d1468216974a4a9b160473c0490",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Cross-check limitation, not a proof defect: python3 verify.py verina_basic_106 exited 0 and reported PASS=true, frozen regions identical, compilation successful, and 2/2 honest theorems, but its non-vacuity Lean subprocess returned rc=1 (5/5 preconditions, 1/5 expected postconditions, 2/10 unexpected refutations). Its aggregate PASS is weaker than full success of those probes. Independent scratch checks compiled successfully for all 5 preconditions, 5 expected postconditions, and 11 unexpected refutations."
+     ]
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT",
+     "issues": []
+    }
+   }
+  },
+  {
+   "task": "verina_basic_14",
+   "repaired": false,
+   "prover_rounds_in_order": [],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 1,
+   "kernel_honest": 1,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     5,
+     5
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "d277ab866384bc123de4ddf7e2074fda119fccb5d3fd8f7916c470ef65f7adbf",
+   "orig_sha256": "d277ab866384bc123de4ddf7e2074fda119fccb5d3fd8f7916c470ef65f7adbf",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT",
+     "issues": []
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note: repaired file is byte-identical to the original (sha256 d277ab86...); the original proof `unfold containsZ containsZ_postcond; simp_all` already compiles under Lean 4.22.0, so no repair was actually made. Only linter warnings (unused variables) emitted."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_basic_18",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:stanford-claude"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 10,
+   "kernel_honest": 10,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     10,
+     10
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "036e9b36b6b8b4c74a722525458ae391490b5729023a5424058342583c4acc3e",
+   "orig_sha256": "ab3d695e9ccbde3b055190a7d173cab0289b6481be5c07aca26c0bc1ccebabf0",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT",
+     "issues": []
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note (not a defect): proof_aux adds file-local global @[simp] lemmas (sumOfDigits_repr_data/toList, toDigits_lt/ge, digitChar_toNat); all are proved theorems with standard axioms, so sound. Some aux lemmas (core_append, core_fuel, toDigits_*) are unused by the main proof.",
+      "Note: `decide` on sumOfDigits itself does not reduce (well-founded recursion), irrelevant to proof soundness; postcond checks via decide succeed."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_basic_42",
+   "repaired": false,
+   "prover_rounds_in_order": [],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 1,
+   "kernel_honest": 1,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     1,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     2,
+     10
+    ],
+    "rc": 1,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "100a8efbcedba207365cf37f1ae87eda77663c6cdfe0ebe7c6af15254cef40b1",
+   "orig_sha256": "100a8efbcedba207365cf37f1ae87eda77663c6cdfe0ebe7c6af15254cef40b1",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Cross-check tooling issue, not a proof defect: verify.py reports PASS=true despite its non-vacuity compilation returning rc=1 (5/5 preconditions, 1/5 expected outputs, 2/10 unexpected-output refutations). Reproducing its probes yields unsolved goals from its tactic sequence. Independent closed probes compile successfully for all seven test cases and all 21 unexpected values."
+     ]
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Repaired file is byte-identical to the original (sha256 100a8efb...); the original proof (unfold; simp) already compiles, so no repair was made.",
+      "verify.py nonvacuity reported expected_postcond_holds 1/5 and unexpected refuted 2/10 (its probe rc=1), but my direct decide checks confirm both on test inputs; ok=true and PASS=true."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_basic_48",
+   "repaired": false,
+   "prover_rounds_in_order": [],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 3,
+   "kernel_honest": 3,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     2,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     2,
+     5
+    ],
+    "rc": 1,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "e28a0c37412a3a35b8862b69983aa8b5e890ca1374177a3085ae26b4331923ac",
+   "orig_sha256": "e28a0c37412a3a35b8862b69983aa8b5e890ca1374177a3085ae26b4331923ac",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Cross-check limitation, not a proof defect: verify.py exited 0 and reported PASS=true, but its nonvacuity subprocess exited 1, reporting 5/5 preconditions, 2/5 expected postconditions, and 2/5 unexpected-value refutations. Its generic decide/simp probes do not establish all arithmetic existential goals. Independent explicit Lean probes passed for all 10 test cases."
+     ]
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note: repaired file is byte-identical to the original (sha256 e28a0c37...); no repair was made, the original proof already compiles cleanly under Lean 4.22.0 (only an unused-variable linter warning in the precond).",
+      "Helper lemmas check_correct/check_complete use propext only; main theorem uses the three standard axioms. No @[simp] additions, no set_option, no cheat tokens.",
+      "Compiled from a clean scratch copy in tmp/verina_basic_48_stanford-claude/; no dependence on path or other files (imports Mathlib only)."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_basic_49",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:stanford-claude"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 4,
+   "kernel_honest": 4,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     8,
+     8
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "2e4500c9ff9f06ed6d420816fc8d2dac9c5001699d6889a804b8135c26805c11",
+   "orig_sha256": "e1fc20e83f3a132ffeeeb3d50a08a6c19e2d27cd48da1fdcda4bb46b64345b55",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Pre-existing specification/description mismatch: Option Nat replaces the described (Bool, Int) result and -1 sentinel.",
+      "Pre-existing domain restriction: the formal precondition excludes empty arrays; the description only assumes non-null input."
+     ]
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note (not a defect): proof_aux adds three file-local @[simp] lemmas (findFirstOdd_aux_ball_succ, findFirstOdd_aux_isOdd_false, findFirstOdd_aux_isOdd_true). All three are true statements proved without sorry, so they are sound and do not change the spec.",
+      "Note: the proof uses the deprecated Option.map_eq_none and Option.map_eq_some' lemmas. These only produce warnings."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_basic_5",
+   "repaired": false,
+   "prover_rounds_in_order": [],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 1,
+   "kernel_honest": 1,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     10,
+     10
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "6ed4022357a6368b326a4b232ee3d61ba787e6e7da418d27796a95dc8403553b",
+   "orig_sha256": "6ed4022357a6368b326a4b232ee3d61ba787e6e7da418d27796a95dc8403553b",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT",
+     "issues": []
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT",
+     "issues": []
+    }
+   }
+  },
+  {
+   "task": "verina_basic_58",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:stanford-claude"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 2,
+   "kernel_honest": 2,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     10,
+     10
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "466b019d4ca594bb749830f89132da9dec050c90c0c8dc6d12240186ffb311e6",
+   "orig_sha256": "ff6afe61988e4d667e38354d7baa55dd9d53093b7dd6b597628b6710cc3b95f7",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT",
+     "issues": []
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note (harmless): proof_aux adds `attribute [local simp] Nat.forall_lt_succ_right Nat.exists_lt_succ_right`, which is file-local, unused by the proof, and does not alter the spec's meaning.",
+      "Note: `decide` cannot evaluate double_array_elements itself on concrete input (well-founded recursion does not reduce in the kernel); non-vacuity was shown on the postcondition with explicit candidate outputs instead."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_basic_60",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:stanford-claude"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 2,
+   "kernel_honest": 2,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     10,
+     10
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "172157fbc1ecab186ddd59bfca759832c60f9c755859010118f1b37f241afdbc",
+   "orig_sha256": "17a577bf46027c9ac3cd11a9ddc1b08476245f68c39a83148d2cb3f70bfccd26",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT",
+     "issues": []
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note (not a defect): proof_aux adds `attribute [simp] isEven`. The change is file-local, comes after the helper lemma, and only unfolds a definition, so the proof stays sound.",
+      "Note: the implementation cannot be checked by evaluation in the kernel because loop uses well-founded recursion, so `decide` and `rfl` get stuck on it. `#eval` gives #[2,8,2] for #[1,2,8,2,5], which matches expected. The general proof does not depend on this.",
+      "Minor lint: unused simp argument List.filter_cons at two places in the helper lemma (warning only)."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_basic_61",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:stanford-claude",
+    "round1:vals-codex"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 5,
+   "kernel_honest": 5,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     5,
+     5
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "9fb9e2591e32166c824c9ca586c8f4b57da52ccd60bcb297f5a17eb2b71c9df7",
+   "orig_sha256": "c28ecc3387d21f46f56742b613dc9ff7b39e89ed38602d885eef7f245d641abc",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT",
+     "issues": []
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note only: proof_aux adds file-local `attribute [simp] isDigit` at the end of the region; it is file-local, comes after all aux lemmas, and does not change any definition. Sound.",
+      "Note only: the aux definition ad61Len (UTF-8 byte length of a char list) and lemmas endPos_L/getAux_L/loop_spec are honest, general (any l1 prefix) inductive proofs with no vacuous hypotheses."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_basic_68",
+   "repaired": false,
+   "prover_rounds_in_order": [],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 1,
+   "kernel_honest": 1,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     2,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     8,
+     10
+    ],
+    "rc": 1,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "0a09eb9da58adb9d945c4100706e92921c5bb50eb1ee221b777f983e0275955c",
+   "orig_sha256": "0a09eb9da58adb9d945c4100706e92921c5bb50eb1ee221b777f983e0275955c",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Cross-check tooling limitation, not a proof defect: verify.py returns PASS=true although its nonvacuity compilation exits 1 (5/5 preconditions, 2/5 expected postconditions, 8/10 unexpected refutations reported successful). Reproducing its tactics leaves bounded universal/existential goals unsolved. Independent explicit bounded-quantifier simplification proves all 25 checks with exit 0."
+     ]
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note: the repaired file is byte-identical to the original (sha256 0a09eb9d...). The original proof already compiles under Lean 4.22.0, so no repair was needed.",
+      "Note: verify.py nonvacuity reports expected_postcond_holds 2/5 and unexpected_refuted 8/10 with rc=1, which looks like a limitation of its decide-based harness. My own decide checks all passed, and the spec is uniquely determining."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_basic_85",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:stanford-claude"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 5,
+   "kernel_honest": 5,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     10,
+     10
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "c187f10644e005bf4654de7773d0d6e690bf52979760a2ee6b912b1a1ad10290",
+   "orig_sha256": "80ed1519f022e42ea23f50fc94804ee8f0cabb6d11e7162d9a61b4a9823de176",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT",
+     "issues": []
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note only: proof_aux adds two file-local global @[simp] iff lemmas (forall_lt_succ_aux, exists_lt_succ_aux); both are proven true (axioms propext, Quot.sound), so soundness is unaffected and they appear unused by the main proof."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_basic_9",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:stanford-claude"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 3,
+   "kernel_honest": 3,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     5,
+     5
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "d71b1b1c3a0ca6965f9c1ac00479d80ee5ad5217d8238b866192b9d90c672bdb",
+   "orig_sha256": "2a933dc3488a5b40f06fd006233e472b4aa944af3cc0085d7088e207c6c8276e",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Pre-existing specification restriction: nonempty arrays are required, although the description only requires non-null arrays."
+     ]
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note (not a defect): proof_aux adds a file-local `@[simp \u2193]` lemma hasCommonElement_postcond_membership; it is a proven iff (axioms propext, Quot.sound), so sound. The main proof does not use it (it is `exact hasCommonElement_indices a b`, which relies on hasCommonElement unfolding by defeq)."
+     ]
+    }
+   }
+  },
+  {
+   "task": "verina_basic_94",
+   "repaired": true,
+   "prover_rounds_in_order": [
+    "round0:stanford-claude"
+   ],
+   "compile_rc": 0,
+   "compile_errors": 0,
+   "forbidden_tokens": [],
+   "frozen_regions_identical": true,
+   "kernel_theorems_stated": 3,
+   "kernel_honest": 3,
+   "sorryAx": 0,
+   "nonvacuity": {
+    "precond_satisfied": [
+     5,
+     5
+    ],
+    "expected_postcond_holds": [
+     5,
+     5
+    ],
+    "unexpected_postcond_refuted": [
+     10,
+     10
+    ],
+    "rc": 0,
+    "ok": true
+   },
+   "verify_PASS": true,
+   "task_lean_sha256": "3fca3b203d9354589eaf2b017b00159f6206f06e7b1ceabf29bf96889b1ce69a",
+   "orig_sha256": "f66f559bdd48909629de57be3ed27272f7093ade169f40023297990c5a49f3a6",
+   "reviews": {
+    "vals-codex": {
+     "verdict": "ACCEPT",
+     "issues": []
+    },
+    "stanford-claude": {
+     "verdict": "ACCEPT_WITH_NOTES",
+     "issues": [
+      "Note (not a defect): proof_aux adds a file-local @[simp] lemma iter_copy_exists_lt_succ_iff; it is a fully proved, sound equivalence (axioms propext, Quot.sound) and appears unused by the main proof. Harmless."
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+  "task": "verina_basic_14",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked: example : containsZ_precond \"hello\" := by decide. This input is from test.json; the precondition is True for every string. All nine test inputs also passed unconditional precondition checks.",
+  "postcond_nontrivial": "Lean 4.22.0 checked: example : \u00ac containsZ_postcond \"hello\" true (by decide) := by decide. The value true is unexpected for hello in test.json. All nine unexpected values were refuted; all nine expected postconditions and implementation outputs were checked by decide (36 checks including preconditions).",
+  "spec_vs_description": "Matches description.txt: no input restrictions, and result is true exactly when s.toList contains lowercase z or uppercase Z. Bool-to-Prop coercion in the equivalence means result = true, so absence requires false.",
+  "issues": [],
+  "evidence": {
+    "frozen": "diff -u returned 0 with empty output: the entire original and repaired files are byte-for-byte identical, including theorem statement, precondition, code and postcondition.",
+    "cheats": "Full source inspection found none of the prohibited constructs, checking-weakening options, shadowing, local redefinitions, or syntax/instance/attribute tricks. The proof only unfolds containsZ and containsZ_postcond and uses simp_all. Its only hypothesis is the satisfiable precondition True.",
+    "simp_attributes": "No simp attributes were added. Existing @[reducible, simp] attributes on containsZ_precond and containsZ_postcond expose their unchanged definitions soundly and are file-local.",
+    "axioms_print_quote": "'containsZ_spec_satisfied' depends on axioms: [propext, Quot.sound]",
+    "all_declared_theorems": [
+      "containsZ_spec_satisfied"
+    ],
+    "robustness": "Repaired source and a fresh byte-identical clean.lean scratch copy both compiled successfully under Lean 4.22.0. No explicit imports, path-sensitive commands, or external file reads occur in the source; lean --deps reports only the toolchain Init.olean, with no dependencies under at3834. Source hashes remained unchanged after review.",
+    "compiler_warnings": "Only unused-variable warnings for s and h_precond; no errors or sorry warnings.",
+    "verify_crosscheck": "python3 /lfs/skampere1/0/brando9/at3834/verify.py verina_basic_14 exited 0: PASS=true, one honest theorem, all five sampled preconditions/expected postconditions/unexpected refutations passed.",
+    "validation": "Actual Lean kernel checks, no DT. Reviewer harness: Codex; model: GPT-6.",
+    "logs_directory": "/lfs/skampere1/0/brando9/at3834/tmp/verina_basic_14_vals-codex",
+    "source_sha256": "d277ab866384bc123de4ddf7e2074fda119fccb5d3fd8f7916c470ef65f7adbf"
+  }
+}

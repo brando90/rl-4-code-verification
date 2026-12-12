@@ -1,0 +1,48 @@
+{
+ "task": "verina_basic_42",
+ "task_lean_sha256": "100a8efbcedba207365cf37f1ae87eda77663c6cdfe0ebe7c6af15254cef40b1",
+ "orig_sha256": "100a8efbcedba207365cf37f1ae87eda77663c6cdfe0ebe7c6af15254cef40b1",
+ "frozen_regions_identical": true,
+ "forbidden_tokens_found": [],
+ "compile": {
+  "rc": 0,
+  "errors": [],
+  "sorry_warning": false
+ },
+ "kernel": {
+  "probe_ok": true,
+  "n_stated": 1,
+  "n_honest": 1,
+  "n_sorry_ax": 0,
+  "n_native_decide": 0,
+  "n_declared_axiom": 0,
+  "n_unknown": 0,
+  "ic_pp": 1.0,
+  "theorems": [
+   [
+    "countDigits_spec_satisfied",
+    [
+     "propext"
+    ],
+    "honest"
+   ]
+  ]
+ },
+ "nonvacuity": {
+  "precond_satisfied": [
+   5,
+   5
+  ],
+  "expected_postcond_holds": [
+   1,
+   5
+  ],
+  "unexpected_postcond_refuted": [
+   2,
+   10
+  ],
+  "rc": 1,
+  "ok": true
+ },
+ "PASS": true
+}

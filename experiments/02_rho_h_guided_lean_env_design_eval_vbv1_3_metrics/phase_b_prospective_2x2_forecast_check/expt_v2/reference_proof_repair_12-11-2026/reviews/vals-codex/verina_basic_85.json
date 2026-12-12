@@ -1,0 +1,17 @@
+{
+  "task": "verina_basic_85",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked: example : reverse_precond (#[1, 2, 3, 4, 5]) := by decide. The precondition is True for every array; all five test.json inputs were checked. The main theorem and its auxiliary theorems do not rely on contradictory hypotheses.",
+  "postcond_nontrivial": "Lean checked rejection of test.json unexpected output #[1, 2, 3, 4, 5] for input #[1, 2, 3, 4, 5]: at index 0 the postcondition would imply (1 : Int) = 5, refuted by decide. All five expected outputs satisfy the postcondition and all 15 unexpected outputs are refuted. These are formal Lean checks, no differential testing.",
+  "spec_vs_description": "Matches description.txt: unrestricted integer arrays, including empty and singleton arrays; output has the same size and each valid index i equals input[a.size - 1 - i]. The size equality makes output indexing valid, and the source index is valid whenever i < a.size.",
+  "issues": []
+}

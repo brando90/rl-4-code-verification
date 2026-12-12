@@ -1,0 +1,16 @@
+{
+  "task": "verina_advanced_53",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "nums = [3,4,5,1,2] (test.json case 1): `example : minimumRightShifts_precond [3,4,5,1,2] := by decide` compiles.",
+  "postcond_nontrivial": "Unexpected values refuted by decide: ¬ postcond [3,4,5,1,2] 4, ¬ postcond [3,4,5,1,2] (-1), ¬ postcond [2,1,4] 0; expected postcond [2,1,4] (-1) holds by decide. verify.py: 10/10 unexpected refuted, 5/5 expected hold. (Direct `decide` evaluation of minimumRightShifts fails because checkShifts uses well-founded recursion; this is not a defect.)",
+  "spec_vs_description": "Matches: for n<=1 result 0; otherwise result is the minimal k in [0,n) with rotateRight k sorted, or -1 if none. rotateRight k equals k right shifts. Precondition requires only Nodup (not positivity), which is weaker than the description's 'distinct positive integers' — harmless.",
+  "issues": [
+    "Note: proof_aux adds two file-local @[simp] lemmas (v53_forall_lt_succ, proven; v53_rotate_eval, proven by rfl unfolding List.rotateRight). Both are sound and do not alter the spec's meaning.",
+    "Note: v53_shift is a private copy of the local rightShiftOnce, used definitionally in v53_search; sound (kernel accepted, axioms clean)."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "task": "verina_basic_104",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked by decide: update_map_precond ⟨[(1, 10), (2, 20)]⟩ ⟨[(2, 30), (3, 40)]⟩ (test.json case 1). All 5 test preconditions are satisfiable; the proof is non-vacuous.",
+  "postcond_nontrivial": "Lean checked by decide that, for case 1 and its proved precondition, result ⟨[(1, 10), (2, 20), (3, 40)]⟩ from unexpected fails update_map_postcond. All 15 supplied unexpected results were refuted and all 5 expected results satisfy the postcondition. Separate Lean proofs verified all 5 implementation outputs equal the expected entries.",
+  "spec_vs_description": "The frozen spec captures union of input keys, second-map override, preservation of first-map-only values, exclusion of extra keys, and nondecreasing key order, assuming unique input keys. However, the description assumes Map ensures unique output keys; Map is only a list wrapper and the postcondition does not require output-key Nodup. Lean checked that m1=⟨[(1, 100)]⟩, m2=⟨[(1, 200)]⟩ admits result ⟨[(1, 200), (1, 200)]⟩ under the postcondition, although its keys are not Nodup. This is a pre-existing spec gap, not a repair defect; the repaired proof establishes output-key Nodup internally.",
+  "issues": [
+    "Pre-existing specification gap: identical duplicate output entries satisfy the postcondition despite the description’s output-key uniqueness assumption."
+  ]
+}

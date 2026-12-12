@@ -1,0 +1,17 @@
+{
+  "task": "verina_basic_48",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Classical.choice", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "Precondition is `True`; `example : isPerfectSquare_precond 2 := trivial` compiles (n=2 from test.json).",
+  "postcond_nontrivial": "Checked in Lean: `¬ isPerfectSquare_postcond 2 true` (unexpected for n=2, via nlinarith + interval_cases) and `¬ isPerfectSquare_postcond 4 false` (unexpected for n=4) both compile; `isPerfectSquare 26 = false` and `isPerfectSquare 25 = true` by decide. verify.py: unexpected refuted 2/5 (others not closed by its automation), PASS.",
+  "spec_vs_description": "Matches: postcond `result <-> exists i : Nat, i*i = n` is exactly perfect-square membership over Nat; precond True fits 'any non-negative natural number'. Description says 'integer' but for squares over Nat this is equivalent.",
+  "issues": [
+    "Note: repaired file is byte-identical to the original (sha256 e28a0c37...); no repair was made, the original proof already compiles cleanly under Lean 4.22.0 (only an unused-variable linter warning in the precond).",
+    "Helper lemmas check_correct/check_complete use propext only; main theorem uses the three standard axioms. No @[simp] additions, no set_option, no cheat tokens.",
+    "Compiled from a clean scratch copy in tmp/verina_basic_48_stanford-claude/; no dependence on path or other files (imports Mathlib only)."
+  ]
+}

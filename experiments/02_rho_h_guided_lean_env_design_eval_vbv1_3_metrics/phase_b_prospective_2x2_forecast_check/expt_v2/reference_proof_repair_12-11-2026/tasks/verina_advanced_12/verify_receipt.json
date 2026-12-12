@@ -1,0 +1,75 @@
+{
+ "task": "verina_advanced_12",
+ "task_lean_sha256": "ee39530dbac7bad076fafb2bcf98886d005a34f8eec51a21e6e60bfb1c5573d5",
+ "orig_sha256": "ecf93e31a7ac07fe8dfa4c9922ee870127f64f3ca003762d4d43bcbf10efb4bd",
+ "frozen_regions_identical": true,
+ "forbidden_tokens_found": [],
+ "compile": {
+  "rc": 0,
+  "errors": [],
+  "sorry_warning": false
+ },
+ "kernel": {
+  "probe_ok": true,
+  "n_stated": 4,
+  "n_honest": 4,
+  "n_sorry_ax": 0,
+  "n_native_decide": 0,
+  "n_declared_axiom": 0,
+  "n_unknown": 0,
+  "ic_pp": 1.0,
+  "theorems": [
+   [
+    "secondOccIdx_cons_ne",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "secondOccIdx_prefix",
+    [
+     "Classical.choice",
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "firstDuplicate_helper_shape",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "firstDuplicate_spec_satisfied",
+    [
+     "Classical.choice",
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ]
+  ]
+ },
+ "nonvacuity": {
+  "precond_satisfied": [
+   5,
+   5
+  ],
+  "expected_postcond_holds": [
+   5,
+   5
+  ],
+  "unexpected_postcond_refuted": [
+   9,
+   9
+  ],
+  "rc": 0,
+  "ok": true
+ },
+ "PASS": true
+}

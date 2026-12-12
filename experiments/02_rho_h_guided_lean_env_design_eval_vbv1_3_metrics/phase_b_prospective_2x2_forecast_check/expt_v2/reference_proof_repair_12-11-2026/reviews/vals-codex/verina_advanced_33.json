@@ -1,0 +1,39 @@
+{
+  "task": "verina_advanced_33",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean-checked by decide: longestIncreasingSubsequence_precond [10, 9, 2, 5, 3, 7, 101, 18]. The precondition is True. All 5 test.json inputs also satisfy it; no contradictory hypothesis is required.",
+  "postcond_nontrivial": "Lean-checked by decide on [10, 9, 2, 5, 3, 7, 101, 18]: the postcondition holds for expected value 4 and is false for unexpected values 3 and 5, using the proved precondition witness. Across all 5 test.json cases, all 5 expected postconditions hold and all 8 unexpected values are refuted, including the empty-list case.",
+  "spec_vs_description": "Matches description.txt: foldl enumerates subsequences in reversed representation, and map List.reverse restores their original order. Pairwise (<) filters strictly increasing subsequences; membership of the result among their lengths gives attainment, and the all (<= result) condition gives maximality. The empty subsequence is included, so empty input has result 0. Every nonempty input has a singleton increasing subsequence. No specification mismatch found.",
+  "issues": [],
+  "validation": {
+    "status": "Actual Lean 4.22.0 kernel checks plus manual source review; no DT.",
+    "harness": "Codex reviewer with lake env lean, appended #print axioms, decide probes, and verify.py/kernel_axioms_pinned.py.",
+    "frozen": "Full diff inspected and text outside proof/proof_aux compared equal. The theorem statement, imports, precondition, implementation, and postcondition are unchanged.",
+    "cheats_audit": "No listed forbidden constructs, weakened checking options, metaprogramming tricks, shadowing, or redefinitions of spec/core definitions found. The new Decidable instance only decides the new lisAllowed predicate by ordinary case analysis. No added global simp attributes; the two original @[reducible, simp] attributes remain unchanged. The helper proof establishes an attained optimum and an upper bound without contradictory assumptions.",
+    "main_axioms_quote": "'longestIncreasingSubsequence_spec_satisfied' depends on axioms: [propext, Quot.sound]",
+    "all_axioms_quotes": [
+      "'lis_fold_reverse' depends on axioms: [propext, Quot.sound]",
+      "'lis_enumeration' depends on axioms: [propext, Quot.sound]",
+      "'lis_valid_nil' depends on axioms: [propext, Quot.sound]",
+      "'lis_valid_cons' depends on axioms: [propext]",
+      "'lis_best_nil' depends on axioms: [propext]",
+      "'lis_best_cons' depends on axioms: [propext, Quot.sound]",
+      "'lis_best_bound' depends on axioms: [propext, Quot.sound]",
+      "'lis_best_attained' depends on axioms: [propext, Quot.sound]",
+      "'longestIncreasingSubsequence_spec_satisfied' depends on axioms: [propext, Quot.sound]"
+    ],
+    "robustness": "Unmodified clean.lean scratch copy compiled successfully with exit 0 in the specified external Lake project. Only import is Mathlib.Data.List.Basic; lean --deps lists Init.olean and Mathlib/Data/List/Basic.olean outside at3834. Source inspection found no path-sensitive commands, file I/O, or references to other at3834 files. Original and repaired SHA-256 hashes were unchanged after review.",
+    "cross_check": "python3 /lfs/skampere1/0/brando9/at3834/verify.py verina_advanced_33 exited 0 with PASS=true: frozen regions identical, no forbidden tokens, compile succeeds, 9/9 theorem axiom cones allowed, 5/5 preconditions, 5/5 expected postconditions, 8/8 unexpected values refuted.",
+    "warnings": "Only unused-variable and unnecessary-simpa linter warnings; no errors or sorry warnings.",
+    "evidence_directory": "/lfs/skampere1/0/brando9/at3834/tmp/verina_advanced_33_vals-codex",
+    "repaired_sha256": "94048a158c9a29cee0bf3465d27a8d9df44fb688890aa5c41ed332571a45f6e2"
+  }
+}

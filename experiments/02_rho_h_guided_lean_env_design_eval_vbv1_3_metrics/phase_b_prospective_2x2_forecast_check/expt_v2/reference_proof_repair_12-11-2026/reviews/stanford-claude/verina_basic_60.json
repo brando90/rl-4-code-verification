@@ -1,0 +1,17 @@
+{
+  "task": "verina_basic_60",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "arr = #[1,2,3,4,5,6] (test.json case 1); precond is True, checked in Lean with `example : FindEvenNumbers_precond #[1,2,3,4,5,6] := trivial`.",
+  "postcond_nontrivial": "In Lean, `decide` refutes the unexpected outputs #[2,4,5] for #[1,2,3,4,5,6] (it fails the all-even check), #[2,2,8] for #[1,2,8,2,5] (it fails the sublist check) and #[4,2,6] for #[2,4,2,6] (it fails the size = countP check). `decide` proves the expected output #[2,4,6] satisfies the postcondition. verify.py independently reports 10/10 unexpected outputs refuted and 5/5 expected outputs holding.",
+  "spec_vs_description": "Matches. An all-even sublist whose length equals countP isEven must be exactly arr.filter isEven, so the spec means exactly the even elements, in order. The precondition is True, which agrees with 'no additional preconditions'.",
+  "issues": [
+    "Note (not a defect): proof_aux adds `attribute [simp] isEven`. The change is file-local, comes after the helper lemma, and only unfolds a definition, so the proof stays sound.",
+    "Note: the implementation cannot be checked by evaluation in the kernel because loop uses well-founded recursion, so `decide` and `rfl` get stuck on it. `#eval` gives #[2,8,2] for #[1,2,8,2,5], which matches expected. The general proof does not depend on this.",
+    "Minor lint: unused simp argument List.filter_cons at two places in the helper lemma (warning only)."
+  ]
+}

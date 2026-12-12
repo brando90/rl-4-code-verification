@@ -1,0 +1,81 @@
+{
+ "task": "verina_basic_61",
+ "task_lean_sha256": "9fb9e2591e32166c824c9ca586c8f4b57da52ccd60bcb297f5a17eb2b71c9df7",
+ "orig_sha256": "c28ecc3387d21f46f56742b613dc9ff7b39e89ed38602d885eef7f245d641abc",
+ "frozen_regions_identical": true,
+ "forbidden_tokens_found": [],
+ "compile": {
+  "rc": 0,
+  "errors": [],
+  "sorry_warning": false
+ },
+ "kernel": {
+  "probe_ok": true,
+  "n_stated": 5,
+  "n_honest": 5,
+  "n_sorry_ax": 0,
+  "n_native_decide": 0,
+  "n_declared_axiom": 0,
+  "n_unknown": 0,
+  "ic_pp": 1.0,
+  "theorems": [
+   [
+    "ad61Len_append",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "endPos_L",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "getAux_L",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "loop_spec",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "allDigits_spec_satisfied",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ]
+  ]
+ },
+ "nonvacuity": {
+  "precond_satisfied": [
+   5,
+   5
+  ],
+  "expected_postcond_holds": [
+   5,
+   5
+  ],
+  "unexpected_postcond_refuted": [
+   5,
+   5
+  ],
+  "rc": 0,
+  "ok": true
+ },
+ "PASS": true
+}

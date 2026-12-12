@@ -1,0 +1,24 @@
+{
+  "task": "verina_basic_5",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "From test.json: a = 3, b = 4. Lean 4.22.0 checked `example : multiply_precond (3) (4) := by decide`. The precondition is True for every pair of integers; all 7 supplied precondition witnesses also compiled.",
+  "postcond_nontrivial": "Lean checked `example : \u00ac multiply_postcond (3) (4) (0) (by decide) := by decide`, refuting unexpected = 0. All 21 unexpected values were refuted, and all 7 expected postconditions and implementation outputs were checked. These are Lean kernel checks, no DT.",
+  "spec_vs_description": "Matches: unrestricted integer multiplication. Lean additionally proved, for arbitrary a, b, result and a precondition witness h, `multiply_postcond a b result h \u2194 result = a * b`. The two subtraction equalities are redundant but exact.",
+  "issues": [],
+  "checks": {
+    "frozen": "diff -u exited 0: original and repaired files are byte-identical; theorem statement, precondition, implementation and postcondition are untouched.",
+    "cheats": "Full source inspected. No forbidden constructs, checking options, syntax/elaboration tricks, core-name shadowing, or local redefinitions. The proof unfolds multiply and multiply_postcond, then uses simp. No contradictory hypotheses. The existing @[reducible, simp] attributes on multiply_precond and multiply_postcond are unchanged, file-local and sound; no simp additions were made.",
+    "axioms": "Every declared theorem/lemma was probed (one theorem, no auxiliary lemmas). Exact Lean output: 'multiply_spec_satisfied' depends on axioms: [propext]",
+    "robustness": "Original repaired path, appended audit copy and fresh byte-identical clean.lean all compiled with exit 0 using the requested lake environment, Lean 4.22.0. Source has no explicit imports, path references, metaprogramming or external-file access; it uses only Lean implicit Init and core tactics. No dependency on other at3834 files or the original filename. Only unused-variable warnings occurred.",
+    "cross_check": "python3 /lfs/skampere1/0/brando9/at3834/verify.py verina_basic_5 exited 0 and reported PASS = true.",
+    "logs": "/lfs/skampere1/0/brando9/at3834/tmp/verina_basic_5_vals-codex",
+    "source_sha256": "6ed4022357a6368b326a4b232ee3d61ba787e6e7da418d27796a95dc8403553b"
+  }
+}

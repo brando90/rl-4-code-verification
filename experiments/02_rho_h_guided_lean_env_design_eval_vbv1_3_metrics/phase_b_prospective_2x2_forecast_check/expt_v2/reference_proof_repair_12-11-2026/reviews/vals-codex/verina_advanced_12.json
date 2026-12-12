@@ -1,0 +1,53 @@
+{
+  "task": "verina_advanced_12",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean-checked by decide: firstDuplicate_precond ([1, 2, 3, 2, 4]); this is True. All 8 test.json inputs satisfy the precondition. The helper assumptions are ordinary inductive invariants, not contradictory hypotheses.",
+  "postcond_nontrivial": "Lean-checked by decide: \u00ac firstDuplicate_postcond ([1, 2, 3, 2, 4]) (some 1) (by trivial). All 17 unexpected outputs are refuted, including some 1 for [1, 2, 2, 1], which tests the earliest second occurrence. All 8 expected postconditions and implementation outputs are also Lean-checked.",
+  "spec_vs_description": "The spec matches the explicit Option Int output section and tests: none exactly when the list has no duplicates; some x requires at least two occurrences and a minimal second-occurrence index among duplicated values. The introductory sentence instead says to return -1 when no duplicate exists. This is a pre-existing description inconsistency, not a repaired-proof defect; some (-1) remains a valid duplicate result.",
+  "issues": [
+    "Pre-existing description inconsistency: the introductory prose says return -1 for no duplicates, while the output section, implementation, spec, and tests use none."
+  ],
+  "evidence": {
+    "validation": "Actual Lean 4.22.0 kernel checks using lake env lean; no DT against an external implementation. Reviewer harness: Codex; model: GPT-6; reasoning effort not exposed in the session.",
+    "frozen": "Unified diff and independent comparison after masking only proof/proof_aux bodies passed. Theorem statement, precondition, code, and postcondition are unchanged. Original and repaired SHA-256 hashes were rechecked after all runs.",
+    "cheats": "Manual full-source review found none of the requested forbidden mechanisms, no core-name shadowing or spec redefinitions, no added instances or attributes, no weakened checking options, and no global @[simp] additions. The three added private theorems use standard induction, simp, arithmetic, and list lemmas.",
+    "axioms_main_quote": "'firstDuplicate_spec_satisfied' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "axioms_all": {
+      "secondOccIdx_cons_ne": [
+        "Quot.sound",
+        "propext"
+      ],
+      "secondOccIdx_prefix": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "firstDuplicate_helper_shape": [
+        "Quot.sound",
+        "propext"
+      ],
+      "firstDuplicate_spec_satisfied": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "robustness": "The byte-identical CleanCopy.lean compiled afresh with exit 0 under a different filename in the scratch directory. Source has no explicit imports, path references, or file-reading metaprograms. lake env lean --deps lists only the Lean 4.22.0 toolchain Init.olean; no dependency on other files in at3834 was found.",
+    "cross_check": "python3 /lfs/skampere1/0/brando9/at3834/verify.py verina_advanced_12 exited 0 with PASS=true, 4/4 honest theorems, and all its non-vacuity probes passing.",
+    "warnings": "Only unused-variable linter warnings for the unchanged lst/h_precond parameters.",
+    "logs_directory": "/lfs/skampere1/0/brando9/at3834/tmp/verina_advanced_12_vals-codex",
+    "source_hashes": {
+      "/lfs/skampere1/0/brando9/at3834/orig/verina_advanced_12/task.lean": "ecf93e31a7ac07fe8dfa4c9922ee870127f64f3ca003762d4d43bcbf10efb4bd",
+      "/lfs/skampere1/0/brando9/at3834/work/verina_advanced_12/task.lean": "ee39530dbac7bad076fafb2bcf98886d005a34f8eec51a21e6e60bfb1c5573d5"
+    }
+  }
+}

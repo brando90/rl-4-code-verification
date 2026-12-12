@@ -1,0 +1,29 @@
+{
+  "task": "verina_basic_60",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked by decide: FindEvenNumbers_precond (#[1, 2, 3, 4, 5, 6]). This is the first test.json input; the precondition is True. All 7 test inputs have Lean-checked witnesses.",
+  "postcond_nontrivial": "Lean checked by decide: \u00ac FindEvenNumbers_postcond (#[1, 2, 3, 4, 5, 6]) (#[2, 4, 5]) review_pre_0, using an unexpected value from test.json. All 15 unexpected values are refuted and all 7 expected values satisfy the postcondition. These checks include negative integers, empty input, duplicate multiplicity, and order.",
+  "spec_vs_description": "Matches description.txt. True imposes no precondition. All output elements must be even; Sublist preserves input order and bounds multiplicity; output size equals the number of even input elements, forcing every even occurrence to be included. Thus the output is exactly the even filter of the input.",
+  "issues": [],
+  "checks": {
+    "frozen": "Inspected unified diff and independently compared all text outside proof/proof_aux; theorem statement, precondition, implementation, and postcondition are unchanged. Source hashes rechecked after review.",
+    "cheats": "Full repaired source inspected: no forbidden constructs, weakening options, name shadowing, local spec redefinitions, or meaning-changing extensions found. The loop lemma proves a general filter invariant by induction on arr.size - i; the main theorem uses no contradictory hypothesis.",
+    "simp": "The repair adds attribute [simp] isEven in proof_aux. This file-local global simp addition safely unfolds the existing isEven definition and does not alter the specification or checking.",
+    "axioms_quotes": [
+      "'FindEvenNumbers_loop_toList' depends on axioms: [propext, Quot.sound]",
+      "'FindEvenNumbers_spec_satisfied' depends on axioms: [propext, Quot.sound]"
+    ],
+    "robustness": "Fresh clean_copy.lean compiles with exit 0 in the supplied Lake environment (Lean 4.22.0). Source has no explicit imports, file IO, path references, or external dependencies from at3834; LEAN_PATH contains no at3834 entry. Only unused-variable and unused-simp-argument warnings occurred.",
+    "cross_check": "python3 /lfs/skampere1/0/brando9/at3834/verify.py verina_basic_60 returned exit 0 and PASS=true: compilation passed, 2/2 theorems honest, 5/5 preconditions, 5/5 expected postconditions, and 10/10 unexpected refutations.",
+    "validation_scope": "Actual Lean kernel checks plus source review using Codex (GPT-6); no DT. Extra direct implementation-equality probes failed because decide reduction stalled on the recursive implementation; they are not needed for precondition/postcondition non-vacuity. Retained initial attempt logs and compiled a separate successful non-vacuity file containing all required probes.",
+    "logs": "/lfs/skampere1/0/brando9/at3834/tmp/verina_basic_60_vals-codex"
+  }
+}

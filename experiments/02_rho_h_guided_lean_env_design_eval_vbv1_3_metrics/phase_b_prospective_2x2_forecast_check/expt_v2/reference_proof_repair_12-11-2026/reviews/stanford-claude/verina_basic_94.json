@@ -1,0 +1,15 @@
+{
+  "task": "verina_basic_94",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "s = #[1,2,3] (test.json case 1): `example : iter_copy_precond #[1,2,3] := trivial` compiles (precond is True).",
+  "postcond_nontrivial": "Refuted by decide in Lean: ¬ iter_copy_postcond #[1,2,3] #[1,3,2], ¬ iter_copy_postcond #[1,2,3] #[1,2], ¬ iter_copy_postcond #[5,5,5,5] #[5,5,5,0]; and the expected output #[1,2,3] satisfies it by decide.",
+  "spec_vs_description": "Matches: postcond requires equal size and elementwise equality s[i]! = result[i]! for all i < s.size, i.e. result = s; precond True matches 'no special preconditions'.",
+  "issues": [
+    "Note (not a defect): proof_aux adds a file-local @[simp] lemma iter_copy_exists_lt_succ_iff; it is a fully proved, sound equivalence (axioms propext, Quot.sound) and appears unused by the main proof. Harmless."
+  ]
+}

@@ -1,0 +1,138 @@
+{
+ "task": "verina_advanced_46",
+ "task_lean_sha256": "fd2cef011ebb4ff8a1b8a50c24b423cc9e7b5372d70dbe1570747330c8c46ba7",
+ "orig_sha256": "6b06dfc2b5cd7a179a984612f30c94d55976a7d6687d706b5f125ee4408b119e",
+ "frozen_regions_identical": true,
+ "forbidden_tokens_found": [],
+ "compile": {
+  "rc": 0,
+  "errors": [],
+  "sorry_warning": false
+ },
+ "kernel": {
+  "probe_ok": true,
+  "n_stated": 12,
+  "n_honest": 12,
+  "n_sorry_ax": 0,
+  "n_native_decide": 0,
+  "n_declared_axiom": 0,
+  "n_unknown": 0,
+  "ic_pp": 1.0,
+  "theorems": [
+   [
+    "prefixBest_nonneg",
+    [
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "prefixBest_le_subarrayBest",
+    [
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "subarrayBest_nonneg",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "take_sum_le_prefixBest",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "prefixBest_attained",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "slice_sum_le_subarrayBest",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "subarrayBest_attained",
+    [
+     "Classical.choice",
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "negative_best",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "findMaxProduct_value",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "maxSubarraySum_value",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "postcond_iff_best",
+    [
+     "Classical.choice",
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "maxSubarraySum_spec_satisfied",
+    [
+     "Classical.choice",
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ]
+  ]
+ },
+ "nonvacuity": {
+  "precond_satisfied": [
+   5,
+   5
+  ],
+  "expected_postcond_holds": [
+   5,
+   5
+  ],
+  "unexpected_postcond_refuted": [
+   10,
+   10
+  ],
+  "rc": 0,
+  "ok": true
+ },
+ "PASS": true
+}

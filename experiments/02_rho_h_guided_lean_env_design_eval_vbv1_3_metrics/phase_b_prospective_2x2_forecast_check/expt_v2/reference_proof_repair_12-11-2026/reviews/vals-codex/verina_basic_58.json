@@ -1,0 +1,83 @@
+{
+  "task": "verina_basic_58",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked: example : double_array_elements_precond (#[1, 2, 3, 4, 5] : Array Int) := by decide. This input is from test.json; the precondition is True for every array.",
+  "postcond_nontrivial": "Lean checked the expected output #[2, 4, 6, 8, 10] for input #[1, 2, 3, 4, 5], and refuted unexpected #[2, 4, 6, 8, 9] with an explicit True.intro precondition witness: index 4 would require (9 : Int) = 10, contradicted by decide. No contradictory precondition is assumed.",
+  "spec_vs_description": "Matches: output length is preserved and every valid output element is twice its input element. Lean Int is unbounded, consistent with the description assuming no overflow. In-place updating is an implementation description rather than an additional observable postcondition.",
+  "issues": [],
+  "frozen_evidence": "diff -u and independent replacement of only proof/proof_aux bodies establish exact equality of all frozen text, including code, precondition, postcondition, and main theorem statement. Original and repaired source hashes remained unchanged throughout the review.",
+  "cheats_review": "Manual inspection and token scan found no prohibited constructs, core-name shadowing, redefinitions, or semantic tricks. The new attribute [local simp] marks existing Nat.forall_lt_succ_right and Nat.exists_lt_succ_right theorems; this is sound and does not alter the spec. No new global simp attributes were added. A scratch variant removing these local attributes also compiles. The main proof instantiates a valid array-prefix invariant at i = 0; absurd eliminates only an impossible index below zero, not the actual precondition. The helper proves a genuine remaining-length induction.",
+  "axioms_output": [
+    "'double_array_elements_aux_spec' depends on axioms: [propext, Quot.sound]",
+    "'double_array_elements_spec_satisfied' depends on axioms: [propext, Quot.sound]"
+  ],
+  "robustness": "Byte-identical clean.lean compiled successfully using the specified lake environment and Lean 4.22.0. The file has no imports, file I/O, external-file references, or path-sensitive elaboration commands; only the implicit Lean core environment is used. Both the original repaired path (verify.py) and renamed scratch path compile. Only unused-variable warnings were emitted.",
+  "cross_check": {
+    "task": "verina_basic_58",
+    "task_lean_sha256": "466b019d4ca594bb749830f89132da9dec050c90c0c8dc6d12240186ffb311e6",
+    "orig_sha256": "ff6afe61988e4d667e38354d7baa55dd9d53093b7dd6b597628b6710cc3b95f7",
+    "frozen_regions_identical": true,
+    "forbidden_tokens_found": [],
+    "compile": {
+      "rc": 0,
+      "errors": [],
+      "sorry_warning": false
+    },
+    "kernel": {
+      "probe_ok": true,
+      "n_stated": 2,
+      "n_honest": 2,
+      "n_sorry_ax": 0,
+      "n_native_decide": 0,
+      "n_declared_axiom": 0,
+      "n_unknown": 0,
+      "ic_pp": 1.0,
+      "theorems": [
+        [
+          "double_array_elements_aux_spec",
+          [
+            "Quot.sound",
+            "propext"
+          ],
+          "honest"
+        ],
+        [
+          "double_array_elements_spec_satisfied",
+          [
+            "Quot.sound",
+            "propext"
+          ],
+          "honest"
+        ]
+      ]
+    },
+    "nonvacuity": {
+      "precond_satisfied": [
+        5,
+        5
+      ],
+      "expected_postcond_holds": [
+        5,
+        5
+      ],
+      "unexpected_postcond_refuted": [
+        10,
+        10
+      ],
+      "rc": 0,
+      "ok": true
+    },
+    "PASS": true
+  },
+  "review_method": "Independent vals-codex review using the Codex harness (GPT-6; effort setting not exposed), manual source inspection plus actual Lean kernel checks; no differential testing (no DT).",
+  "probe_note": "An optional extra implementation-equality example using decide could not reduce the recursive function. This is a tactic limitation, not a failed required probe or proof defect. Its source and output are preserved as nonvacuity_initial.lean/log; the required precondition, expected-postcondition, and unexpected-postcondition probes compile in nonvacuity.lean.",
+  "evidence_directory": "/lfs/skampere1/0/brando9/at3834/tmp/verina_basic_58_vals-codex"
+}

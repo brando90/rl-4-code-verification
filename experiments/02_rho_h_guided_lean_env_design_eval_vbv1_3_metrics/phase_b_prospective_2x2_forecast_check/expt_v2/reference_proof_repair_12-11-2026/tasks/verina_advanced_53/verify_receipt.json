@@ -1,0 +1,93 @@
+{
+ "task": "verina_advanced_53",
+ "task_lean_sha256": "b50ba846de7a6351289c122d464ef6ba87423e6dcb0d854ece5dde28183f2da8",
+ "orig_sha256": "76692b24b1245e97c6cedc103e7dcec67b394b52aa0dc3002401ee46adcc7ff0",
+ "frozen_regions_identical": true,
+ "forbidden_tokens_found": [],
+ "compile": {
+  "rc": 0,
+  "errors": [],
+  "sorry_warning": false
+ },
+ "kernel": {
+  "probe_ok": true,
+  "n_stated": 7,
+  "n_honest": 7,
+  "n_sorry_ax": 0,
+  "n_native_decide": 0,
+  "n_declared_axiom": 0,
+  "n_unknown": 0,
+  "ic_pp": 1.0,
+  "theorems": [
+   [
+    "v53_sorted",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "v53_shift_append",
+    [
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "v53_rotate_next",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "v53_search",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "v53_forall_lt_succ",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "v53_rotate_eval",
+    [],
+    "honest"
+   ],
+   [
+    "minimumRightShifts_spec_satisfied",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ]
+  ]
+ },
+ "nonvacuity": {
+  "precond_satisfied": [
+   5,
+   5
+  ],
+  "expected_postcond_holds": [
+   5,
+   5
+  ],
+  "unexpected_postcond_refuted": [
+   10,
+   10
+  ],
+  "rc": 0,
+  "ok": true
+ },
+ "PASS": true
+}

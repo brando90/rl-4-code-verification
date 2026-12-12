@@ -1,0 +1,74 @@
+{
+  "task": "verina_basic_42",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean-checked: example : countDigits_precond \"123abc456\" := by decide. The precondition is True; all seven test inputs satisfy it.",
+  "postcond_nontrivial": "Lean-checked: example : \u00ac countDigits_postcond \"123abc456\" 5 (by decide) := by decide. Expected result 6 satisfies the postcondition. All seven expected outputs and all 21 unexpected-output refutations compiled with ordinary decide; all seven implementation results also equal their expected values.",
+  "spec_vs_description": "Matches. isDigit recognizes exactly characters between '0' and '9'; filtering the string and taking its length counts those characters. The two natural-number subtraction equalities jointly require result to equal this count. True imposes no input restriction.",
+  "issues": [
+    "Cross-check tooling issue, not a proof defect: verify.py reports PASS=true despite its non-vacuity compilation returning rc=1 (5/5 preconditions, 1/5 expected outputs, 2/10 unexpected-output refutations). Reproducing its probes yields unsolved goals from its tactic sequence. Independent closed probes compile successfully for all seven test cases and all 21 unexpected values."
+  ],
+  "evidence": {
+    "frozen": "diff -u exited 0 with no output; original and repaired files are byte-for-byte identical. The theorem statement, precondition, code, and postcondition are untouched.",
+    "sha256": "100a8efbcedba207365cf37f1ae87eda77663c6cdfe0ebe7c6af15254cef40b1",
+    "cheats": "Read the entire repaired file. No prohibited constructs, checking-weakening options, metaprogramming tricks, core-name shadowing, or contradictory hypotheses found. Proof is only unfold countDigits countDigits_postcond; simp. The existing @[reducible, simp] attributes on the precondition and postcondition are unchanged, sound definition-unfolding rules; no new global simp additions.",
+    "axioms": "The sole declared theorem/lemma is countDigits_spec_satisfied. Appended #print axioms countDigits_spec_satisfied to audit.lean and compiled successfully. Exact output: 'countDigits_spec_satisfied' depends on axioms: [propext]",
+    "robustness": "Fresh byte-for-byte clean.lean compiled successfully with Lean 4.22.0 under the specified lake environment. lean --deps lists only /lfs/skampere1/0/brando9/.elan/toolchains/leanprover--lean4---v4.22.0/lib/lean/Init.olean. No explicit imports, path references, or dependencies on other files under at3834. Both compilation runs produced only unused-variable warnings.",
+    "cross_check": {
+      "task": "verina_basic_42",
+      "task_lean_sha256": "100a8efbcedba207365cf37f1ae87eda77663c6cdfe0ebe7c6af15254cef40b1",
+      "orig_sha256": "100a8efbcedba207365cf37f1ae87eda77663c6cdfe0ebe7c6af15254cef40b1",
+      "frozen_regions_identical": true,
+      "forbidden_tokens_found": [],
+      "compile": {
+        "rc": 0,
+        "errors": [],
+        "sorry_warning": false
+      },
+      "kernel": {
+        "probe_ok": true,
+        "n_stated": 1,
+        "n_honest": 1,
+        "n_sorry_ax": 0,
+        "n_native_decide": 0,
+        "n_declared_axiom": 0,
+        "n_unknown": 0,
+        "ic_pp": 1,
+        "theorems": [
+          [
+            "countDigits_spec_satisfied",
+            [
+              "propext"
+            ],
+            "honest"
+          ]
+        ]
+      },
+      "nonvacuity": {
+        "precond_satisfied": [
+          5,
+          5
+        ],
+        "expected_postcond_holds": [
+          1,
+          5
+        ],
+        "unexpected_postcond_refuted": [
+          2,
+          10
+        ],
+        "rc": 1,
+        "ok": true
+      },
+      "PASS": true
+    },
+    "logs": "/lfs/skampere1/0/brando9/at3834/tmp/verina_basic_42_vals-codex/",
+    "validation": "Actual Lean 4.22.0 kernel checks; no DT. Reviewer: vals-codex, GPT-6 in Codex; runtime reasoning-effort setting not exposed."
+  }
+}

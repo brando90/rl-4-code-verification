@@ -1,0 +1,13 @@
+{
+  "task": "verina_basic_85",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Classical.choice", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "a = #[1,2,3,4,5] (test.json case 1): `example : reverse_precond #[1,2,3,4,5] := by decide` compiles (precond is True).",
+  "postcond_nontrivial": "By decide in Lean: reverse_postcond #[1,2,3,4,5] #[5,4,3,2,1] holds; negations proven for unexpected #[5,3,4,2,1], #[1,2,3,4,5] (input #[1,2,3,4,5]), #[7,7] (input #[7]), #[0] (input #[]). verify.py: 10/10 unexpected refuted, 5/5 expected hold.",
+  "spec_vs_description": "Matches: result.size = a.size and result[i]! = a[a.size-1-i]! for all i < a.size, exactly the description's length + reversed-index condition; precond True matches 'no specific preconditions'.",
+  "issues": ["Note only: proof_aux adds two file-local global @[simp] iff lemmas (forall_lt_succ_aux, exists_lt_succ_aux); both are proven true (axioms propext, Quot.sound), so soundness is unaffected and they appear unused by the main proof."]
+}

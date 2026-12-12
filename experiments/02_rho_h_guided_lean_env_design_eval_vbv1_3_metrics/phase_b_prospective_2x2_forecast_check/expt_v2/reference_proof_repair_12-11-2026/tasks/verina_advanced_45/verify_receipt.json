@@ -1,0 +1,108 @@
+{
+ "task": "verina_advanced_45",
+ "task_lean_sha256": "e42c1582a68e49bb0309be79f79a3f691ac7ee80f3734bb7b43da9cdef46c6d4",
+ "orig_sha256": "3b7d0e3952fcaab80555954f52670df5be30f1ab05f043306a33c9d42a5a32d1",
+ "frozen_regions_identical": true,
+ "forbidden_tokens_found": [],
+ "compile": {
+  "rc": 0,
+  "errors": [],
+  "sorry_warning": false
+ },
+ "kernel": {
+  "probe_ok": true,
+  "n_stated": 8,
+  "n_honest": 8,
+  "n_sorry_ax": 0,
+  "n_native_decide": 0,
+  "n_declared_axiom": 0,
+  "n_unknown": 0,
+  "ic_pp": 1.0,
+  "theorems": [
+   [
+    "vprefix_zero",
+    [
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "vprefix_take",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "vsegment_indices",
+    [
+     "Classical.choice",
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "vhelper",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "vcorrect",
+    [
+     "Classical.choice",
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "vpost_unique",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "vpostcond_iff",
+    [
+     "Classical.choice",
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "maxSubarraySum_spec_satisfied",
+    [
+     "Classical.choice",
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ]
+  ]
+ },
+ "nonvacuity": {
+  "precond_satisfied": [
+   5,
+   5
+  ],
+  "expected_postcond_holds": [
+   5,
+   5
+  ],
+  "unexpected_postcond_refuted": [
+   7,
+   7
+  ],
+  "rc": 0,
+  "ok": true
+ },
+ "PASS": true
+}

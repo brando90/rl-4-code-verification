@@ -1,0 +1,73 @@
+{
+ "task": "verina_advanced_48",
+ "task_lean_sha256": "a93776a03bc483e464f0bfbe9442227318ed5ee75e3a66737a60589bf4b6827d",
+ "orig_sha256": "a7b155b5da0578478456963b650e1c7c21fc6c265a04200451ae116f11f93b77",
+ "frozen_regions_identical": true,
+ "forbidden_tokens_found": [],
+ "compile": {
+  "rc": 0,
+  "errors": [],
+  "sorry_warning": false
+ },
+ "kernel": {
+  "probe_ok": true,
+  "n_stated": 4,
+  "n_honest": 4,
+  "n_sorry_ax": 0,
+  "n_native_decide": 0,
+  "n_declared_axiom": 0,
+  "n_unknown": 0,
+  "ic_pp": 1.0,
+  "theorems": [
+   [
+    "mergeSort_insert_perm",
+    [
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "mergeSort_insert_sorted",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "mergeSort_sort_correct",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "mergeSort_spec_satisfied",
+    [
+     "Classical.choice",
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ]
+  ]
+ },
+ "nonvacuity": {
+  "precond_satisfied": [
+   5,
+   5
+  ],
+  "expected_postcond_holds": [
+   5,
+   5
+  ],
+  "unexpected_postcond_refuted": [
+   8,
+   8
+  ],
+  "rc": 0,
+  "ok": true
+ },
+ "PASS": true
+}

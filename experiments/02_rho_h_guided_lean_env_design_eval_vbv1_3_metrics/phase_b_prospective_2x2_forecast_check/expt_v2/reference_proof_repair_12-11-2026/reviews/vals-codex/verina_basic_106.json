@@ -1,0 +1,18 @@
+{
+  "task": "verina_basic_106",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked by decide: arraySum_precond (#[1, 2, 3] : Array Int) (#[4, 5, 6] : Array Int). All five test.json preconditions checked. The loop invariant has satisfiable hypotheses, e.g. n=3, k=3, i=0, c=#[0, 0, 0]; the proof does not rely on contradictory hypotheses.",
+  "postcond_nontrivial": "Lean checked that unexpected #[5, 6, 9] fails the postcondition for a=#[1, 2, 3], b=#[4, 5, 6], using index 1 and decide to refute 2+5=6. All eleven unexpected values were refuted with explicit index witnesses. All five expected postconditions were proved by finite index case analysis and decide. Whole-postcondition decide is unsuitable because it quantifies over all Nat indices.",
+  "spec_vs_description": "Matches: equal input lengths are required, and the output must have that length and the element-wise integer sums at every valid index. No specification defect found.",
+  "issues": [
+    "Cross-check limitation, not a proof defect: python3 verify.py verina_basic_106 exited 0 and reported PASS=true, frozen regions identical, compilation successful, and 2/2 honest theorems, but its non-vacuity Lean subprocess returned rc=1 (5/5 preconditions, 1/5 expected postconditions, 2/10 unexpected refutations). Its aggregate PASS is weaker than full success of those probes. Independent scratch checks compiled successfully for all 5 preconditions, 5 expected postconditions, and 11 unexpected refutations."
+  ]
+}

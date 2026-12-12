@@ -1,0 +1,97 @@
+{
+ "task": "verina_advanced_71",
+ "task_lean_sha256": "8662c50c382790abd89fcc5c24e9357364a12fe3ad655c009b75cd25d9f8dd58",
+ "orig_sha256": "44f06e6e6ec42c16c7991a50a4a01c99973fde26be1364c6f1fce3a6975509e6",
+ "frozen_regions_identical": true,
+ "forbidden_tokens_found": [],
+ "compile": {
+  "rc": 0,
+  "errors": [],
+  "sorry_warning": false
+ },
+ "kernel": {
+  "probe_ok": true,
+  "n_stated": 7,
+  "n_honest": 7,
+  "n_sorry_ax": 0,
+  "n_native_decide": 0,
+  "n_declared_axiom": 0,
+  "n_unknown": 0,
+  "ic_pp": 1.0,
+  "theorems": [
+   [
+    "beauty_refl",
+    [
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "beauty_trans",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "beauty_step",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "beauty_fold",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "substring_nonempty",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "target_membership",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "shortestBeautifulSubstring_spec_satisfied",
+    [
+     "Classical.choice",
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ]
+  ]
+ },
+ "nonvacuity": {
+  "precond_satisfied": [
+   5,
+   5
+  ],
+  "expected_postcond_holds": [
+   5,
+   5
+  ],
+  "unexpected_postcond_refuted": [
+   0,
+   10
+  ],
+  "rc": 1,
+  "ok": true
+ },
+ "PASS": true
+}

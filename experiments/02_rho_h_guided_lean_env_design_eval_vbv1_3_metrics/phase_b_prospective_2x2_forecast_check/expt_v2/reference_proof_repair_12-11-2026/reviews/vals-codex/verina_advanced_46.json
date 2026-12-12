@@ -1,0 +1,19 @@
+{
+  "task": "verina_advanced_46",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT_WITH_NOTES",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked: theorem witness_0 : maxSubarraySum_precond ([1, 2, 3, -2, 5]) := by decide. The precondition is True for every input. All 8 test.json input witnesses compile; the proof is not vacuous.",
+  "postcond_nontrivial": "Lean checked by decide: \u00ac maxSubarraySum_postcond ([1, 2, 3, -2, 5]) (6) witness_0, where 6 is an unexpected value and 9 is expected. All 20 unexpected values are refuted; all 8 expected postconditions and all 8 implementation results hold. Together with 8 witnesses, all 44 checks compile both against original definitions alone and appended to the repaired file.",
+  "spec_vs_description": "Matches: the postcondition enumerates every contiguous slice via drop/take, includes the empty slice, requires the result to occur among slice sums, and requires every slice sum to be at most the result. This specifies the maximum contiguous-subarray sum, returning 0 for empty or all-negative lists.",
+  "issues": [
+    "Cross-check harness defect, not a proof defect: the requested verify.py invocation reports PASS=false because its has_h regex stops at the first typed-parameter colon and fails to recognize h_precond. It generates postcondition probes missing the required proof argument, causing a type-expected error (reproduced in scratch). Its frozen, compile, and all 12 kernel-axiom checks pass. Independent probes supplying the argument pass all 44 checks; verify.py was not modified."
+  ]
+}

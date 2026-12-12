@@ -1,0 +1,57 @@
+{
+  "task": "verina_basic_18",
+  "reviewer": "vals-codex",
+  "verdict": "ACCEPT",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": [
+    "propext",
+    "Quot.sound"
+  ],
+  "axioms_all_ok": true,
+  "precond_witness": "Lean 4.22.0 checked theorem audit_pre_0 : sumOfDigits_precond 12345 := by decide. This input is from test.json; the precondition is True. All six test inputs have checked witnesses. Contradictions in zero-fuel induction branches only discharge impossible subcases; the main theorem has no contradictory hypothesis.",
+  "postcond_nontrivial": "Lean checked theorem audit_unexpected_0_0 : \u00ac sumOfDigits_postcond 12345 12 audit_pre_0 := by decide, where 12 is unexpected in test.json. All 18 unexpected outputs were refuted and all six expected outputs validated by decide. All six function results were also checked by simp [sumOfDigits, sumOfDigits.loop].",
+  "spec_vs_description": "Matches: Nat enforces nonnegative inputs and outputs; Nat.repr supplies decimal digits. The two truncated-subtraction equalities jointly require result to equal the decimal digit sum, including zero. A general equivalence to that equality was proved in Lean as audit_post_iff.",
+  "issues": [],
+  "evidence": {
+    "frozen": "diff -u and independent proof-region stripping show changes only inside proof_aux and proof; theorem statement, precondition, implementation and postcondition are unchanged. Original and repaired SHA-256 hashes remained unchanged during review.",
+    "cheat_review": "Full source inspection and token scan found none of the prohibited mechanisms or core-name shadowing/redefinitions. Plain decide is kernel-checked. Five added global @[simp] theorems (sumOfDigits_repr_data, sumOfDigits_repr_toList, sumOfDigits_toDigits_lt, sumOfDigits_toDigits_ge, sumOfDigits_digitChar_toNat) prove sound equalities, affect this file only, and do not alter the specification.",
+    "axioms_main_quote": "'sumOfDigits_spec_satisfied' depends on axioms: [propext, Quot.sound]",
+    "axioms_all_theorems": {
+      "sumOfDigits_digitChar_lt": [],
+      "sumOfDigits_core": [
+        "propext",
+        "Quot.sound"
+      ],
+      "sumOfDigits_core_append": [
+        "propext",
+        "Quot.sound"
+      ],
+      "sumOfDigits_core_fuel": [
+        "propext",
+        "Quot.sound"
+      ],
+      "sumOfDigits_repr_data": [],
+      "sumOfDigits_repr_toList": [],
+      "sumOfDigits_toDigits_lt": [
+        "propext",
+        "Quot.sound"
+      ],
+      "sumOfDigits_toDigits_ge": [
+        "propext",
+        "Quot.sound"
+      ],
+      "sumOfDigits_digitChar_toNat": [],
+      "sumOfDigits_spec_satisfied": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "robustness": "Lean 4.22.0 compiled the byte-identical clean.lean copy from the supplied external lake directory with exit 0. The source has no explicit imports or file access/path-sensitive metaprogramming; lean --deps reports only the toolchain Init.olean. No dependence on other at3834 files was found. Only unused-variable warnings were emitted.",
+    "verify_cross_check": "python3 /lfs/skampere1/0/brando9/at3834/verify.py verina_basic_18: exit 0, PASS true, 10/10 honest theorems, 5/5 preconditions, 5/5 expected postconditions, 10/10 unexpected-output refutations.",
+    "probe_note": "Initial optional function-result probes using plain decide did not reduce the well-founded recursion. Their failures are retained in nonvacuity_initial.log; explicit unfolding with simp fixed all six. The precondition and postcondition decide probes passed unchanged.",
+    "validation": "Actual Lean kernel checks and source review; no DT. Reviewer harness: Codex; model: GPT-6; effort setting not exposed.",
+    "logs": "/lfs/skampere1/0/brando9/at3834/tmp/verina_basic_18_vals-codex",
+    "sha256_repaired": "036e9b36b6b8b4c74a722525458ae391490b5729023a5424058342583c4acc3e"
+  }
+}

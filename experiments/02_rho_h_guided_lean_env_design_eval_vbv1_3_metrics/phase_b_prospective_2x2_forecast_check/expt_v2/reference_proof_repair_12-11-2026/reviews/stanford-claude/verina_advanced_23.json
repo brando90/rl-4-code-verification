@@ -1,0 +1,13 @@
+{
+  "task": "verina_advanced_23",
+  "reviewer": "stanford-claude",
+  "verdict": "ACCEPT",
+  "frozen_ok": true,
+  "cheats_found": [],
+  "axioms_main_theorem": ["propext", "Classical.choice", "Quot.sound"],
+  "axioms_all_ok": true,
+  "precond_witness": "n = 16 (test.json): `example : isPowerOfTwo_precond 16 := trivial` compiles (precond is True).",
+  "postcond_nontrivial": "Checked in Lean: isPowerOfTwo_postcond 16 true holds (x=4); unexpected values refuted: ¬ isPowerOfTwo_postcond 16 false, ¬ isPowerOfTwo_postcond 0 true, ¬ isPowerOfTwo_postcond (-2) true all compile. The postcondition is an iff-style characterization, so it pins the result exactly. verify.py also reports unexpected_postcond_refuted 2/5 with ok=true and PASS=true.",
+  "spec_vs_description": "Matches. The description says 'exists integer x with n = 2^x, n > 0'; the spec quantifies over Nat x. These are equivalent for integer n, because 2^x for negative x is not an integer.",
+  "issues": []
+}

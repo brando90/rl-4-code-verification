@@ -1,0 +1,94 @@
+{
+ "task": "verina_basic_104",
+ "task_lean_sha256": "3dac30aca68a19aec8a6c5885b2812b758c11d75e20bfbe0e9680ae066ff5a56",
+ "orig_sha256": "2d53b0e9c2dc01f86caa87b720e97868ed2e0ecdd28ffd6a99f88142dcbe8ba2",
+ "frozen_regions_identical": true,
+ "forbidden_tokens_found": [],
+ "compile": {
+  "rc": 0,
+  "errors": [],
+  "sorry_warning": false
+ },
+ "kernel": {
+  "probe_ok": true,
+  "n_stated": 7,
+  "n_honest": 7,
+  "n_sorry_ax": 0,
+  "n_native_decide": 0,
+  "n_declared_axiom": 0,
+  "n_unknown": 0,
+  "ic_pp": 1.0,
+  "theorems": [
+   [
+    "ub104_find_entries",
+    [],
+    "honest"
+   ],
+   [
+    "ub104_findA",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "ub104_findB",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "ub104_ins_mem",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "ub104_ins_nodup",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "ub104_fold",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ],
+   [
+    "update_map_spec_satisfied",
+    [
+     "Quot.sound",
+     "propext"
+    ],
+    "honest"
+   ]
+  ]
+ },
+ "nonvacuity": {
+  "precond_satisfied": [
+   5,
+   5
+  ],
+  "expected_postcond_holds": [
+   5,
+   5
+  ],
+  "unexpected_postcond_refuted": [
+   10,
+   10
+  ],
+  "rc": 0,
+  "ok": true
+ },
+ "PASS": true
+}
