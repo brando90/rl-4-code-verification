@@ -14,6 +14,12 @@ if p.exists():
     for h,v in d.items(): print(f"- {h}: {v.get('verdict', v.get('status'))}")
 else: print("- analysis output missing; see logs/driver.log")
 PY
+P27=$REPO/experiments/27_tech_report_draft
+if [ -d "$P27" ]; then  # Exp 27 paper: drop Exp 26 numbers + figures into the draft and rebuild the PDF (PRE-QA)
+  (cd "$P27" && python3 scripts/fill_e26_numbers.py "$X" && { python3 scripts/make_figures.py "$X" || log "figures failed (matplotlib?)"; } \
+   && pdflatex -interaction=nonstopmode main.tex && bibtex main && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex; \
+   rm -f main.aux main.log main.out main.blg main.bbl) >> $LOG 2>&1 || log "paper fill failed"
+fi
 touch $W/markers/finalized
-(cd $REPO && git add -A "$X" && git commit -qm "Exp 26: automatic analysis output at end condition (PRE-QA, not yet a result)" ; git pull -q --rebase && git push -q && git log --oneline -1 | tee -a $LOG)
+(cd $REPO && git add -A "$X" "$P27" && git commit -qm "Exp 26: automatic analysis output at end condition (PRE-QA, not yet a result)" ; git pull -q --rebase && git push -q && git log --oneline -1 | tee -a $LOG)
 log "finalize done"
