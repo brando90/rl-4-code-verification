@@ -1,0 +1,62 @@
+#!/bin/bash
+# TLDR: Exp 26 end-to-end driver (idempotent; marker files skip finished stages): port -> update-0 gate -> 3 probes -> cells + frozen forecast (committed before training) -> 15 seed-major GRPO jobs on 2 lanes (GPUs 5, 7) -> finalize. Hard stop 2026-12-17 23:59 PST.
+set -uo pipefail
+. "$(dirname "$0")/common.sh"
+SD=$X/scripts
+log "driver start (pid $$)"; manifest driver start "\"pid\":$$"
+gitpush(){ (cd $REPO && git pull -q --rebase && git add -A "$X" && git commit -qm "$1" && git push -q && git log --oneline -1 | tee -a $LOG) || log "git push failed: $1"; }
+fail(){ log "STOP: $*"; manifest driver stop "\"reason\":\"$*\""; printf '\n## %s STOPPED\n\n%s\n' "$(ts)" "$*" >> $X/STATUS.md; gitpush "Exp 26: driver stopped: $*"; exit 2; }
+
+[ -f $W/markers/port.done ] || bash $SD/port.sh || fail "port from skampere1 failed (see logs/port.log)"
+$VENV/bin/python $SD/make_train_e26.py $ROOT/code/train_e25.py $SD/train_e26.py >> $LOG 2>&1 || fail "train_e26 patch failed"
+
+# Gate: update-0 validation of step_658, expect 53/1080 +- 1.5 pts (37..69)
+if [ ! -f $W/markers/gate.done ]; then
+  bash $SD/gpu_guard.sh ${GPUS[0]} 140 || fail deadline
+  manifest gate start; bash $SD/gen_score.sh gate_u0 $MODEL0 $W/evals/gate_u0 ${GPUS[0]} $PACK_VAL $IDS_VAL 91 8 0.70 >> $W/logs/gate.log 2>&1
+  GS=$W/evals/gate_u0/summary_e26_gate_u0.json; [ -s $GS ] || fail "gate produced no summary (logs/gate.log)"
+  N=$(python3 -c "import json;print(json.load(open('$GS'))['strict_successes'])"); C=$(python3 -c "import json;print(json.load(open('$GS'))['cells'])")
+  manifest gate end "\"strict\":$N,\"cells\":$C"; cp $GS $X/gate_u0_summary.json
+  { [ "$C" -eq 1080 ] && [ "$N" -ge 37 ] && [ "$N" -le 69 ]; } || fail "gate not reproduced: $N/$C (expected 53/1080 +- 1.5 pts)"
+  touch $W/markers/gate.done; log "gate OK $N/$C"
+fi
+
+# Probes: three independent G=8 probes of all 539 train tasks, Exp 25 sampler, seeds 2601..2603
+probe(){ local s=$1 g=$2; [ -s $W/probes/p$s/rows.jsonl ] && return 0
+  bash $SD/gpu_guard.sh $g 140 || return 9; manifest probe_$s start "\"gpu\":$g"
+  bash $SD/gen_score.sh probe$s $MODEL0 $W/probes/p$s $g $PACK_TRAIN $IDS_TRAIN $((2600+s)) 8 0.70 >> $W/logs/probe$s.log 2>&1
+  $VENV/bin/python $SD/collect_rows.py $W/probes/p$s probe$s $ROOT/code >> $W/logs/probe$s.log 2>&1; manifest probe_$s end; }
+export -f probe 2>/dev/null
+if [ ! -f $W/markers/probes.done ]; then
+  ( probe 1 ${GPUS[0]}; probe 3 ${GPUS[0]} ) & P1=$!
+  ( probe 2 ${GPUS[1]} ) & P2=$!
+  wait $P1 $P2
+  for s in 1 2 3; do [ -s $W/probes/p$s/rows.jsonl ] || fail "probe $s missing rows (logs/probe$s.log)"; done
+  touch $W/markers/probes.done; log "probes done"
+fi
+
+# Cells + frozen forecast, committed and pushed before any training
+if [ ! -f $X/forecasts/e26_forecast.json ]; then
+  PYTHONPATH=$REPO/src:$ROOT/grading/rl4cv/src $VENV/bin/python $SD/cells_forecast.py $W/probes/p1 $W/probes/p2 $W/probes/p3 $IDS_TRAIN $X $X/gate_u0_summary.json >> $LOG 2>&1 || fail "cells/forecast failed"
+  manifest forecast frozen; gitpush "Exp 26: frozen forecast before training (cells, rho/H, Eq. 7 U_hat, budget C)"
+fi
+grep -q "Exp 26: frozen forecast" <(cd $REPO && git log --oneline -20) || fail "frozen forecast not on main; refusing to train"
+
+# Training: seed-major queue, two lanes, atomic mkdir claims
+JOBS=(); for s in 0 1 2; do for e in HH HL LH LL UNI; do JOBS+=("$e:$s"); done; done
+lane(){ local g=$1
+  for j in "${JOBS[@]}"; do e=${j%:*}; s=${j#*:}
+    [ -f $W/markers/job_${e}_s$s.done ] && continue
+    mkdir $W/claims/${e}_s$s 2>/dev/null || continue
+    past_deadline && { rmdir $W/claims/${e}_s$s; break; }
+    bash $SD/run_one.sh $e $s $g || { log "job ${e}_s$s failed on GPU $g; releasing claim for retry"; rmdir $W/claims/${e}_s$s; sleep 600; }
+  done; }
+# deadline watchdog: at the hard stop, kill only our own trainer processes (pidfiles we wrote)
+( while ! past_deadline; do sleep 300; done; for f in $W/runs/*/train.pid; do kill $(cat $f) 2>/dev/null; done; log "hard stop reached: killed our trainers" ) & WD=$!
+for pass in 1 2; do  # second pass retries jobs whose claims were released after a failure
+  lane ${GPUS[0]} & L0=$!; sleep 120; lane ${GPUS[1]} & L1=$!; wait $L0 $L1
+  past_deadline && break
+done
+kill $WD 2>/dev/null
+log "lanes finished"; manifest lanes end
+bash $SD/finalize.sh

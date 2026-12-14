@@ -1,0 +1,12 @@
+# Exp 26 amendments (dated, before any outcome)
+
+**12-13-2026 ~18:30 PST, before any probe or training (Grok Bot executor):**
+
+1. **Coding agent.** The Cursor CLI and agy on skampere3 cannot start: their Node runtime under `/dfs/scratch0` hangs (`node --version` timed out at 45 s; 12-13 17:31–17:45 PST). Per Brando's fallback rule, the pipeline is plain scripts in `scripts/` written by the Grok Bot executor, and QA runs from Brando's Mac. `finalize.sh` therefore commits the analysis output marked PRE-QA, and the mega-QA plus the RESULTS.md fill happen from the Mac afterwards.
+2. **Port.** The Exp 25 tree (code, Lean grading tree, venv, packs, ids, VeriBench root, `step_658_float16`) is copied from skampere1 `/lfs` to `/lfs/skampere3/0/brando9/rl4cv_exp26/mirror` (`scripts/port.sh`). The update-0 gate (53/1,080 ± 1.5 pts) is the check that the port is faithful. Nothing trains if it fails.
+3. **Training vLLM memory.** Training uses Exp 25's recipe exactly (`full_run6.sh`: lr 5e-6, fp16, vLLM memory utilization 0.35, logit-chunk 1024, 128 seqs). 0.70 applies only to generation-only stages (gate, probes, evals). Colocated vLLM at 0.70 plus training would not fit next to the co-tenant. This replaces PROTOCOL §1(iii)'s 0.70 for training.
+4. **Budget stop.** `train_e26.py` stops at the first update whose cumulative generated tokens reach C, and checkpoints at the first update reaching C/2. It does not trim the last update. One update is about 1/32 of C (16 groups × 8 × the median length), so the overshoot is about ≤ 3–5% (within PROTOCOL's ±5%). The exact tokens are recorded in `HALF_DONE.json` / `BUDGET_DONE.json`.
+5. **Fallback tie-breaks (§2.3).** Mixedness ties are broken by higher pooled success, then a stable hash. Admission ties are broken by shorter mean generated length, then a stable hash. The fallback does not re-balance mean starting success; it is recorded per cell in the forecast.
+6. **Bootstrap cluster unit.** `analyze_e26.py` resamples validation `group_id` clusters when a `task_id,group_id` CSV is supplied (`GROUPS_CSV`), and otherwise falls back to task-level clusters (labeled in the output as `cluster_unit`).
+7. **Probe seeds** 2601, 2602, 2603. **Evaluation:** seed 91 (Exp 25's frozen evaluation sampler), 16 samples.
+8. **Gate GPU guard:** a stage starts only when the GPU has ≥ 140 GiB free (training ≥ 110 GiB). Otherwise it waits in 15-minute steps.
