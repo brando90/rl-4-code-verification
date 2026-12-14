@@ -11,3 +11,7 @@
   - 19:30: port done. Gate failed at 19:38: vLLM on B200 JIT-compiles FlashInfer kernels and the system nvcc 12.4 is too old. Fixed by setting CUDA_HOME to the venv's CUDA 13 toolkit.
   - Relaunched ~19:55.
 - **Co-tenancy:** at 19:31, GPU 5 had another user's job (~80 GB, 99% util) and GPU 7 one (~13–37 GB). Stages start only when ≥ 140 GiB (generation) / 110 GiB (training) is free. Otherwise they wait in 10–15 minute steps.
+
+## 2026-12-13 19:46:34 PST STOPPED
+
+gate produced no summary (logs/gate.log)
