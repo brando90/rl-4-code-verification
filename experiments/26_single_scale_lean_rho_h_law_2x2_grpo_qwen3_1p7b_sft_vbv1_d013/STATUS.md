@@ -22,3 +22,7 @@ gate produced no summary (logs/gate.log)
 - Gate done about 21:00–21:30 12-13. Probes (3 × 4,312 generations + Lean scoring) done about 01:00–03:00 12-14. Then the frozen forecast commit, then the first GRPO jobs.
 - 15 jobs at C = 32 Exp-25-update equivalents: about 3–4.5 B200-h each plus about 40 min of evaluation, 2 lanes → about 30–40 h.
 - Expected finish about 12-15 10:00–18:00 PST, well before the 12-17 23:59 hard stop. `finalize.sh` runs automatically when the lanes finish.
+
+## 2026-12-13 20:39:29 PST STOPPED
+
+gate not reproduced: 0/1080 (expected 53/1080 +- 1.5 pts)
