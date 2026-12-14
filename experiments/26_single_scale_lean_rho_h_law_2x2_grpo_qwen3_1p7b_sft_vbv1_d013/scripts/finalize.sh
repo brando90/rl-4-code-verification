@@ -15,5 +15,5 @@ if p.exists():
 else: print("- analysis output missing; see logs/driver.log")
 PY
 touch $W/markers/finalized
-(cd $REPO && git pull -q --rebase && git add -A "$X" && git commit -qm "Exp 26: automatic analysis output at end condition (PRE-QA, not yet a result)" && git push -q && git log --oneline -1 | tee -a $LOG)
+(cd $REPO && git add -A "$X" && git commit -qm "Exp 26: automatic analysis output at end condition (PRE-QA, not yet a result)" ; git pull -q --rebase && git push -q && git log --oneline -1 | tee -a $LOG)
 log "finalize done"

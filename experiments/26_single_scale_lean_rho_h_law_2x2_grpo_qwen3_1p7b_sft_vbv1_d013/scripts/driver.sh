@@ -4,16 +4,18 @@ set -uo pipefail
 . "$(dirname "$0")/common.sh"
 SD=$X/scripts
 log "driver start (pid $$)"; manifest driver start "\"pid\":$$"
-gitpush(){ (cd $REPO && git pull -q --rebase && git add -A "$X" && git commit -qm "$1" && git push -q && git log --oneline -1 | tee -a $LOG) || log "git push failed: $1"; }
+gitpush(){ (cd $REPO && git add -A "$X" && { git commit -qm "$1" || true; } && git pull -q --rebase && git push -q && git log --oneline -1 | tee -a $LOG) || log "git push failed: $1"; }
 fail(){ log "STOP: $*"; manifest driver stop "\"reason\":\"$*\""; printf '\n## %s STOPPED\n\n%s\n' "$(ts)" "$*" >> $X/STATUS.md; gitpush "Exp 26: driver stopped: $*"; exit 2; }
 
-[ -f $W/markers/port.done ] || bash $SD/port.sh || fail "port from skampere1 failed (see logs/port.log)"
+(cd $REPO && git push --dry-run -q) >> $LOG 2>&1 || fail "git push not possible from this session (credential helper)"
+[ -f $W/markers/port.done ] || fail "port not done: run scripts/port.sh in a live ssh session first (needs a Kerberos ticket)"
+# [ -f $W/markers/port.done ] || bash $SD/port.sh || fail "port from skampere1 failed (see logs/port.log)"
 $VENV/bin/python $SD/make_train_e26.py $ROOT/code/train_e25.py $SD/train_e26.py >> $LOG 2>&1 || fail "train_e26 patch failed"
 
 # Gate: update-0 validation of step_658, expect 53/1080 +- 1.5 pts (37..69)
 if [ ! -f $W/markers/gate.done ]; then
-  bash $SD/gpu_guard.sh ${GPUS[0]} 140 || fail deadline
-  manifest gate start; bash $SD/gen_score.sh gate_u0 $MODEL0 $W/evals/gate_u0 ${GPUS[0]} $PACK_VAL $IDS_VAL 91 8 0.70 >> $W/logs/gate.log 2>&1
+  GG=""; while [ -z "$GG" ]; do for g in "${GPUS[@]}"; do f=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits -i $g | tr -d ' '); [ "$f" -ge 143360 ] && { GG=$g; break; }; done; [ -z "$GG" ] && { past_deadline && fail deadline; log "gate: no lane GPU with 140 GiB free; sleeping 10 min"; sleep 600; }; done
+  manifest gate start "\"gpu\":$GG"; bash $SD/gen_score.sh gate_u0 $MODEL0 $W/evals/gate_u0 $GG $PACK_VAL $IDS_VAL 91 8 0.70 >> $W/logs/gate.log 2>&1
   GS=$W/evals/gate_u0/summary_e26_gate_u0.json; [ -s $GS ] || fail "gate produced no summary (logs/gate.log)"
   N=$(python3 -c "import json;print(json.load(open('$GS'))['strict_successes'])"); C=$(python3 -c "import json;print(json.load(open('$GS'))['cells'])")
   manifest gate end "\"strict\":$N,\"cells\":$C"; cp $GS $X/gate_u0_summary.json
