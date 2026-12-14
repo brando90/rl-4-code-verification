@@ -10,3 +10,17 @@
 6. **Bootstrap cluster unit.** `analyze_e26.py` resamples validation `group_id` clusters when a `task_id,group_id` CSV is supplied (`GROUPS_CSV`), and otherwise falls back to task-level clusters (labeled in the output as `cluster_unit`).
 7. **Probe seeds** 2601, 2602, 2603. **Evaluation:** seed 91 (Exp 25's frozen evaluation sampler), 16 samples.
 8. **Gate GPU guard:** a stage starts only when the GPU has ≥ 140 GiB free (training ≥ 110 GiB). Otherwise it waits in 15-minute steps.
+
+## A9 (12-13-2026 22:45 PST): gate 0/1,080 was a scorer-port bug, not a model result
+
+The first gate (20:39 PST) reported 0/1,080 strict and the driver stopped as designed. Root cause: the mirrored grading wrappers
+`mirror/rl4cv_e25/grading/bin/{lake,lean}` hard-coded the skampere1 toolchain path
+(`/lfs/skampere1/0/brando9/rl4cv_e25/grading/elan/...`), which does not exist on skampere3, so every `lake env lean` call
+failed with "No such file or directory" (compiler_diagnostics/*/stderr.log) and all 135 tasks were scored `agent_compiles=False`.
+The generations themselves were normal (882/1,080 with Lean file blocks; 199 hit the 12,288-token cap).
+Fix: rewrote both wrappers to the skampere3 mirror toolchain (Lean 4.22.0; originals kept as `*.skampere1.bak`), verified a
+real compile of a gate solution (Mathlib loads; genuine elaboration errors in 10.7 s). The broken scoring outputs were moved
+to `evals/gate_u0/failed_scoring_broken_lake_wrapper_12-13-2026/`; the same 1,080 completions (`raw.jsonl`, seed 91) are
+re-scored unchanged, so the gate remains a pure reproduction check with the same 37-69 acceptance band.
+The 12-13 smoke test's 0 trained sequences were also consistent with this bug (all rewards 0), so trainer Lean rewards are
+re-verified by the first job's mixed-group count.
