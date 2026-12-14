@@ -26,3 +26,7 @@ The 12-13 smoke test's 0 trained sequences were also consistent with this bug (a
 re-verified by the first job's mixed-group count.
 Driver tweak (A9b): if `evals/gate_u0/raw.jsonl` already holds all 1,080 completions, the gate skips the GPU-memory wait
 (re-scoring is CPU-only Lean checking); probes/training keep the unchanged GPU guard.
+
+## A10 (12-14-2026 09:55 PST): infrastructure outage, no relaunch
+
+skampere3 went off the network between 23:37 PST (last commit) and 09:05 PST. skampere1/2 and mercury1/2 accept ssh authentication but never open a shell. No other GPU node is reachable without a Slurm allocation that does not exist. Exp 26 is paused at the probe stage with no frozen forecast and no training run, so no outcome-dependent choice has been made. Protocol, seeds, cells and verdict rules are unchanged. If the work moves to another node, add its host, GPUs and work dir here and in STATUS.md before relaunching.
