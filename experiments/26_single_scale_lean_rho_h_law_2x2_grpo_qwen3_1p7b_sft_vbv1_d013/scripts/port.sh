@@ -3,9 +3,10 @@
 set -uo pipefail
 . "$(dirname "$0")/common.sh"
 mkdir -p $M
-R1(){ ssh -o BatchMode=yes skampere1.stanford.edu "$@"; }
+SSHO="ssh -o BatchMode=yes -o UserKnownHostsFile=/lfs/skampere3/0/brando9/rl4cv_exp26/known_hosts -o StrictHostKeyChecking=accept-new"
+R1(){ $SSHO skampere1.stanford.edu "$@"; }
 res(){ R1 "readlink -f $1"; }
-PULL(){ log "port: $1 -> $2"; rsync -aL --info=stats1 -e "ssh -o BatchMode=yes" "skampere1.stanford.edu:$1" "$2" >> $W/logs/port.log 2>&1 || { log "port: FAILED $1"; return 1; }; }
+PULL(){ log "port: $1 -> $2"; mkdir -p "$(dirname "${2%/}")"; rsync -aL --info=stats1 -e "$SSHO" "skampere1.stanford.edu:$1" "$2" >> $W/logs/port.log 2>&1 || { log "port: FAILED $1"; return 1; }; }
 set -e
 PULL "$S1/rl4cv_e25/code/" $M/rl4cv_e25/code/
 PULL "$S1/rl4cv_e25/grading/" $M/rl4cv_e25/grading/
@@ -17,7 +18,7 @@ PULL "$(res $S1/rl4cv_e08/sft_v3/inputs/vbv1_validation_task_ids.txt)" $IDS_VAL
 PULL "$(res $S1/rl4cv_e20/external/veribench)/" $VERIBENCH_ROOT/
 # venv: keep symlinks, then repoint the base interpreter if it is not visible on skampere3
 VSRC=$(res $S1/rl4cv_e23_fp16_smoke/venv)
-log "port: venv $VSRC"; rsync -a -e "ssh -o BatchMode=yes" "skampere1.stanford.edu:$VSRC/" $VENV/ >> $W/logs/port.log 2>&1
+log "port: venv $VSRC"; mkdir -p $VENV; rsync -a -e "$SSHO" "skampere1.stanford.edu:$VSRC/" $VENV/ >> $W/logs/port.log 2>&1
 HOME_PY=$(sed -n 's/^home = //p' $VENV/pyvenv.cfg)
 if [ ! -x "$HOME_PY/python3" ]; then
   BASE=$(dirname "$HOME_PY"); PULL "$BASE/" $M/basepy/
