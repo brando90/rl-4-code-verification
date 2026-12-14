@@ -1,0 +1,13 @@
+{
+  "experiment": "26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013",
+  "created": "2026-12-13",
+  "owner": "Grok Bot executor for Brando (Dec 13 request via AGI bot)",
+  "host": "skampere3.stanford.edu",
+  "gpus": [5, 7],
+  "workdir": "/lfs/skampere3/0/brando9/rl4cv_exp26",
+  "driver": "scripts/driver.sh in tmux e26-driver",
+  "log": "/lfs/skampere3/0/brando9/rl4cv_exp26/logs/driver.log",
+  "run_manifest": "experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/manifest_runs.jsonl",
+  "end_condition": "all 15 runs (5 envs x seeds 0,1,2, seed-major) evaluated at budget C, or hard stop 2026-12-17T23:59-08:00 then partial analysis",
+  "paid_api": false
+}

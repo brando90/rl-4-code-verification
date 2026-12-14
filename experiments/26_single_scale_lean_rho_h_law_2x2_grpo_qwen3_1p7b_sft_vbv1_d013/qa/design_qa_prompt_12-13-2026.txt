@@ -1,0 +1,9 @@
+ok so I need a hard, honest design QA before I launch GPU runs. Files are in this directory: exp26/PROTOCOL.md, exp26/RESULTS.md, exp26/PUBLISHABILITY.md, exp26/cursor_agent_prompt.md. Context: PLAN.md (the repo plan; the main hypothesis is L2 on line 53), NS1201.md (open-work register), e25_results.md and e25_protocol.md (Exp 25, which this reuses), and the rl4cv source cells.py, experience.py, utility_model.py, forecast.py. Don't edit anything. Just review and write your answer to stdout.
+
+Answer each with PASS / FAIL / CONCERN and a short reason:
+1. Is the main hypothesis quoted exactly and cited right?
+2. Is the "verdict before Exp 26 = INCONCLUSIVE, untested in Lean" call right given the evidence table? Any number misreported?
+3. Does Exp 26 (one scale, 2x2 + uniform, 2 seeds, matched token budget) actually test L1 and L3 in Lean, and do the §5 verdict rules avoid overclaiming L2? Is it the smallest design that gives a clear L1/L3 verdict? Is 2 seeds enough given Exp 25's seed spread? Should it be 3?
+4. Any leakage or analysis hole (forecast frozen before training, test split untouched, hierarchical bootstrap)?
+5. Is PUBLISHABILITY.md honest about arXiv and the Stanford SDR/SearchWorks?
+6. Required fixes, as a numbered list. Then a final line: GO / GO-AFTER-FIXES / NO-GO.
