@@ -34,3 +34,7 @@ Gate stop at 20:39 PST (0/1,080) was a broken lake wrapper path from the skamper
 ## 2026-12-13 23:27 PST gate PASSED after scorer fix
 
 Re-scored update-0 gate (same 1,080 completions, seed 91): **48/1,080 = 4.44% strict pass@1**, inside the pre-registered 37-69 band (reference 53/1,080; Exp 25 fresh fp16 replay 46/1,080). Gate passed at 2026-12-13 23:22 PST; driver moved on to the three G=8 probes on the 539 train tasks.
+
+## 2026-12-13 23:37 PST probes running
+
+Probe 1 (GPU 5) and probe 2 (GPU 7) are generating G=8 rollouts on the 539 train tasks (384/4,312 rows each at 23:36 PST, about 2.5 h per probe); probe 3 follows on the first free lane. Next: cells + frozen forecast (committed before training), then 15 GRPO jobs. Estimate: probes done about 03:00-05:00 PST 12-14; training starts after; end condition unchanged (all 15 evaluated or hard stop Thu 12-17 23:59 PST). Exp 27 paper hooks are in finalize.sh.
