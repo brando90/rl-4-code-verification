@@ -11,7 +11,7 @@
 7. **Probe seeds** 2601, 2602, 2603. **Evaluation:** seed 91 (Exp 25's frozen evaluation sampler), 16 samples.
 8. **Gate GPU guard:** a stage starts only when the GPU has ≥ 140 GiB free (training ≥ 110 GiB). Otherwise it waits in 15-minute steps.
 
-## A9 (12-13-2026 22:45 PST): gate 0/1,080 was a scorer-port bug, not a model result
+## A9 (12-13-2026 22:36 PST): gate 0/1,080 was a scorer-port bug, not a model result
 
 The first gate (20:39 PST) reported 0/1,080 strict and the driver stopped as designed. Root cause: the mirrored grading wrappers
 `mirror/rl4cv_e25/grading/bin/{lake,lean}` hard-coded the skampere1 toolchain path
@@ -24,3 +24,5 @@ to `evals/gate_u0/failed_scoring_broken_lake_wrapper_12-13-2026/`; the same 1,08
 re-scored unchanged, so the gate remains a pure reproduction check with the same 37-69 acceptance band.
 The 12-13 smoke test's 0 trained sequences were also consistent with this bug (all rewards 0), so trainer Lean rewards are
 re-verified by the first job's mixed-group count.
+Driver tweak (A9b): if `evals/gate_u0/raw.jsonl` already holds all 1,080 completions, the gate skips the GPU-memory wait
+(re-scoring is CPU-only Lean checking); probes/training keep the unchanged GPU guard.

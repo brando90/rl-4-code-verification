@@ -14,7 +14,7 @@ $VENV/bin/python $SD/make_train_e26.py $ROOT/code/train_e25.py $SD/train_e26.py 
 
 # Gate: update-0 validation of step_658, expect 53/1080 +- 1.5 pts (37..69)
 if [ ! -f $W/markers/gate.done ]; then
-  GG=""; while [ -z "$GG" ]; do for g in "${GPUS[@]}"; do f=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits -i $g | tr -d ' '); [ "$f" -ge 133120 ] && { GG=$g; break; }; done; [ -z "$GG" ] && { past_deadline && fail deadline; log "gate: no lane GPU with 130 GiB free; sleeping 10 min"; sleep 600; }; done
+  GG=""; [ "$(wc -l < $W/evals/gate_u0/raw.jsonl 2>/dev/null || echo 0)" -ge 1080 ] && GG=${GPUS[0]}; while [ -z "$GG" ]; do for g in "${GPUS[@]}"; do f=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits -i $g | tr -d ' '); [ "$f" -ge 133120 ] && { GG=$g; break; }; done; [ -z "$GG" ] && { past_deadline && fail deadline; log "gate: no lane GPU with 130 GiB free; sleeping 10 min"; sleep 600; }; done
   manifest gate start "\"gpu\":$GG"; bash $SD/gen_score.sh gate_u0 $MODEL0 $W/evals/gate_u0 $GG $PACK_VAL $IDS_VAL 91 8 0.70 >> $W/logs/gate.log 2>&1
   GS=$W/evals/gate_u0/summary_e26_gate_u0.json; [ -s $GS ] || fail "gate produced no summary (logs/gate.log)"
   N=$(python3 -c "import json;print(json.load(open('$GS'))['strict_successes'])"); C=$(python3 -c "import json;print(json.load(open('$GS'))['cells'])")
