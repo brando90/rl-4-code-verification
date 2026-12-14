@@ -38,3 +38,24 @@ Re-scored update-0 gate (same 1,080 completions, seed 91): **48/1,080 = 4.44% st
 ## 2026-12-13 23:37 PST probes running
 
 Probe 1 (GPU 5) and probe 2 (GPU 7) are generating G=8 rollouts on the 539 train tasks (384/4,312 rows each at 23:36 PST, about 2.5 h per probe); probe 3 follows on the first free lane. Next: cells + frozen forecast (committed before training), then 15 GRPO jobs. Estimate: probes done about 03:00-05:00 PST 12-14; training starts after; end condition unchanged (all 15 evaluated or hard stop Thu 12-17 23:59 PST). Exp 27 paper hooks are in finalize.sh.
+
+## 2026-12-14 09:55 PST: BLOCKED, skampere3 unreachable (infrastructure outage, not an experiment failure)
+
+**State at last contact (12-13 23:36 PST):** gate passed 48/1,080; probes 1 and 2 generating on GPUs 5 and 7 (384/4,312 rows each); no frozen forecast and no training run exist yet. The last commit is `032f5ace` (23:37). Nothing after that is on git, so probe progress since 23:36 is unknown. No training reward-signal check has been possible: the scorer-bug risk (0 mixed groups) is still open.
+
+**Findings 12-14 09:37-09:55 PST (from the Mac via whale, Kerberos ticket valid, delegation on):**
+- skampere3 (172.24.75.251): ping 100% loss from whale, TCP port 22 closed. It was already down at the 09:05 watch run.
+- skampere1, skampere2, mercury1, mercury2: sshd banner and GSSAPI auth succeed, then the session never produces output (150 s test, `true` hangs). Existing mux masters on the Mac are stale for the same reason. The shared `snap_reconnect` cooldown (4 failures, about 18 min left) was respected and not bypassed.
+- ampere*, blackwell1, turing*, hyperturing*, rambo: `pam_slurm_adopt` denies login without a Slurm job; whale has no `sinfo/sbatch`. ilc has no GPU. These are not usable for this job.
+- Whale itself and AFS are healthy. `/lfs/skampere3` and `/lfs/skampere1` are node-local disks (not visible from whale; no `/dfs/scratch*/brando9`), so the venv port, step_658 copy, gate `raw.jsonl` (1,080 completions) and partial probes are only on those nodes.
+- The Mac has no GPU and about 7 GiB free disk, so it cannot run Exp 26 (vLLM 1.7B, 12k-token rollouts, 15 GRPO runs). No Sherlock, FarmShare, Cursor cloud or paid credits were used or will be.
+
+**No relaunch was possible.** A relaunch needs a login on a GPU node that has the venv and checkpoint (or skampere1 to port them from). Both are blocked right now.
+
+**Recovery plan when a node answers (idempotent driver):**
+1. `ssh skampere3`, then `ls /lfs/skampere3/0/brando9/rl4cv_exp26/markers` (`port.done`, `gate.done` should exist) and `wc -l probes/p*/raw.jsonl`.
+2. If skampere3 rebooted, tmux `e26-driver` is gone. Check `nvidia-smi` for co-tenant jobs first, then `tmux new -d -s e26-driver "bash <exp>/scripts/driver.sh >> $W/logs/driver.log 2>&1"`. The gate is skipped by its marker. Probe generation resumes only if its script reuses `raw.jsonl`; otherwise it restarts (about 2.5 h per probe).
+3. Right after the first GRPO job starts, check its log for nonzero trained sequences and mixed groups (the open scorer-fix risk).
+4. If skampere3 is gone for good, fall back to skampere1 (needs `port.sh` from skampere1's `rl4cv_e25` tree) and claim it in agent-sync first.
+
+**Watch routine paths are unchanged** (host skampere3, work dir `/lfs/skampere3/0/brando9/rl4cv_exp26`, tmux `e26-driver`, log `logs/driver.log`). No new host was used. The routine should report "node down" and not "run failed".
