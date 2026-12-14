@@ -14,7 +14,7 @@ $VENV/bin/python $SD/make_train_e26.py $ROOT/code/train_e25.py $SD/train_e26.py 
 
 # Gate: update-0 validation of step_658, expect 53/1080 +- 1.5 pts (37..69)
 if [ ! -f $W/markers/gate.done ]; then
-  GG=""; while [ -z "$GG" ]; do for g in "${GPUS[@]}"; do f=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits -i $g | tr -d ' '); [ "$f" -ge 143360 ] && { GG=$g; break; }; done; [ -z "$GG" ] && { past_deadline && fail deadline; log "gate: no lane GPU with 140 GiB free; sleeping 10 min"; sleep 600; }; done
+  GG=""; while [ -z "$GG" ]; do for g in "${GPUS[@]}"; do f=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits -i $g | tr -d ' '); [ "$f" -ge 133120 ] && { GG=$g; break; }; done; [ -z "$GG" ] && { past_deadline && fail deadline; log "gate: no lane GPU with 130 GiB free; sleeping 10 min"; sleep 600; }; done
   manifest gate start "\"gpu\":$GG"; bash $SD/gen_score.sh gate_u0 $MODEL0 $W/evals/gate_u0 $GG $PACK_VAL $IDS_VAL 91 8 0.70 >> $W/logs/gate.log 2>&1
   GS=$W/evals/gate_u0/summary_e26_gate_u0.json; [ -s $GS ] || fail "gate produced no summary (logs/gate.log)"
   N=$(python3 -c "import json;print(json.load(open('$GS'))['strict_successes'])"); C=$(python3 -c "import json;print(json.load(open('$GS'))['cells'])")
@@ -25,7 +25,7 @@ fi
 
 # Probes: three independent G=8 probes of all 539 train tasks, Exp 25 sampler, seeds 2601..2603
 probe(){ local s=$1 g=$2; [ -s $W/probes/p$s/rows.jsonl ] && return 0
-  bash $SD/gpu_guard.sh $g 140 || return 9; manifest probe_$s start "\"gpu\":$g"
+  bash $SD/gpu_guard.sh $g 130 || return 9; manifest probe_$s start "\"gpu\":$g"
   bash $SD/gen_score.sh probe$s $MODEL0 $W/probes/p$s $g $PACK_TRAIN $IDS_TRAIN $((2600+s)) 8 0.70 >> $W/logs/probe$s.log 2>&1
   $VENV/bin/python $SD/collect_rows.py $W/probes/p$s probe$s $ROOT/code >> $W/logs/probe$s.log 2>&1; manifest probe_$s end; }
 export -f probe 2>/dev/null

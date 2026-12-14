@@ -1,6 +1,6 @@
 # Exp 26 live status
 
-**Updated:** 12-13-2026 ~19:55 PST (Grok Bot executor). Times are PST.
+**Updated:** 12-13-2026 20:15 PST (Grok Bot executor). Times are PST.
 
 - **Driver:** `scripts/driver.sh` in tmux `e26-driver` on skampere3, GPUs 5 and 7 only. Log: `/lfs/skampere3/0/brando9/rl4cv_exp26/logs/driver.log` (stdout in `driver.stdout`). Per-stage logs: `logs/gate.log`, `logs/probe{1,2,3}.log`, `runs/<ENV>_s<seed>/train.log`, `evals/<job>_{HALF,BUDGET}.log`. Stage events: `manifest_runs.jsonl`.
 - **Stages:** port (DONE 19:30) → update-0 gate (expect 53/1,080 ± 1.5 pts) → 3 G=8 probes of 539 train tasks → cells + frozen forecast (committed before training) → 15 GRPO jobs, seed-major on 2 lanes → automatic `finalize.sh` (analysis, PRE-QA commit).
@@ -8,10 +8,17 @@
 - **Launch history (12-13):**
   - 18:02 first launch: port failed (nested rsync dest).
   - 18:09: port failed (tmux loses the Kerberos/AFS token after the ssh session ends). Fixed by running the port in a live ssh session and making the driver AFS-free.
-  - 19:30: port done. Gate failed at 19:38: vLLM on B200 JIT-compiles FlashInfer kernels and the system nvcc 12.4 is too old. Fixed by setting CUDA_HOME to the venv's CUDA 13 toolkit.
-  - Relaunched ~19:55.
+  - 19:30: port done. Gate failed at 19:38: vLLM on B200 JIT-compiles FlashInfer kernels and the system nvcc 12.4 is too old. The venv's CUDA 13 nvcc then failed on a header mismatch. Fixed with the system CUDA 12.8 toolkit (`CUDA_HOME=/usr/local/cuda-12.8`).
+  - 20:06: relaunched (driver pid 1708019) with a 130 GiB generation threshold (vLLM at 0.70 needs about 128 GiB). Gate generation running on GPU 5.
+  - 20:08–20:12: smoke test of `train_e26.py` on GPU 7 (16 tasks, 1 update, 2 groups, 512 tokens, no save): PASS. Generation, Lean scoring and the Exp 20 mismatch gate (0.002 ≤ 0.01) all work on B200. 0 trained sequences, as expected with no mixed groups at 512 tokens. Log: `logs/smoke_train.log`.
 - **Co-tenancy:** at 19:31, GPU 5 had another user's job (~80 GB, 99% util) and GPU 7 one (~13–37 GB). Stages start only when ≥ 140 GiB (generation) / 110 GiB (training) is free. Otherwise they wait in 10–15 minute steps.
 
 ## 2026-12-13 19:46:34 PST STOPPED
 
 gate produced no summary (logs/gate.log)
+
+## Expected timeline (estimates, PST; co-tenant GPU use can delay any stage)
+
+- Gate done about 21:00–21:30 12-13. Probes (3 × 4,312 generations + Lean scoring) done about 01:00–03:00 12-14. Then the frozen forecast commit, then the first GRPO jobs.
+- 15 jobs at C = 32 Exp-25-update equivalents: about 3–4.5 B200-h each plus about 40 min of evaluation, 2 lanes → about 30–40 h.
+- Expected finish about 12-15 10:00–18:00 PST, well before the 12-17 23:59 hard stop. `finalize.sh` runs automatically when the lanes finish.

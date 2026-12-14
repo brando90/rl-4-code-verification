@@ -26,7 +26,7 @@ for H in HALF BUDGET; do
   CK=$(python3 -c "import json;print(json.load(open('$RUN/${H}_DONE.json'))['ckpt'])")
   O=$W/evals/${J}_${H}
   [ -s $O/summary_e26_${J}_${H}.json ] && continue
-  bash $X/scripts/gpu_guard.sh $GPU 140 || exit 9
+  bash $X/scripts/gpu_guard.sh $GPU 130 || exit 9
   manifest "eval_${J}_${H}" start "\"ckpt\":\"$CK\""
   bash $X/scripts/gen_score.sh ${J}_${H} $RUN/$CK/model $O $GPU $PACK_VAL $IDS_VAL 91 16 0.70 >> $O.log 2>&1
   $VENV/bin/python $X/scripts/collect_rows.py $O ${J}_${H} $ROOT/code >> $O.log 2>&1
