@@ -30,3 +30,7 @@ gate not reproduced: 0/1080 (expected 53/1080 +- 1.5 pts)
 ## 2026-12-13 22:36 PST gate re-score (scorer fix A9)
 
 Gate stop at 20:39 PST (0/1,080) was a broken lake wrapper path from the skampere1 port (see AMENDMENTS A9). Wrappers fixed; the driver was relaunched at 22:36 PST to re-score the same 1,080 gate completions, then continue to probes.
+
+## 2026-12-13 23:27 PST gate PASSED after scorer fix
+
+Re-scored update-0 gate (same 1,080 completions, seed 91): **48/1,080 = 4.44% strict pass@1**, inside the pre-registered 37-69 band (reference 53/1,080; Exp 25 fresh fp16 replay 46/1,080). Gate passed at 2026-12-13 23:22 PST; driver moved on to the three G=8 probes on the 539 train tasks.

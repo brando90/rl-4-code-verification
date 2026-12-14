@@ -1,5 +1,5 @@
 % TLDR: Technical report draft (rl4cv Exp 27): a single-scale Lean 4 test of the rho-H environment-utility law.
-% Every number carries a "% SRC: <repo path> :: <exact substring>" comment; scripts/check_sources.py verifies each
+% Every number carries (or is derived, with a '% derived:' note, from) a "% SRC: <repo path> :: <exact substring>" comment; scripts/check_sources.py verifies each
 % needle against the repo and writes the resolved line numbers to qa/source_check.md.
 % Exp 26 numbers are macros: generated/e26_numbers.tex (written by scripts/fill_e26_numbers.py from the
 % Exp 26 analysis output) if it exists, else e26_placeholders.tex (red [E26: ...] markers).
@@ -32,15 +32,15 @@ In math reinforcement learning (RL), the held-out utility of an RL prompt distri
 from two measurements under the starting policy: usable signal density $\rho$ and effective coverage $H$
 \citep{rhoh_iclr_submission}. We ask whether this $\rho$--$H$ law carries over to a structurally different domain,
 Lean~4 verified code generation, where the verifier is the Lean kernel, responses are long structured files and
-the reward is strict and conjunctive. This report pre-registers and runs the smallest test that can say anything in
+the reward is strict and conjunctive. This report pre-registers (execution in progress) a scaled-down, single-scale test of the law in
 Lean: one scale (Qwen3-1.7B after Lean supervised fine-tuning), the paper's policy-relative $2{\times}2$
 environment cells plus a uniform cell, a matched generated-token budget, three seeds per environment, and a
 Lean-checked strict pass@1 outcome on the 135-task VeriBench~V1 validation split. It tests existence (L1: does
 environment choice move held-out Lean utility?) and coefficient transfer (L3: do the paper's frozen math
 coefficients rank Lean environments?). It does not test the repository's primary hypothesis, cross-scale form
 transfer (L2), which needs several scales. Prior evidence collected in the same repository is weak or negative:
-in a 16-environment Reasoning Gym test the frozen law ranked environments at Spearman $+0.482$
-(95\% CI $[-0.04, +0.80]$) with no top-1 regret advantage over a random pick, and on a Lean fine-tuning ladder
+in a 16-environment Reasoning Gym test the frozen law had a positive but non-significant rank correlation, Spearman $+0.482$
+(95\% CI $[-0.04, +0.80]$), with no top-1 regret advantage over a random pick, and on a Lean fine-tuning ladder
 adding $\rho$ and $H$ to a budget-and-scale curve made its error worse (1.790 vs.\ 1.372 points).
 % SRC: experiments/18_reasoning_gym_generated_env_prerl_scoring_qwen3/expt_18c/results_18c.md :: Spearman **+0.482** (95% CI [-0.04, +0.80]
 % SRC: experiments/17_heldout_prediction_of_unseen_experiments_agentic_rl_and_rsi_scaling_law/results.md :: Adding usable signal density and coverage makes the error worse (1.790)
@@ -59,7 +59,7 @@ allocation regret.
 % SRC: docs/PLAN.md :: A five-coefficient model fit on 1.7B–8B then predicted untouched 14B utility curves with 2.29-point RMSE.
 % SRC: docs/PLAN.md :: The revised model was frozen and scored on 14B: RMSE 2.29, rank accuracy 77.8%, regret 0.288.
 That evidence comes from one domain. The parent work itself reports limits: its first 8B forecast picked the best
-cell 0 of 3 times, simple rules (a fixed HL cell, a success/mixedness crossover) match or beat the model on
+cell 0 of 3 times, simple rules (a fixed HL cell, i.e.\ high group signal and low admission; a success/mixedness crossover) match or beat the model on
 allocation regret, and a frozen uniform mixture was predicted last but observed at $+1.4$ to $+4.6$ points.
 % SRC: docs/PLAN.md :: The first 8B forecast failed: it picked the best cell 0 of 3 times
 % SRC: docs/PLAN.md :: Simple rules (fixed HL cell, success/mixedness crossover) match or beat the model on allocation regret.
@@ -74,7 +74,7 @@ target metric is conjunctive. A clean negative answer is also informative, becau
 working, as the parent paper's 8B miss and uniform-mixture failure did.
 % SRC: docs/PLAN.md :: A clean "no" is also a result
 
-\paragraph{Hypotheses.} The repository states five levels (Table~\ref{tab:levels}). The primary one is L2:
+\paragraph{Hypotheses.} The repository states five transfer levels, L1--L5, plus an application target (Table~\ref{tab:levels}). The primary one is L2:
 \emph{``The Eq.~7 family, refit on Lean at small scales and frozen, predicts untouched larger-scale Lean curves.''}
 % SRC: docs/PLAN.md :: | L2 Form transfer (primary) | The Eq. 7 family, refit on Lean at small scales and frozen, predicts untouched larger-scale Lean curves
 This report tests only L1 (existence) and L3 (coefficient transfer) at one scale. Whatever Experiment~26 shows,
@@ -83,7 +83,7 @@ L2 stays untested.
 \begin{table}[t]\centering\small
 \begin{tabular}{@{}p{2.3cm}p{6.2cm}p{5.6cm}@{}}\toprule
 Level & Claim & Status in this report\\\midrule
-L1 Existence & Environment choice changes held-out Lean utility at matched token budget & Tested at 1.7B only (paper criterion needs $\ge 2$ of 4 scales)\\
+L1 Existence & Environment choice changes held-out Lean utility at matched token budget & Tested at 1.7B only (\texttt{PLAN.md} criterion asks for $\ge 2$ of 4 scales)\\
 L2 Form transfer (primary) & Eq.~7 refit on small Lean scales, frozen, predicts larger-scale Lean curves & \textbf{Not tested} (single scale)\\
 L3 Coefficient transfer & Paper's math-fit coefficients, applied to Lean $\rho,H$, still rank Lean cells & Tested at 1.7B\\
 L4 Reward-channel transfer & $\rho,H$ under judge-gated rewards predict as well as under the kernel reward & Not tested\\
@@ -92,6 +92,8 @@ L5 Target transfer & Cell effects on the within-source panel carry to VeriBench 
 \caption{Hypothesis levels from \texttt{docs/PLAN.md} \S3 and what this report can test.}\label{tab:levels}
 % SRC: docs/PLAN.md :: | L1 Existence | Environment choice changes held-out Lean utility at matched token budget
 % SRC: docs/PLAN.md :: | L3 Coefficient transfer (exploratory) | The paper's math-fit coefficients, applied to Lean ρ and H, still rank Lean cells
+% SRC: docs/PLAN.md :: | L4 Reward-channel transfer |
+% SRC: docs/PLAN.md :: | L5 Target transfer | Cell effects on the within-source panel carry to VeriBench
 \end{table}
 
 \paragraph{Contributions (planned).} (i) A pre-registered single-scale Lean test of the $\rho$--$H$ law
@@ -106,20 +108,22 @@ and labeled by pre-declared rules whatever the outcome.
 environment $E$ at model scale $N$ and generated-action-token budget $C$.
 % SRC: docs/PLAN.md :: U(E, N, C) is the held-out pass@1 change from each scale's warm start at generated-action-token budget C.
 
-\paragraph{Usable signal density and coverage.} For a group of $G$ responses to a prompt with rewards
+\paragraph{Usable signal density and coverage.} For a group of $G\ge 2$ responses to a prompt with rewards
 $r_1,\dots,r_G$, the unnormalized leave-one-out advantage is $a_i = r_i - \frac{1}{G-1}\sum_{j\ne i} r_j$ (paper
 Eq.~2). A response is \emph{admitted} if it carries loss weight; responses that hit the generation cap stay in the
-reward baseline but carry zero loss weight (overlong filtering). The admitted mass of prompt $p$ is
+reward baseline but carry zero loss weight (overlong filtering). Prompt $p$ has raw mass $\sum_i |a_i|$ and admitted mass
 $m_p = \sum_i \mathbb{1}[\text{admitted}_i]\,|a_i|$ (Eq.~4). Then
 \begin{equation}
-\rho = 10^6 \cdot \frac{\sum_p m_p}{\text{generated tokens}},\qquad
-H = \frac{(\sum_p m_p)^2}{n \sum_p m_p^2},
+\rho = 10^6 \cdot \frac{\sum_p m_p}{\text{total generated tokens}},\qquad
+H = \frac{(\sum_p m_p)^2}{n \sum_p m_p^2}\ \ (H=0 \text{ if all } m_p=0),
 \end{equation}
-so $\rho$ is admitted advantage mass per million generated tokens (Eq.~5) and $H\in[0,1]$ is the normalized effective
+where the token total includes capped responses, so $\rho$ is admitted advantage mass per million generated tokens (Eq.~5) and $H\in[0,1]$ is the normalized effective
 sample size of that mass across the $n$ probed prompts (Eq.~6). For binary rewards a group with $k$ successes has raw
 mass $2k(G-k)/(G-1)$ (Eq.~8), so only mixed groups carry signal.
 % SRC: src/rl4cv/experience.py :: Unnormalized leave-one-out advantages a_i = r_i - mean_{j != i} r_j (paper Eq. 2).
 % SRC: src/rl4cv/experience.py :: capped responses remain in the reward baseline but carry zero loss weight.
+% SRC: src/rl4cv/experience.py :: Return (raw mass, admitted mass, token-weighted admitted mass) for one group (Eq. 4).
+% SRC: src/rl4cv/experience.py :: rho=TOKENS_PER_MILLION * total_adm / total_tokens,
 % SRC: src/rl4cv/experience.py :: rho        admitted leave-one-out |advantage| mass per million generated tokens (Eq. 5)
 % SRC: src/rl4cv/experience.py :: Normalized effective sample size (sum m)^2 / (n * sum m^2), with 0 when all masses are 0 (Eq. 6).
 % SRC: src/rl4cv/experience.py :: Raw |advantage| mass of a binary group with k successes: 2k(G-k)/(G-1) (paper Eq. 8).
@@ -129,23 +133,30 @@ mass $2k(G-k)/(G-1)$ (Eq.~8), so only mixed groups carry signal.
 \Uhat = b_0 + b_N x_N + b_C\, s(C) + b_\rho\, s(C)\, z(\log\rho) + b_H\, s(C)\, z(H),\qquad
 s(C)=\frac{C}{C+C_0},\quad x_N=\frac{\log(N/N_a)}{\log(N_b/N_a)},
 \end{equation}
-where $z(\cdot)$ standardizes over the fitting cells, and dropping both environment terms gives the
-budget/scale-only baseline.
+where $C>0$ is in millions of generated action tokens, $\rho>0$, $z(\cdot)$ standardizes (population s.d.) over the
+fitting fold's distinct (scale, environment) cells, and dropping both environment terms gives the budget/scale-only
+baseline. $\Uhat$ is a pass@1 \emph{fraction} (0.01 = one point); we report points.
 % SRC: src/rl4cv/utility_model.py :: U_hat = b0 + bN * x_N + bC * s(C) + b_rho * s(C) * z(log rho) + b_H * s(C) * z(H)
 % SRC: src/rl4cv/utility_model.py :: with s(C) = C / (C + C0), x_N = log(N / N_a) / log(N_b / N_a) (the paper uses N_a = 1.7B,
 % SRC: src/rl4cv/utility_model.py :: Which environment coordinates enter the model; both False gives the budget/scale-only baseline.
-The parent paper's frozen 14B forecast model has $(b_0,b_N,b_C,b_\rho,b_H) =
-(-0.006221, -0.008124, 0.023489, -0.076673, 0.093314)$ with $\log\rho$ standardizer mean $2.280467$ and
-s.d.\ $0.975934$.
+The parent paper's frozen 14B forecast model has $N_a=1.7$B, $N_b=4$B, $C_0=14.36651$ million tokens,
+$(b_0,b_N,b_C,b_\rho,b_H) = (-0.006221, -0.008124, 0.023489, -0.076673, 0.093314)$, $\log\rho$ standardizer
+(mean, s.d.) $=(2.280467, 0.975934)$ and $H$ standardizer $(0.429913, 0.290342)$.
 % SRC: src/rl4cv/utility_model.py :: beta=np.array([-0.006221, -0.008124, 0.023489, -0.076673, 0.093314]),
 % SRC: src/rl4cv/utility_model.py :: logrho_mean=2.280467,
 % SRC: src/rl4cv/utility_model.py :: logrho_sd=0.975934,
+% SRC: src/rl4cv/utility_model.py :: C0=14.36651
+% SRC: src/rl4cv/utility_model.py :: H_mean=0.429913
+% SRC: src/rl4cv/utility_model.py :: H_sd=0.290342
+% SRC: src/rl4cv/utility_model.py :: N_b = 4B
+% SRC: src/rl4cv/utility_model.py :: as a fraction (0.01 = one percentage point)
 Within one scale and budget, the environment ordering is fixed by $b_\rho z(\log\rho) + b_H z(H)$; with these
-coefficients the model prefers \emph{high coverage and low density}, which is why it picks the HL cell on the
-paper's 14B panel.
+coefficients ($b_\rho<0$, $b_H>0$) the model rewards high coverage and penalizes high density, which is why it prefers HL
+(high coverage, lower $\rho$ than HH) on the paper's 14B panel.
 % SRC: src/rl4cv/utility_model.py :: Environment contrast per unit s(C); it fixes the environment ordering within a scale.
-Our implementation reproduces the paper's frozen 14B scores from its published tables (RMSE 2.291, rank accuracy
-14/18 = 77.8\%, regret 0.287 points; the paper reports regret 0.288 from rounded inputs).
+Our implementation reproduces the paper's frozen 14B scores from its published tables (RMSE 2.291 points, rank
+accuracy 14/18 = 77.8\%, regret 0.287 points); the paper reports 2.29 and 0.288, and the 0.001-point difference comes
+from the rounded published Table~4 inputs we evaluate on.
 % SRC: docs/PLAN.md :: reproduces RMSE 2.291, rank accuracy 14/18 = 77.8% and regret 0.287 points
 % SRC: tests/test_utility_model.py :: pairwise_rank_accuracy(obs, preds) == pytest.approx(14 / 18)
 % SRC: experiments/16_heldout_14b_rho_h_forecast_vs_prerl_rules_openr1_math/results.md :: The paper reports 2.29 and regret 0.288
@@ -187,11 +198,15 @@ through the Experiment~25 pipeline.
 
 \paragraph{Trainer.} GRPO-style group-relative policy optimization \TODO{add the standard GRPO citation; the
 repository does not name one} with the Experiment~25 recipe: learning rate $5\times10^{-6}$, 16 groups $\times$ 8
-rollouts per update, 12{,}288 maximum new tokens, fp16 rollouts and training, and an in-loop vLLM-vs-trainer
-log-probability mismatch gate (limit 1\%).
+rollouts per update, 12{,}288 maximum new tokens, fp16 rollouts and training, identical overlong admission in
+\texttt{rl4cv.experience} and the trainer loss, and an in-loop vLLM-vs-trainer log-probability mismatch gate (limit
+1\%). For Experiment~26, \texttt{train\_e26.py} differs from the Experiment~25 trainer only in the prompt set, a
+cumulative generated-token stop that trims the final update so every run lands within $\pm5\%$ of $C/2$ and $C$, and
+vLLM memory utilization for the shared GPUs.
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: lr 5e-6, 16 groups x 8 rollouts, 12,288 tokens
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: in-loop mismatch gate at most 0.14% on any update (limit 1%)
 % SRC: docs/HEURISTICS.md :: fp16/fp16 0.109% (A100)
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: trims the final update so every run stops within ±5% of C/2 and C
 
 \section{Context: prior evidence in this project}\label{sec:context}
 
@@ -202,10 +217,10 @@ environment-choice test; Experiment~26 is the first.
 \begin{tabular}{@{}p{2.2cm}p{3.3cm}p{6.4cm}p{2.6cm}@{}}\toprule
 Experiment & Domain & Result & Bearing\\\midrule
 Exp 16 (held-out 14B) & Math, paper's published 14B panel & Eq.~7 and highest-$H$ both pick HL (regret 0.287 pts); highest-$\rho$ picks HH (regret 4.423); uniform choice 2.717; Eq.~7 rank accuracy 0.778 vs.\ fixed-HL 0.694 & Reproduction on the paper's own data, not a new forecast\\
-Exp 16 toy & Synthetic (GINC HMM; known MDP) & Night 2: 224/384 cells positive, tie with baselines; Night 3: law regret 10.78 $[9.53, 12.28]$ vs.\ random 4.42 $[4.21, 4.93]$; Nights 4--5: Eq.~7 alone ranks utility at Spearman $-0.10$ and $-0.21$ & Null to negative\\
+Exp 16 toy & Synthetic (GINC HMM; known MDP) & Night 2: 224/384 cells positive, tie with baselines; Night 3: law regret 10.78 $[9.53, 12.28]$ vs.\ random 4.42 $[4.21, 4.93]$ pts; Nights 4--5: law beats random on regret (0.93 vs.\ 2.22--2.23 pts) but ranks utility at Spearman $-0.10$, $-0.21$; ``best on the next-smaller scale'' is best & Mixed: no ranking skill; simplest baseline wins\\
 Exp 17 & Lean SFT data ladder (Exp 08), 1.7B--14B & Budget-and-scale curve RMSE 1.372 pts vs.\ 3.468 carry-forward; adding $\rho,H$ worsens it to 1.790 & Against $\rho,H$ adding value (SFT, not RL)\\
-Exp 18c & Reasoning Gym, Qwen3-1.7B GRPO, 16 envs $\times$ 3 seeds & Frozen law Spearman $+0.482$ $[-0.04, +0.80]$; top-1 regret 0.209 vs.\ 0.197 random; $H$ alone $+0.544$ $[+0.09, +0.83]$ & Better than chance, not significant; no selection skill\\
-Exp 25 & Lean, Qwen3-1.7B SFT GRPO, reward channels & Large RL gains (+41.54 / +45.79 pts over update 0) and large seed variance (strict arm 37.34--61.06\%) & Not a $\rho$--$H$ test; sets seeds and power\\\bottomrule
+Exp 18c & Reasoning Gym, Qwen3-1.7B GRPO, 16 envs $\times$ 3 seeds & Frozen law Spearman $+0.482$ $[-0.04, +0.80]$; top-1 regret 0.209 vs.\ 0.197 random (pass-rate units); $H$ alone $+0.544$ $[+0.09, +0.83]$ & Positive point estimate, CI includes 0; no selection skill\\
+Exp 25 & Lean, Qwen3-1.7B SFT GRPO, reward channels & Large 2-seed RL gains (A $+41.54$, B $+45.79$ pts over update 0) and large seed variance (A, 3 seeds: 37.34--61.06\%; B, 4 seeds: 3.82--50.23\%) & Not a $\rho$--$H$ test; sets seeds and power\\\bottomrule
 \end{tabular}
 \caption{Prior evidence in the repository. Intervals are 95\%. Details and sources in Section~\ref{sec:context}.}\label{tab:context}
 \end{table}
@@ -223,17 +238,25 @@ the paper's decision advantage on 14B is matched by simpler rules.
 % SRC: experiments/16_heldout_14b_rho_h_forecast_vs_prerl_rules_openr1_math/results.md :: | Highest ρ | HH at all three budgets | 0.444 | 4.423 |
 % SRC: experiments/16_heldout_14b_rho_h_forecast_vs_prerl_rules_openr1_math/results.md :: | Uniform choice | — | — | 2.717 |
 
-\paragraph{Exp 16 toy (synthetic).} In generated toy environments the law did not help on its own. On a GINC-HMM
+\paragraph{Exp 16 toy (synthetic).} In generated toy environments the law never showed ranking skill. On a GINC-HMM
 family (Night~2), 224/384 budget cells had positive joint target utility and the law tied the baselines. On a known
 MDP over six scales (Night~3), the law's regret was 10.78 $[9.53, 12.28]$ against 4.42 $[4.21, 4.93]$ for a uniform
-random pick. On fresh starts (Nights~4--5) only the law plus an added alignment term ($\alpha$) beat random
-(regret 1.08 $[0.55, 1.82]$ vs.\ 2.22 $[2.03, 2.63]$; 0.96 $[0.56, 1.73]$ vs.\ 2.23 $[2.08, 2.72]$), while Eq.~7's own
-predictions ranked observed utility at Spearman $-0.10$ and $-0.21$.
+random pick. On fresh starts (Nights~4--5) the law plus an added alignment term ($\alpha$) beat random on regret
+(1.08 $[0.55, 1.82]$ vs.\ 2.22 $[2.03, 2.63]$; 0.96 $[0.56, 1.73]$ vs.\ 2.23 $[2.08, 2.72]$), but so did the plain law
+(0.93 $[0.44, 1.73]$; 0.93 $[0.53, 1.66]$), $\alpha$ added nothing over the law, the simplest rule (best environment on
+the next-smaller scale) had the lowest regret (0.12; 0.14), and Eq.~7's own predictions ranked observed utility at
+Spearman $-0.10$ and $-0.21$. The target scale there is a forgetting regime (132 of 144 cells not positive in Night~5),
+so beating random mostly means avoiding a few bad environments.
 % SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/expt_v2/results/pilot_v3/RESULTS_night2.md :: **TLDR:** TIE WITH BASELINES. All 384 budget cells completed; 224/384 have strictly positive joint target utility.
 % SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/expt_v3/results/mdp_v2/analysis_mdp_v2.md :: | rho-H law | 10.78 | [9.53, 12.28] | - | - |
 % SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/expt_v3/results/mdp_v2/analysis_mdp_v2.md :: 4.42
 % SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: | P1 law+alpha interval below random's | 1.08 [0.55, 1.82] vs 2.22 [2.03, 2.63] | 0.96 [0.56, 1.73] vs 2.23 [2.08, 2.72] | yes |
 % SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: the law's own predictions rank it at −0.21, law+alpha at 0.46 (Night 4: 0.63 / −0.10 / 0.45)
+% SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: the plain law also beats random here (0.93 [0.44, 1.73])
+% SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: | ρ–H law (Eq. 7) | e08, e08, e08 | 0.93 | [0.53, 1.66] |
+% SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: | P3 best-on-n3 lowest point regret | 0.12 | 0.14 (m02 again) | yes |
+% SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: n4 is a forgetting regime (132 of 144 cells not positive)
+% SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: | P2 law+alpha not better than law | diff [−0.23, +0.51] | diff [−0.24, +0.32] | yes |
 
 \paragraph{Exp 17 (Lean SFT ladder).} On the Experiment~08 supervised fine-tuning ladder, a budget-and-scale curve
 fit only on the 12.5\%, 25\% and 50\% data rungs predicts the 100\% validation pass-rate gain at 1.7B, 4B, 8B and
@@ -246,8 +269,9 @@ as features and was withdrawn. This is SFT, not RL environment choice, so it bea
 
 \paragraph{Exp 18c (Reasoning Gym, RL).} Sixteen generated Reasoning Gym environments, Qwen3-1.7B (thinking off),
 three seeds each (48 runs, every run 2{,}000{,}111 to 2{,}170{,}979 response tokens), with protocol and forecasts
-frozen before the first job. The frozen law ranks environments better than chance but not significantly: Spearman
-$+0.482$ $[-0.04, +0.80]$, top-1 regret 0.209 against 0.197 expected for a random pick. Only $H$ alone beats random by
+frozen before the first job. The frozen law has a positive rank-correlation point estimate whose 95\% CI includes zero:
+Spearman $+0.482$ $[-0.04, +0.80]$, top-1 regret 0.209 against 0.197 expected for a random pick (regrets in the
+experiment's pass-rate units, not points). Only $H$ alone beats random by
 the pre-declared CI rule (Spearman $+0.544$ $[+0.09, +0.83]$, regret 0.081). A token-length confound remains: mean
 response length vs.\ gain is $+0.476$ $[-0.07, +0.83]$. Three-seed reliability of environment gains is $+0.663$.
 % SRC: experiments/18_reasoning_gym_generated_env_prerl_scoring_qwen3/expt_18c/results_18c.md :: All 48 runs finished on budget (every run 2,000,111 to 2,170,979 response tokens
@@ -262,12 +286,14 @@ response length vs.\ gain is $+0.476$ $[-0.07, +0.83]$. Three-seed reliability o
 Lean test depends on. First, GRPO at 1.7B moves Lean strict pass@1 a lot: pooled over two seeds, the gain over
 update~0 at update~48 was $+41.54$ $[35.20, 47.70]$ points for A and $+45.79$ $[38.68, 52.84]$ for B. Second, seed
 variance is large: arm A's three seeds ended at 37.34\%, 54.26\% and 61.06\%, and arm B's four at 49.86\%, 50.23\%,
-3.82\% and 15.65\%. Pooled B minus A was $-21.00$ points $[-24.29, -17.73]$ with a task-only bootstrap that holds
-the trained models fixed; at the run level an exact permutation test gives $p = 0.286$.
+3.82\% and 15.65\%. Pooled B minus A (3 A vs.\ 4 B runs; the fourth B seed was added later) was $-21.00$ points $[-24.29, -17.73]$
+with a task-only bootstrap that holds the trained models fixed (3 vs.\ 3: $-16.25$ $[-19.17, -13.28]$); at the run
+level an exact permutation test gives $p = 0.286$. The two-seed gains above predate B's seeds 2 and 3.
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: Gain over update 0 at 48: A +41.54 [35.20, 47.70], B +45.79 [38.68, 52.84].
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: A 37.34, 54.26, 61.06; B 49.86, 50.23, 3.82, 15.65
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: is -21.00 points, task-only 95% interval [-24.29, -17.73]
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: exact permutation test over the 7 run means, two-sided p = 0.286
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: | B minus A | +12.52 | -4.03 | -57.25 | -16.25 [-19.17, -13.28] |
 These numbers set the design of Experiment~26: three seeds per environment, run-level tests, and a matched budget
 well inside the range where Experiment~25 saw learning.
 
@@ -279,16 +305,21 @@ existed; later changes are dated amendments.
 
 \paragraph{Probes and cells.} Three independent $G{=}8$ probes of the starting policy on all 539 train tasks, with the
 training sampler (temperature 0.6, top-$p$ 0.95, top-$k$ 20, 12{,}288 new tokens), so that $\rho$ and $H$ describe the
-rollouts GRPO will see. Primary cell rule: the paper-style Stage~A bands and balanced selection pooled over the three
-probes, giving disjoint HH, HL, LH, LL with a common size $n_{\text{cell}}\ge 24$. A pre-declared fallback (median
+rollouts GRPO will see. Primary cell rule: paper-style Stage~A bands on probe~1, then balanced selection pooled over
+probes~1--3, giving disjoint HH, HL, LH, LL with common size $n_{\text{cell}}$ equal to the largest size all four
+can fill (minimum 24). A pre-declared fallback (median
 splits of pooled mixedness $\times$ admission, hash-capped and success-balanced) applies if the primary rule cannot fill
 four cells. The paper's fresh Stage~D confirmation probe is waived (too few prompts); probe~3 alone is reported as a
-check. A uniform cell (UNI) draws $n_{\text{cell}}$ prompts by stable hash from all 539. Cell rule used:
+check. Every environment must have $\rho>0$ (a $\rho=0$ set is replaced by the next hash-ranked candidate
+before freezing). A uniform cell (UNI) draws $n_{\text{cell}}$ prompts by stable hash from all 539 (so it can overlap
+the $2{\times}2$ cells). Cell rule used:
 \ECellRule; $n_{\text{cell}} = $ \ENcell.
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: 1. Probe: three independent G=8 probes of the start policy on all 539 D-013 train tasks
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: (temperature 0.6, top_p 0.95, top_k 20, max 12,288 new tokens)
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: n_cell = the largest size all four cells can fill, minimum 24.
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: 4. Stage D: the paper's fresh confirmation probe is **waived**
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: 2. Cells, primary rule: `rl4cv.cells.stage_a_bands` on probe 1, then `select_balanced_cells` pooled over probes 1–3
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: 6. Every environment must have ρ > 0
 
 \paragraph{Frozen forecasts.} $\rho$ and $H$ are measured per probe stage at $G{=}8$ and averaged. Before the first
 training job, the forecast file is frozen and pushed: $\Uhat$ from the paper's frozen 14B model at the matched
@@ -299,10 +330,12 @@ fixed HL, highest mixedness).
 \paragraph{Training and outcome.} Budget $C$ = 32 Experiment-25-update equivalents of generated tokens
 (32 $\times$ groups per update $\times$ $G$ $\times$ median probe response length) = \EC\ million generated tokens,
 with evaluation at $C/2$ and $C$. Seeds 0, 1, 2 per environment (15 runs, seed-major). Outcome: Lean-checked strict
-pass@1 on the 135 validation tasks $\times$ 16 samples; $U_e(C)$ is the seed mean minus the update-0 gate value
-measured in the same pipeline (\EGate).
+pass@1 on the 135 validation tasks $\times$ 16 samples. Before any training, an update-0 gate must reproduce the
+53/1{,}080 (4.91\%) reference within $\pm1.5$ points; $U_e(C)$ is the seed mean minus that pipeline-measured gate
+value (\EGate), not 4.91\%.
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: - Budget: matched generated-action-token budget C per run = 32 × (Exp 25 groups per update × G) × median probe response length
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: - Seeds: 0, 1, 2 per environment → 15 runs
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: Gate: our pipeline must reproduce it within ±1.5 points before any training
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: strict Lean-checked `kernel_binary` pass@1 on the 135 D-013 validation tasks × **16** samples at C/2 and C.
 
 \paragraph{Pre-registered analysis.} CIs resample validation \texttt{group\_id} clusters paired across runs, crossed
@@ -310,16 +343,26 @@ with seeds resampled per environment (10{,}000 resamples). \textbf{L1}: spread $
 four $2{\times}2$ cells at $C$, exact permutation test over run labels; PASS if $p<0.05$, FAIL if $p\ge0.05$ and the
 spread is below 3.7 points (the paper's smallest cell spread), else INCONCLUSIVE. \textbf{L3}: pairwise rank accuracy
 of $\Uhat$ vs.\ observed $U$ over the 10 pairs of five environments (secondary: 6 pairs of the $2{\times}2$); PASS if
-$>50\%$ with a CI excluding 50\%, FAIL if $\le 50\%$, else INCONCLUSIVE. Also reported: Pearson, Spearman and Kendall
-correlations and top-1 regret against the simple rules and a random pick. One overall label follows mechanically
-from L1 and L3; it says ``L2 untested'' in every branch.
+$>0.50$ with a 95\% CI excluding 0.50, FAIL if $\le 0.50$, else INCONCLUSIVE. Also reported: Pearson, Spearman and
+Kendall correlations and top-1 regret against the simple rules and a random pick. One overall label follows
+mechanically: L1 FAIL $\to$ ``NOT SUPPORTED at 1.7B: environment choice does not move held-out Lean utility enough to
+forecast''; L1 PASS and L3 PASS $\to$ ``SUPPORTED at a single scale (L1, L3); L2 cross-scale transfer UNTESTED''; L1
+PASS and L3 FAIL $\to$ ``REFUTED for coefficient transfer at 1.7B; L2 UNTESTED''; otherwise ``INCONCLUSIVE''
+(``(PARTIAL)'' appended if fewer than 3 seed waves reach $C$ by the December 17, 2026 23:59 PST hard stop; fewer than 2
+waves forces ``INCONCLUSIVE (PARTIAL)''). Whatever the label, L2 remains untested.
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: Resampling unit for every CI: D-013 validation `group_id` clusters (from the split manifest), resampled **paired across all runs**
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: **FAIL** if p ≥ 0.05 and the spread point estimate is below 3.7 pp (the paper's smallest cell spread).
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: primary over all 10 pairs of the 5 environments, secondary over the 6 pairs of the 2×2 cells
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: - L1 FAIL → "NOT SUPPORTED at 1.7B: environment choice does not move held-out Lean utility enough to forecast."
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: - L1 PASS and L3 PASS → "SUPPORTED at a single scale (L1, L3); L2 cross-scale transfer UNTESTED."
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: - L1 PASS and L3 FAIL → "REFUTED for coefficient transfer at 1.7B; L2 UNTESTED."
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: fewer than 2 complete waves → "INCONCLUSIVE (PARTIAL)" regardless.
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: hard stop Thu 12-17-2026 23:59 PST
 
-\paragraph{Power caveat.} With three seeds per cell, the exact permutation test over $4\times3$ runs has a coarse null
-distribution, and Experiment~25's seed spread (23.7 points across the strict arm's three seeds, 46.4 across the smooth arm's four) means a real but modest cell effect can come out
+\paragraph{Power caveat.} With only three seeds per cell ($4\times3=12$ runs; fewer if the hard stop leaves fewer
+waves), Experiment~25's seed spread (23.7 points across the strict arm's three seeds, 46.4 across the smooth arm's four) means a real but modest cell effect can come out
 INCONCLUSIVE. That outcome would be reported as such, not as support.
+% derived: 61.06-37.34=23.72; 50.23-3.82=46.41 from the Exp 25 run list cited in Section 4
 
 \section{Experiment 26: results \textcolor{red}{(placeholders until the runs finish)}}\label{sec:results}
 
@@ -331,21 +374,22 @@ $H$ (probe mean) & \EHHH & \EHHL & \EHLH & \EHLL & \EHUNI\\
 Frozen $\Uhat$ (pts) & \EUhatHH & \EUhatHL & \EUhatLH & \EUhatLL & \EUhatUNI\\
 Observed $U$ at $C$ (pts) & \EUHH & \EUHL & \EULH & \EULL & \EUUNI\\\bottomrule
 \end{tabular}}
-\caption{Experiment 26 per-environment measurements and outcomes (seeds: \ESeeds).}\label{tab:e26}
+\caption{Experiment 26 (single scale, Qwen3-1.7B; L2 untested) per-environment measurements and outcomes (seeds: \ESeeds). $\Uhat$ and $U$ in points.}\label{tab:e26}
 \end{table}
 
 \textbf{L1:} spread \ELoneSpread\ points (95\% CI \ELoneCI), permutation $p=$ \ELoneP\ $\Rightarrow$ \ELoneLabel.
-\textbf{L3:} rank accuracy \ELthreeAcc\ (CI \ELthreeCI; $2{\times}2$ only: \ELthreeAccSix, CI \ELthreeCISix)
+\textbf{L3:} rank accuracy (fraction of pairs) \ELthreeAcc\ (95\% CI \ELthreeCI; $2{\times}2$ only: \ELthreeAccSix, CI \ELthreeCISix)
 $\Rightarrow$ \ELthreeLabel. Correlations $\Uhat$ vs.\ $U$: Pearson \EPearson, Spearman \ESpearman, Kendall \EKendall.
 Top-1 regret: Eq.~7 \ERegretEqSeven, random pick (expected) \ERegretRandom\ points.
-\textbf{Overall:} \EVerdict.
+\textbf{Overall (single scale; L2 untested):} \EVerdict.
 
 \paragraph{Figure plan.}
-Fig.~\ref{fig:rhoH}: the five environments in the $(\log\rho, H)$ plane, colored by observed $U$ (from the frozen
-forecast file). Fig.~\ref{fig:curves}: held-out strict pass@1 at $0$, $C/2$, $C$ per environment, seed points and
-mean. Fig.~\ref{fig:pred}: frozen $\Uhat$ vs.\ observed $U$, with the identity line and rank accuracy in the legend.
+Fig.~\ref{fig:rhoH}: the five environments in the $(\log\rho, H)$ plane (coordinates from the frozen forecast file),
+colored by observed $U$ at $C$ (from the post-run analysis). Fig.~\ref{fig:curves}: held-out strict pass@1 at $0$,
+$C/2$, $C$ per environment, seed points and mean. Fig.~\ref{fig:pred}: frozen $\Uhat$ vs.\ observed $U$ at $C$,
+titled with the pairwise rank accuracy.
 A schematic of the pipeline (probe $\to$ cells $\to$ frozen forecast $\to$ GRPO $\to$ Lean-checked eval) and an
-appendix figure of Experiment~25's seed spread are planned. Figures 2--4 are generated by
+appendix figure of Experiment~25's seed spread are planned. Figures~\ref{fig:rhoH}--\ref{fig:pred} are generated by
 \texttt{scripts/make\_figures.py} from the Experiment~26 outputs.
 
 \maybefig{figures/fig_rho_H.pdf}{Environments in the $(\log\rho,H)$ plane, colored by observed held-out utility.}{fig:rhoH}
@@ -354,9 +398,9 @@ appendix figure of Experiment~25's seed spread are planned. Figures 2--4 are gen
 
 \section{Related work}\label{sec:related}
 
-\paragraph{Predicting RL environment utility.} The direct parent is the ICLR 2027 submission by Varun and Brando
+\paragraph{Predicting RL environment utility.} The direct parent is the ICLR 2027 submission on the $\rho$--$H$ law
 \citep{rhoh_iclr_submission}, which introduces $\rho$, $H$ and the Eq.~7 model for math RL, with a prospective 2$\times$2
-scale test (fit on 1.7B--8B, frozen, scored on 14B; leave-one-scale-out RMSE 2.09) and documented failures (first 8B
+scale test (fit on 1.7B--8B, frozen, scored on 14B; leave-one-scale-out RMSE 2.09 points) and documented failures (first 8B
 forecast, uniform mixture). This report is a cross-domain replication attempt of that work.
 % SRC: docs/PLAN.md :: Leave-one-scale-out (LOSO) RMSE 2.09.
 \TODO{add further related work on RL data selection and scaling laws for RL only from sources the authors have read;
@@ -373,19 +417,35 @@ derives from HumanEval, which overlaps VeriBench.
 
 \begin{itemize}\itemsep0pt
 \item \textbf{Single scale; L2 untested.} Everything here is at Qwen3-1.7B. The repository's primary hypothesis (L2,
-cross-scale form transfer: refit on small Lean scales, freeze, predict larger ones) needs at least three scales and was
-not run. L1 is tested at one scale, whereas the repository's criterion asks for $\ge 2$ of 4.
+cross-scale form transfer: refit on small Lean scales, freeze, predict larger ones) is designed in the plan with four
+scales up to 14B and was not run.
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: The full 02B design needs 4 scales up to 14B. L1 is tested at one scale, whereas the repository's criterion asks for $\ge 2$ of 4.
 \item \textbf{Coefficients from math.} L3 uses the paper's math-fit coefficients unchanged; there is no Lean refit.
 \item \textbf{Small validation panel.} The outcome is the 135-task validation split (16 samples each), not the
-roughly 1{,}000-task within-source panel the plan proposes; L5 (transfer to the VeriBench target) is not separately
+roughly 1{,}000-task within-source panel the plan proposes;
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: This replaces PLAN §5's ~1,000-task within-source panel L5 (transfer to the VeriBench target) is not separately
 tested.
 \item \textbf{Few seeds.} Three seeds per environment against Experiment~25 seed spreads of 23.7 points (strict arm) and 46.4 points (smooth arm).
 % derived: 61.06-37.34=23.72; 50.23-3.82=46.41 from the Exp 25 run list cited in Section 4
 \item \textbf{Approximate cells.} Cell construction approximates the paper's code, Stage~D is waived, and a fallback
 rule may be used at this low-mixedness start (recorded in the forecast file).
-\item \textbf{Low starting success.} The start policy passes about 4--5\% of validation cells, so many prompts carry no
+\item \textbf{Low starting success.} The start policy passes 4.26--4.91\% of validation cells (Section~\ref{sec:lean}), so many prompts carry no
 group signal; this may compress cell differences.
-\item \textbf{Shared hardware and deviations.} Runs use two shared B200 GPUs; all deviations (e.g., a scorer-path fix
+\item \textbf{Kernel-only metric; L4 untested.} Reward and outcome are \texttt{kernel\_binary} with the frozen scorer's
+\texttt{--skip-tc}: no LLM-judged specification coverage (FSC), no full SCSC. In Experiment~25 stated theorems per cell
+fell from 9.16 at the start to as few as 1.38 at update~48 (third strict-arm seed), so kernel-pass gains do not rule out
+dropping proof obligations.
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: stated theorems per cell at 48: A s2 1.38, B s2 5.57 (start 9.16
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/PROTOCOL.md :: (frozen scorer, `--skip-tc`)
+\item \textbf{SFT overlap, small pools, overlapping UNI.} The 539 train prompts are also the split the \texttt{step\_658}
+SFT warm start was trained from (overlap is logged per cell); with $n_{\text{cell}}$ possibly near 24, a 32-update budget
+revisits each prompt many times; UNI can overlap the $2{\times}2$ cells.
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: Per environment, record starting pass@1 and the share of prompts seen in Exp 08 SFT data.
+\item \textbf{One family, one cap.} Only full-file Python-to-Lean prompts at one 12{,}288-token cap; no target-alignment
+($\alpha$) or mixture-composition coordinate.
+\item \textbf{Shared hardware and deviations.} Runs use two shared GPUs (skampere3 GPUs 5 and 7);
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: Host: skampere3 GPUs 5 and 7 only (shared).
+ all deviations (e.g., a scorer-path fix
 that required re-scoring the update-0 gate) are logged in \texttt{AMENDMENTS.md}.
 \end{itemize}
 
