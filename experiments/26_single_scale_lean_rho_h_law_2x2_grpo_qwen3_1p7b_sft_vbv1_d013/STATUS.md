@@ -63,3 +63,7 @@ Probe 1 (GPU 5) and probe 2 (GPU 7) are generating G=8 rollouts on the 539 train
 ## 2026-12-14 16:12 PST: RESUMED on skampere3 after the reboot (15:51 PST)
 
 skampere3 is back. State found: markers `port.done`, `gate.done`; probes 1 and 2 scored (rows.jsonl present); probe 3 generated (4,312 raw rows) but unscored; `runs/` empty. tmux `e26-driver` was recreated at 16:11 (pid 1051406, `scripts/driver.sh`, log `logs/driver.log`); `job_watcher` untouched. Probe 3 is re-scoring from its raw rows (CPU Lean checking, no new generation); next stages are cells + frozen forecast (committed before training), then 15 GRPO jobs on lanes GPU 5 and GPU 7 (GPUs 0, 1, 3, 6 are held by other users; GPUs 5 and 7 have >130 GiB free, GPU 5 shares with a co-tenant). First attempt at 16:09 stopped at the push preflight because my gh-api commits had put origin ahead of this clone; fixed by resetting the clone to origin/main (manifest and gate summary kept). Same host, same work dir, same paths for the watch routine.
+
+## 2026-12-14 19:24:21 PST STOPPED
+
+cells/forecast failed
