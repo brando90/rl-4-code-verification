@@ -67,3 +67,6 @@ skampere3 is back. State found: markers `port.done`, `gate.done`; probes 1 and 2
 ## 2026-12-14 19:24:21 PST STOPPED
 
 cells/forecast failed
+
+## HALTED 12-14-2026 20:30 PST — owner decision needed (see AMENDMENTS A11)
+Driver stopped at 19:24 (`rho = 0 for LH`). Diagnosis: only 93/539 train tasks are ever mixed; the LH and LL median-split quadrants contain none, so rho = 0 there, and PROTOCOL 2.6's "next hash-ranked candidate set" cannot fix it (undefined, and any in-quadrant replacement is still zero). Mega-QA (agy/Gemini + codex): not fully determined; every fix is a design change; stop and ask. Nothing frozen, no runs, no GPU use. tmux e26-driver stays down. Options: (f) padded mixed-support cells, donor swap, mixed-only cells, drop LH/LL, rho floor, re-probe, or close INCONCLUSIVE; see A11.
