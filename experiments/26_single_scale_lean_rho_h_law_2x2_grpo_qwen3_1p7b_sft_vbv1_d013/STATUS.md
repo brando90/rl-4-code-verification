@@ -73,3 +73,9 @@ Driver stopped at 19:24 (`rho = 0 for LH`). Diagnosis: only 93/539 train tasks a
 
 ## RESUMED 12-20-2026 ~16:30 PST — post-probe amendment A12 (owner approved 16:20 PST)
 A12 padded mixed-support cells implemented in `cells_forecast.py` (dry run: all 5 envs mean rho > 0, 104 prompts each). Hard stop extended to 12-31-2026 23:59 PST. Next: freeze forecast via driver, launch tmux e26-driver. GPUs 5 and 7 are occupied by other users' jobs (~48-50 GiB free each); training needs 110 GiB free, so lanes will wait in gpu_guard until memory frees. Results are "post-probe amended (A12)".
+
+## 12-20-2026 16:26 PST — forecast frozen, driver waiting for GPU memory
+tmux e26-driver started 16:23:33 PST. Forecast frozen and pushed: commit 34eb6d6f (`forecasts/e26_forecast.json`, sha256 0611a3c4..., cell rule A12_padded_mixed_support_post_probe, C = 18,391,040 tokens). Lanes claimed HH_s0 (GPU 5) and HL_s0 (GPU 7) and are in gpu_guard: GPUs 5 and 7 have ~47-49 GiB free (other users' jobs), training needs 110 GiB free. No GRPO step has run yet, so no reward check is available. Watchdog hard stop 12-31-2026 23:59 PST.
+
+## 12-20-2026 16:26 PST — forecast frozen, driver waiting for GPU memory
+tmux e26-driver started 16:23:33 PST. Forecast frozen and pushed: commit 34eb6d6f (`forecasts/e26_forecast.json`, sha256 0611a3c4..., cell rule A12_padded_mixed_support_post_probe, C = 18,391,040 tokens). Lanes claimed HH_s0 (GPU 5) and HL_s0 (GPU 7) and are in gpu_guard: GPUs 5 and 7 have ~47-49 GiB free (other users' jobs), training needs 110 GiB free. No GRPO step has run yet, so no reward check is available. Watchdog hard stop 12-31-2026 23:59 PST.
