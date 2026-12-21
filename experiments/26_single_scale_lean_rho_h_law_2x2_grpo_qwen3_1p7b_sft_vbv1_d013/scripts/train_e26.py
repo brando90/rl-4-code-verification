@@ -221,37 +221,52 @@ class Runner:
         S = self.args.score_shards
         env = {**os.environ, "CUDA_VISIBLE_DEVICES": "", "PYTHONPATH": str(GRADING / "rl4cv/src"), "PATH": f"{GRADING / 'bin'}:{os.environ['PATH']}",
                "RL4CV_SRC": str(GRADING / "rl4cv/src"), "E20_GRADING": str(GRADING), "PYTHON": sys.executable}
-        procs, outs, jobnames = {}, {}, {}
+        procs, outs, jobnames, rowjob = {}, {}, {}, {}
         for c in range(S):  # shard the update's tasks by slot so one update runs 8*S scorer processes at once (96-core hosts)
             shard_rows = [r for r in rows if r["slot"] % S == c]
             if not shard_rows:
                 continue
-            jobs = materialize_jobs(shard_rows, jobs_root, f"{name}c{c}")
-            for k, job in jobs.items():
-                out = self.run / "scores" / f"{name}c{c}_s{k}"
-                out.mkdir(parents=True, exist_ok=True)
-                if self.smooth:
-                    cmd = [sys.executable, str(E20 / "code/partial_credit_fixedpath.py"), "--job-dir", str(job),
-                           "--out", str(out / f"partial_{name}c{c}_s{k}.json"), "--evidence-root", str(out / "compiler_diagnostics")]
+            # A13: a job dir holds one trial per task, but the prompt stream can repeat a task inside one update
+            # (pool 104, 16 groups per update: the permutation wraps mid-update). Split repeats into extra job dirs.
+            parts: list[list[dict]] = []
+            for r in shard_rows:
+                for p in parts:
+                    if not any(int(q["sample_idx"]) == int(r["sample_idx"]) and q["task_id"] == r["task_id"] for q in p):
+                        p.append(r); break
                 else:
-                    cmd = ["bash", str(E20 / "code/score_e20.sh"), str(job), str(self.args.pack), str(out)]
-                procs[(c, k)] = subprocess.Popen(cmd, stdout=open(out / "stdout.log", "w"), stderr=subprocess.STDOUT, env=env)
-                outs[(c, k)] = out
-                jobnames[(c, k)] = f"{name}c{c}_s{k}"
+                    parts.append([r])
+            for d, part in enumerate(parts):
+                tag = f"{name}c{c}" + (f"d{d}" if d else "")
+                jobs = materialize_jobs(part, jobs_root, tag)
+                for r in part:
+                    rowjob[(r["batch"], r["slot"], r["sample_idx"])] = (c, d, int(r["sample_idx"]))
+                for k, job in jobs.items():
+                    jk = (c, d, k)
+                    out = self.run / "scores" / f"{tag}_s{k}"
+                    out.mkdir(parents=True, exist_ok=True)
+                    if self.smooth:
+                        cmd = [sys.executable, str(E20 / "code/partial_credit_fixedpath.py"), "--job-dir", str(job),
+                               "--out", str(out / f"partial_{tag}_s{k}.json"), "--evidence-root", str(out / "compiler_diagnostics")]
+                    else:
+                        cmd = ["bash", str(E20 / "code/score_e20.sh"), str(job), str(self.args.pack), str(out)]
+                    procs[jk] = subprocess.Popen(cmd, stdout=open(out / "stdout.log", "w"), stderr=subprocess.STDOUT, env=env)
+                    outs[jk] = out
+                    jobnames[jk] = f"{tag}_s{k}"
         rc = {key: p.wait() for key, p in procs.items()}
         result = {}
         for r in rows:
             k, t = r["sample_idx"], r["task_id"]
             c = r["slot"] % S
             key = (r["batch"], r["slot"], k)
+            jk = rowjob.get(key, (c, 0, k))  # A13
             rec = {"strict": 0.0, "smooth": None, "status": "measured", "note": ""}
             if not r["lean"]:
                 rec["note"] = "no extractable Lean file"
                 rec["smooth"] = 0.0
-            elif rc[(c, k)] != 0:
-                rec.update(status="unresolved_measurement", note=f"scorer rc={rc[(c, k)]}", smooth=0.0)
+            elif rc[jk] != 0:
+                rec.update(status="unresolved_measurement", note=f"scorer rc={rc[jk]}", smooth=0.0)
             elif self.smooth:
-                data = json.loads((outs[(c, k)] / f"partial_{jobnames[(c, k)]}.json").read_text())
+                data = json.loads((outs[jk] / f"partial_{jobnames[jk]}.json").read_text())
                 recs = {x["task_id"]: x for x in data["records"]}
                 x = recs.get(t)
                 if x is None:
@@ -264,7 +279,7 @@ class Runner:
                     rec.update(status="unresolved_measurement", note=str(x.get("error", ""))[:200], smooth=0.0)
             else:
                 import glob
-                per = read_scorer_per_task(glob.glob(str(outs[(c, k)] / "*_per_task.csv"))[0])
+                per = read_scorer_per_task(glob.glob(str(outs[jk] / "*_per_task.csv"))[0])
                 row = per.get(t)
                 if row is None or row.get("scoring_status") not in ("scored",):
                     rec.update(status="unresolved_measurement", note=f"scorer status {row.get('scoring_status') if row else 'missing'}")

@@ -76,3 +76,6 @@ A12 padded mixed-support cells implemented in `cells_forecast.py` (dry run: all 
 
 ## 12-20-2026 16:26 PST — forecast frozen, driver waiting for GPU memory
 tmux e26-driver started 16:23:33 PST. Forecast frozen and pushed: commit 34eb6d6f (`forecasts/e26_forecast.json`, sha256 0611a3c4..., cell rule A12_padded_mixed_support_post_probe, C = 18,391,040 tokens). Lanes claimed HH_s0 (GPU 5) and HL_s0 (GPU 7) and are in gpu_guard: GPUs 5 and 7 have ~47-49 GiB free (other users' jobs), training needs 110 GiB free. No GRPO step has run yet, so no reward check is available. Watchdog hard stop 12-31-2026 23:59 PST.
+
+## 12-21-2026 ~02:40 PST — HH_s0 crash at update 7 fixed (A13)
+Cause: a task repeated inside update 7 (prompt permutation wraps after 96 of 104 prompts), which collides in the one-trial-per-task scoring job dir. Fixed in train_e26.py and make_train_e26.py (A13). HH_s0 has no checkpoint (state saved every 8 updates), so its retry restarts from update 0. No driver restart needed: the next job launch reads the patched train_e26.py.
