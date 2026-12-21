@@ -45,6 +45,39 @@ if cells is None:  # PROTOCOL v2 section 2.3 fallback: median splits, mixedness 
         raise SystemExit(f"fallback cells too small: { {c: len(v) for c, v in quad.items()} }")
     cells = {c: sorted(v, key=lambda t: stable_hash(t, "cap"))[:n] for c, v in quad.items()}
     rule, sel_info["fallback_quadrant_sizes"], sel_info["n_per_cell"] = "fallback_median_split", {c: len(v) for c, v in quad.items()}, n
+# A12 (post-probe amendment, owner-approved 12-20-2026): padded mixed-support cells, used only when the fallback ran and a fallback cell has rho = 0.
+def _measure_stage(env_tasks, s):
+    return measure_environment([[Response(r["reward"], r["generated_tokens"], r["admitted"]) for r in stage_rows[s][t]] for t in env_tasks])
+a12 = None
+if rule == "fallback_median_split":
+    fb_rho = {e: float(np.mean([_measure_stage(cells[e], s).rho for s in range(3)])) for e in CELLS}
+    if min(fb_rho.values()) <= 0:
+        mixed = [t for t in tasks if stats[t].mixedness > 0]
+        new = {}
+        split_info = {}
+        for side in "HL":
+            ms = [t for t in mixed if (t in hi_adm) == (side == "H")]
+            order = sorted(ms, key=lambda t: (-stats[t].mixedness, -stats[t].success, stable_hash(t, "sig")))
+            k = len(order) // 2
+            new["H" + side], new["L" + side] = order[:k], order[k:]
+            split_info[side] = {"mixed_on_side": len(order), "high_signal": k, "low_signal": len(order) - k}
+        used = set()
+        pad_info = {}
+        for c in ["HH", "LH", "HL", "LL"]:
+            side = c[1]
+            pool = sorted([t for t in tasks if stats[t].mixedness == 0 and ((t in hi_adm) == (side == "H")) and t not in used], key=lambda t: stable_hash(t, "a12pad"))
+            need = n - len(new[c])
+            if need < 0 or len(pool) < need:
+                raise SystemExit(f"A12 cannot pad cell {c}: need {need}, pool {len(pool)}")
+            pad_info[c] = {"mixed_kept": len(new[c]), "padded_zero_signal": need}
+            new[c] = list(new[c]) + pool[:need]
+            used.update(pool[:need])
+        a12 = {"amendment": "A12 post-probe padded mixed-support cells (option f)", "replaced_rule": rule,
+               "fallback_cells_mean_rho": fb_rho, "fallback_cells": {c: list(cells[c]) for c in CELLS},
+               "n_mixed_tasks": len(mixed), "split": split_info, "padding": pad_info, "n_cell": n,
+               "note": "cells built from probe data only, before any training; results are post-probe amended"}
+        cells, rule = new, "A12_padded_mixed_support_post_probe"
+        sel_info["a12"] = {k: v for k, v in a12.items() if k != "fallback_cells"}
 n_cell = len(cells["HH"])
 cells["UNI"] = sorted(tasks, key=lambda t: stable_hash(t, "uni"))[:n_cell]
 envs = ["HH", "HL", "LH", "LL", "UNI"]
@@ -74,7 +107,7 @@ gate = json.loads(gate_path.read_text())
 conf = {e: {"q_mixed_probe3": measure(cells[e], [2]).q_mixed_empirical, "admission_probe3": measure(cells[e], [2]).admission_rate} for e in envs}
 forecast = {
     "experiment": "rl4cv Exp 26", "protocol": "PROTOCOL.md v2 (12-13-2026)", "cell_rule": rule, "selection": sel_info, "n_cell": n_cell,
-    "cells": cells, "measurements": meas, "per_stage": per_stage, "stage_d_confirmation_probe3": conf,
+    "cells": cells, "a12_amendment": a12, "measurements": meas, "per_stage": per_stage, "stage_d_confirmation_probe3": conf,
     "median_probe_response_tokens": med_len, "budget_C_tokens": C_tokens, "budget_C_million": C_m, "half_budget_tokens": C_tokens // 2,
     "gate": {"strict_successes": gate.get("strict_successes"), "cells": gate.get("cells"), "pass_at_1": gate.get("pass_at_1")},
     "paper_frozen_14b_U_hat": U_hat, "eq7_ranking": rank,

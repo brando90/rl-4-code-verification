@@ -40,3 +40,35 @@ skampere3 went off the network between 23:37 PST (last commit) and 09:05 PST. sk
 **Mega-QA (12-14-2026 ~20:15 PST, round-robin pick agy/Gemini, second reviewer stanford-codex via codexd-su; logs in `qa/`).** Both reviewers: §2.6 is not fully determined; every workable fix is a design change; do not apply silently; recommended action is stop before freezing and have the owner decide. Reviewer-proposed repair, if approved: (f) padded mixed-support cells (agy): split the 93 mixed tasks across the four cells by admission x mixedness, pad each cell to n_cell = 104 with hash-ranked disjoint zero-signal tasks from the matching admission half, UNI unchanged, label results "post-probe amended". Codex's variant: donor swap across the signal boundary preserving admission side. Mixed-only cells (<= 23 per cell) break the n_cell >= 24 floor; dropping LH/LL leaves 3 environments (min exact one-sided permutation p = 1/6, L1 cannot pass at 0.05); a rho floor changes the frozen Eq. 7; re-probing breaks the 3 x G=8 design and costs GPU time.
 
 **Action taken.** No cell was replaced, nothing was frozen, no run launched. Verdict if closed unamended: INCONCLUSIVE, design infeasible before training; L1/L3 untested (not an L1 fail, not a coefficient-transfer refutation); L2 untested. Owner decision needed: approve an amended allocation (e.g. option f) with explicit population, allocation rule, positivity check and verdict caveats, or close.
+
+## A12 (12-20-2026, ~16:30 PST): POST-PROBE AMENDMENT — padded mixed-support cells (option f); hard stop extended
+
+**Authorization.** Brando approved proceeding on 12-20-2026 16:20 PST ("I approve next set of experiments. Go! qa too at the end."). This resolves the A11 halt. It is a post-probe amendment: the cells are rebuilt from the already-collected probe data, before any training and before any outcome exists. All results must be labeled "post-probe amended (A12)".
+
+**Why.** See A11: the §2.3 fallback median split left LH and LL with rho = 0 (no mixed prompt in those quadrants), and §2.6's "next hash-ranked candidate set" is undefined and cannot produce rho > 0 inside those quadrants. Option (f) (padded mixed-support cells) was the repair proposed in the A11 mega-QA.
+
+**Rule (mechanical, implemented in `scripts/cells_forecast.py`).** Applied only if the fallback ran and at least one fallback cell has mean rho = 0.
+1. Admission halves are the fallback's: all 539 tasks ordered by (-admission, mean generated length, stable_hash(t,"adm")); high-admission = first 269.
+2. Mixed task = pooled mixedness > 0 (93 tasks: 89 high-admission, 4 low-admission).
+3. Within each admission side, order the mixed tasks by (-mixedness, -pooled success, stable_hash(t,"sig")); the first floor(m/2) go to the high-signal cell (HH / HL), the rest to the low-signal cell (LH / LL). Result: HH 44, LH 45, HL 2, LL 2 mixed tasks.
+4. Pad each cell to n_cell = 104 with zero-signal tasks (mixedness = 0) from the same admission half, ordered by stable_hash(t,"a12pad"), assigned in the order HH, LH, HL, LL without reuse. Padding: HH 60, LH 59, HL 102, LL 102.
+5. UNI unchanged: stable_hash(t,"uni") draw of 104 from all 539.
+6. The four cells are disjoint; every cell has 104 prompts. The original fallback cells and their rho are stored in the frozen forecast under `a12_amendment`.
+
+**Deviation from the QA sketch.** Gemini's sketch assumed the mixed tasks split 47/46 by admission and 35/35/12/11 across cells. The real split is 89/4, so the low-admission cells hold only 2 mixed tasks each.
+
+**Measured (dry run, probe data only; rho and H per probe stage at G=8, mean over the 3 stages):**
+
+| env | prompts (mixed) | rho p1/p2/p3 (mean) | H p1/p2/p3 (mean) |
+|---|---|---|---|
+| HH | 104 (44) | 55.96/56.16/55.62 (55.91) | 0.398/0.403/0.402 (0.401) |
+| HL | 104 (2) | 0.487/0.651/1.089 (0.742) | 0.019/0.010/0.019 (0.016) |
+| LH | 104 (45) | 20.89/17.18/23.26 (20.44) | 0.214/0.194/0.258 (0.222) |
+| LL | 104 (2) | 0.537/0.000/0.000 (0.179) | 0.019/0.000/0.000 (0.006) |
+| UNI | 104 (20) | 11.76/7.93/10.27 (9.99) | 0.149/0.108/0.149 (0.135) |
+
+All five mean rho > 0, so log rho is defined. Caveat: LL has rho = 0 on probes 2 and 3; only its mean is positive. Of the 4 low-admission mixed tasks only one is mixed in probe 2, so no split of them gives HL and LL positive rho on every stage. The low-admission side carries almost no signal, so HL vs LL differ only weakly (H 0.016 vs 0.006), and the 2x2 signal contrast is strong only on the high-admission side. Eq. 7 frozen 14B Û ranking: LL > HL > UNI > LH > HH (the low-rho cells are forecast highest).
+
+**Verdict caveats.** Results test Eq. 7 on constructed mixed-density cells, not on the protocol's median-split quadrants. The verdict text must say "post-probe amended (A12)" and disclose that the natural LH/LL quadrants had rho = 0 at 1.7B.
+
+**Hard stop.** The protocol hard stop Thu 12-17-2026 23:59 PST had passed while the run was halted. Extended to **Thu 12-31-2026 23:59 PST** in `scripts/common.sh` (`DEADLINE`), so the driver and watchdog do not abort at once. Protocol §6 text is left as the historical record; this amendment governs.

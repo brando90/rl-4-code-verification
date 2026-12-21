@@ -70,3 +70,6 @@ cells/forecast failed
 
 ## HALTED 12-14-2026 20:30 PST — owner decision needed (see AMENDMENTS A11)
 Driver stopped at 19:24 (`rho = 0 for LH`). Diagnosis: only 93/539 train tasks are ever mixed; the LH and LL median-split quadrants contain none, so rho = 0 there, and PROTOCOL 2.6's "next hash-ranked candidate set" cannot fix it (undefined, and any in-quadrant replacement is still zero). Mega-QA (agy/Gemini + codex): not fully determined; every fix is a design change; stop and ask. Nothing frozen, no runs, no GPU use. tmux e26-driver stays down. Options: (f) padded mixed-support cells, donor swap, mixed-only cells, drop LH/LL, rho floor, re-probe, or close INCONCLUSIVE; see A11.
+
+## RESUMED 12-20-2026 ~16:30 PST — post-probe amendment A12 (owner approved 16:20 PST)
+A12 padded mixed-support cells implemented in `cells_forecast.py` (dry run: all 5 envs mean rho > 0, 104 prompts each). Hard stop extended to 12-31-2026 23:59 PST. Next: freeze forecast via driver, launch tmux e26-driver. GPUs 5 and 7 are occupied by other users' jobs (~48-50 GiB free each); training needs 110 GiB free, so lanes will wait in gpu_guard until memory frees. Results are "post-probe amended (A12)".

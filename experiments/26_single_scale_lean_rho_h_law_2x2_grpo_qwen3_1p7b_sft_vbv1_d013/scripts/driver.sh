@@ -1,5 +1,5 @@
 #!/bin/bash
-# TLDR: Exp 26 end-to-end driver (idempotent; marker files skip finished stages): port -> update-0 gate -> 3 probes -> cells + frozen forecast (committed before training) -> 15 seed-major GRPO jobs on 2 lanes (GPUs 5, 7) -> finalize. Hard stop 2026-12-17 23:59 PST.
+# TLDR: Exp 26 end-to-end driver (idempotent; marker files skip finished stages): port -> update-0 gate -> 3 probes -> cells + frozen forecast (committed before training) -> 15 seed-major GRPO jobs on 2 lanes (GPUs 5, 7) -> finalize. Hard stop 2026-12-31 23:59 PST (A12; was 2026-12-17 23:59 PST).
 set -uo pipefail
 . "$(dirname "$0")/common.sh"
 SD=$X/scripts

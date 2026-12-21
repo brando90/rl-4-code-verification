@@ -17,7 +17,7 @@ mkdir -p $HOME
 # B200: FlashInfer JIT needs nvcc >= 12.8; use the system CUDA 12.8 toolkit (12.4 too old; venv cu13 nvcc/header mismatch)
 export CUDA_HOME=/usr/local/cuda-12.8; export PATH=$CUDA_HOME/bin:$PATH
 [ -f $GIT_CONFIG_GLOBAL ] || printf '[user]\n\tname = Brando Miranda\n\temail = brandojazz@gmail.com\n[credential "https://github.com"]\n\thelper = \n\thelper = !/lfs/skampere3/0/brando9/.local/bin/gh auth git-credential\n' > $GIT_CONFIG_GLOBAL
-DEADLINE=$(date -d '2026-12-17 23:59:00 PST' +%s)
+DEADLINE=$(date -d '2026-12-31 23:59:00 PST' +%s)  # A12: extended from 2026-12-17 23:59 PST after the owner approved resuming on 12-20-2026
 LOG=$W/logs/driver.log
 mkdir -p $W/logs $W/probes $W/runs $W/evals $W/claims $W/markers
 ts(){ date '+%Y-%m-%d %H:%M:%S %Z'; }
