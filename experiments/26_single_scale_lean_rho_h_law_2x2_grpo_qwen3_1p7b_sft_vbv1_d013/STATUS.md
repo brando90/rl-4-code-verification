@@ -76,6 +76,3 @@ A12 padded mixed-support cells implemented in `cells_forecast.py` (dry run: all 
 
 ## 12-20-2026 16:26 PST — forecast frozen, driver waiting for GPU memory
 tmux e26-driver started 16:23:33 PST. Forecast frozen and pushed: commit 34eb6d6f (`forecasts/e26_forecast.json`, sha256 0611a3c4..., cell rule A12_padded_mixed_support_post_probe, C = 18,391,040 tokens). Lanes claimed HH_s0 (GPU 5) and HL_s0 (GPU 7) and are in gpu_guard: GPUs 5 and 7 have ~47-49 GiB free (other users' jobs), training needs 110 GiB free. No GRPO step has run yet, so no reward check is available. Watchdog hard stop 12-31-2026 23:59 PST.
-
-## 12-20-2026 16:26 PST — forecast frozen, driver waiting for GPU memory
-tmux e26-driver started 16:23:33 PST. Forecast frozen and pushed: commit 34eb6d6f (`forecasts/e26_forecast.json`, sha256 0611a3c4..., cell rule A12_padded_mixed_support_post_probe, C = 18,391,040 tokens). Lanes claimed HH_s0 (GPU 5) and HL_s0 (GPU 7) and are in gpu_guard: GPUs 5 and 7 have ~47-49 GiB free (other users' jobs), training needs 110 GiB free. No GRPO step has run yet, so no reward check is available. Watchdog hard stop 12-31-2026 23:59 PST.
