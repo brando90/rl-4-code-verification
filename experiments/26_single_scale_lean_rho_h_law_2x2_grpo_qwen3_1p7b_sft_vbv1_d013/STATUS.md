@@ -79,3 +79,6 @@ tmux e26-driver started 16:23:33 PST. Forecast frozen and pushed: commit 34eb6d6
 
 ## 12-21-2026 ~02:40 PST — HH_s0 crash at update 7 fixed (A13)
 Cause: a task repeated inside update 7 (prompt permutation wraps after 96 of 104 prompts), which collides in the one-trial-per-task scoring job dir. Fixed in train_e26.py and make_train_e26.py (A13). HH_s0 has no checkpoint (state saved every 8 updates), so its retry restarts from update 0. No driver restart needed: the next job launch reads the patched train_e26.py.
+
+## 12-22-2026 ~10:40 CST — A14 run_one.sh path fix prepared and pushed, NOT deployed
+`run_one.sh` now reads trainer outputs from `runs/<job>/A_s<seed>/` (A14), with the QA fixes. Blocked from skampere3: Mac cannot reach the Kerberos KDCs and the SNAP reconnect cooldown is active. Still to do on skampere3: inspect runs/LL_s0, LH_s0, UNI_s0 and the OOM logs; deploy run_one.sh by copy-then-mv; check stale claims; restart e26-driver if needed; confirm LL_s0 goes straight to eval.

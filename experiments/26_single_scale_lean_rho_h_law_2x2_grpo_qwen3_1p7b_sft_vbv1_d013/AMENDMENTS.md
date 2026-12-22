@@ -82,3 +82,21 @@ All five mean rho > 0, so log rho is defined. Caveat: LL has rho = 0 on probes 2
 **Fix.** `scripts/train_e26.py` `score()`: within each shard, rows are split into parts so that no part contains the same (sample_idx, task) twice; the first part keeps the old job names (`<name>c<c>_s<k>`), later parts use `<name>c<c>d<d>_s<k>`. Each row remembers its job, and the score lookup uses it. Updates without a repeat behave exactly as before. `scripts/make_train_e26.py` applies the same patch, because the driver regenerates `train_e26.py` from Exp 25's trainer at every start. Checked: regenerated file is identical to the patched one; a synthetic shard with a repeated task fails before the fix and materializes into two job dirs after it.
 
 **Resume.** Full training state is saved every 8 updates, and the crash was in update 7, so no checkpoint of HH_s0 exists. HH_s0 must restart from update 0 when it is retried (second pass of the lanes). Updates 1-6 outputs (jobs, scores, rollouts, logs) stay on disk; the partial `u007*` directory is moved aside to a backup, not deleted. Later runs get the fix from the start.
+
+## A14 (12-22-2026, ~10:40 CST): run_one.sh looked for trainer outputs in the wrong directory (prepared, NOT yet deployed to skampere3)
+
+**Bug (reported by the watcher, 12-21 14:11 PST).** `train_e26.py` sets `self.run = Path(args.run_root) / f"{args.arm}_s{args.seed}"`. `run_one.sh` calls it with `--arm A --seed $SEED --run-root $RUN` (`RUN = runs/<ENV>_s<SEED>`), so the trainer writes `BUDGET_DONE.json`, `HALF_DONE.json`, `RUN_DONE`, `ckpt_u*/` and `state_latest/` into `runs/<ENV>_s<SEED>/A_s<SEED>/`. The subdirectory is `A_s0`, `A_s1` or `A_s2` depending on the seed. `run_one.sh` looked for `BUDGET_DONE.json` and `state_latest` directly in `runs/<ENV>_s<SEED>/`, and built eval checkpoint paths from there. So a finished training run (LL_s0, rc=0) was logged as "rc=0 without BUDGET_DONE", the claim was released, a retry would retrain from scratch, and no `job_*.done` marker or `markers/finalized` could appear. Resume after a crash could never find `state_latest` either.
+
+**Fix (`scripts/run_one.sh`).** `TR=$RUN/A_s$SEED` is used for `BUDGET_DONE.json`, `HALF_DONE.json`, `state_latest/state.json`, the checkpoint directories (`$TR/$CK/model`) and pruning. Also, from the QA review:
+- Resume refuses to silently restart from scratch if `state_latest/state.json` exists but is unusable (exit 7).
+- An eval counts as present only if both `summary_e26_*.json` and `rows.jsonl` exist (analysis reads `rows.jsonl`).
+- Both evals must have summary and rows before `job_<J>.done` is written; otherwise the job exits 6 and is retried.
+- Prune is skipped if the checkpoint names cannot be read.
+- `train.pid` is removed after the trainer exits, so the deadline watchdog cannot signal a recycled PID.
+- `--vllm-gpu-memory-utilization` now reads `${VLLM_UTIL:-0.35}`; the default is unchanged.
+
+**Not changed.** `driver.sh`, `finalize.sh` and `analyze_e26.py` do not read `runs/<job>/A_s*`: the driver reads only `runs/*/train.pid`, and finalize/analysis read `evals/`.
+
+**QA.** Round-robin picked stanford-codex (`codexd-su`), which failed with "workspace is out of credits". Failover picks: agy (Gemini) and personal-claude (`clauded`). Both returned APPROVE WITH FIXES; the fixes above were applied. Reviewer notes not acted on: `driver.sh` checks only the last 20 commits for the frozen-forecast commit (harmless while few commits follow it); stale `claims/` after a killed driver; deploy `run_one.sh` by copy-then-`mv` so a running bash does not read a half-written script.
+
+**Deployment status.** Not deployed. On 12-22 the Mac could not reach the CS.STANFORD.EDU KDCs (`kinit`: unable to reach any KDC), the Kerberos ticket expired 12-21 19:20 PST, and the shared SNAP reconnect cooldown was active. The skampere3 state (runs, OOM logs of LH_s0 and UNI_s0, GPU memory) was not inspected in this session. The LH_s0 / UNI_s0 vLLM CUDA OOM cause is therefore not diagnosed and vLLM memory settings are unchanged.
