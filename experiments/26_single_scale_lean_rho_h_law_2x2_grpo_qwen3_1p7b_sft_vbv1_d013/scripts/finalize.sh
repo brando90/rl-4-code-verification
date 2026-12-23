@@ -15,11 +15,18 @@ if p.exists():
 else: print("- analysis output missing; see logs/driver.log")
 PY
 P27=$REPO/experiments/27_tech_report_draft
+ICML=$REPO/paper_latex/ICML_2027_RL4CV
 if [ -d "$P27" ]; then  # Exp 27 paper: drop Exp 26 numbers + figures into the draft and rebuild the PDF (PRE-QA)
   (cd "$P27" && python3 scripts/fill_e26_numbers.py "$X" && { python3 scripts/make_figures.py "$X" || log "figures failed (matplotlib?)"; } \
    && pdflatex -interaction=nonstopmode main.tex && bibtex main && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex; \
    rm -f main.aux main.log main.out main.blg main.bbl) >> $LOG 2>&1 || log "paper fill failed"
 fi
+if [ -d "$ICML" ] && [ -f "$P27/generated/e26_numbers.tex" ]; then
+  mkdir -p "$ICML/generated" "$ICML/figures"
+  cp "$P27/generated/e26_numbers.tex" "$ICML/generated/e26_numbers.tex"
+  cp "$P27/figures/"*.pdf "$ICML/figures/" 2>/dev/null || true
+  (cd "$ICML" && make all) >> $LOG 2>&1 || log "ICML paper rebuild failed"
+fi
 touch $W/markers/finalized
-(cd $REPO && git add -A "$X" "$P27" && git commit -qm "Exp 26: automatic analysis output at end condition (PRE-QA, not yet a result)" ; git pull -q --rebase && git push -q && git log --oneline -1 | tee -a $LOG)
+(cd $REPO && git add -A "$X" "$P27" "$ICML" 2>/dev/null; git commit -qm "Exp 26: automatic analysis output at end condition (PRE-QA, not yet a result)" || true; git pull -q --rebase && git push -q && git log --oneline -1 | tee -a $LOG)
 log "finalize done"

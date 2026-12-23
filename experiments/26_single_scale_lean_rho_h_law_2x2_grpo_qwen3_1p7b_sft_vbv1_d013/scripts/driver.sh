@@ -42,21 +42,26 @@ if [ ! -f $X/forecasts/e26_forecast.json ]; then
   PYTHONPATH=$REPO/src:$ROOT/grading/rl4cv/src $VENV/bin/python $SD/cells_forecast.py $W/probes/p1 $W/probes/p2 $W/probes/p3 $IDS_TRAIN $X $X/gate_u0_summary.json >> $LOG 2>&1 || fail "cells/forecast failed"
   manifest forecast frozen; gitpush "Exp 26: frozen forecast before training (cells, rho/H, Eq. 7 U_hat, budget C)"
 fi
-grep -q "Exp 26: frozen forecast" <(cd $REPO && git log --oneline -20) || fail "frozen forecast not on main; refusing to train"
+git -C "$REPO" log --grep="Exp 26: frozen forecast" --oneline -n 1 | grep -q . || fail "frozen forecast not on main; refusing to train"
 
-# Training: seed-major queue, two lanes, atomic mkdir claims
-JOBS=(); for s in 0 1 2; do for e in HH HL LH LL UNI; do JOBS+=("$e:$s"); done; done
+# A15: clear any stale claims left by a killed driver only when no Exp 26 training/eval process is running
+if ! pgrep -u "$USER" -f "train_e26\.py|gen_score\.sh" >/dev/null 2>&1; then
+  rm -rf $W/claims/*
+fi
+
+# Training: seed-major queue (LL/LH first inside each wave so already-trained LL_s0 and 77%-done LH_s0 finish first), two lanes, atomic mkdir claims
+JOBS=(); for s in 0 1 2; do for e in LL LH HH HL UNI; do JOBS+=("$e:$s"); done; done
 lane(){ local g=$1
   for j in "${JOBS[@]}"; do e=${j%:*}; s=${j#*:}
     [ -f $W/markers/job_${e}_s$s.done ] && continue
     mkdir $W/claims/${e}_s$s 2>/dev/null || continue
     past_deadline && { rmdir $W/claims/${e}_s$s; break; }
-    bash $SD/run_one.sh $e $s $g || { log "job ${e}_s$s failed on GPU $g; releasing claim for retry"; rmdir $W/claims/${e}_s$s; sleep 600; }
+    bash $SD/run_one.sh $e $s $g || { log "job ${e}_s$s failed on GPU $g; releasing claim for retry"; rmdir $W/claims/${e}_s$s; sleep 180; }
   done; }
 # deadline watchdog: at the hard stop, kill only our own trainer processes (pidfiles we wrote)
 ( while ! past_deadline; do sleep 300; done; for f in $W/runs/*/train.pid; do kill $(cat $f) 2>/dev/null; done; log "hard stop reached: killed our trainers" ) & WD=$!
-for pass in 1 2; do  # second pass retries jobs whose claims were released after a failure
-  lane ${GPUS[0]} & L0=$!; sleep 120; lane ${GPUS[1]} & L1=$!; wait $L0 $L1
+for pass in 1 2 3 4 5; do  # multi-pass retries jobs whose claims were released after a transient co-tenant OOM
+  lane ${GPUS[0]} & L0=$!; sleep 60; lane ${GPUS[1]} & L1=$!; wait $L0 $L1
   past_deadline && break
 done
 kill $WD 2>/dev/null

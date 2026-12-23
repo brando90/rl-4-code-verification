@@ -6,6 +6,7 @@ while :; do
   F=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits -i $G | tr -d ' ')
   [ -n "$F" ] && [ "$F" -ge $((NEED*1024)) ] && exit 0
   past_deadline && exit 9
-  log "gpu_guard: GPU $G has ${F} MiB free < ${NEED} GiB; sleeping 15 min"
-  sleep 900
+  SL=${GUARD_SLEEP:-300}
+  log "gpu_guard: GPU $G has ${F} MiB free < ${NEED} GiB; sleeping ${SL}s"
+  sleep "$SL"
 done

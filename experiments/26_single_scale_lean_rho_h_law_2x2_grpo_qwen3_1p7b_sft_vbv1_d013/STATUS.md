@@ -82,3 +82,8 @@ Cause: a task repeated inside update 7 (prompt permutation wraps after 96 of 104
 
 ## 12-22-2026 ~10:40 CST — A14 run_one.sh path fix prepared and pushed, NOT deployed
 `run_one.sh` now reads trainer outputs from `runs/<job>/A_s<seed>/` (A14), with the QA fixes. Blocked from skampere3: Mac cannot reach the Kerberos KDCs and the SNAP reconnect cooldown is active. Still to do on skampere3: inspect runs/LL_s0, LH_s0, UNI_s0 and the OOM logs; deploy run_one.sh by copy-then-mv; check stale claims; restart e26-driver if needed; confirm LL_s0 goes straight to eval.
+
+## 12-23-2026 ~00:50 CST — A14 + A15 deployed on skampere3; driver unblocked & restarted
+- Live audit confirmed `LL_s0` 100% trained (`u18`, `19.29M` tokens, `HALF=ckpt_u009`, `BUDGET=ckpt_u018`, `GATE pass=true`), `LH_s0` 79% trained (`state_latest` `u40`, `14.23M` tokens, `HALF=ckpt_u016`), and `HH_s1` 43% trained (`state_latest` `u40`, `7.49M` tokens).
+- Diagnosed 26-h `gpu_guard` deadlock (`rschaef` holds `75.9 GiB` on GPU 5 → max `104.3 GiB` free < `110 GiB` guard) and co-tenant `cumem_allocator.cpp:163` wake-up OOMs. Applied A15 (`VLLM_UTIL=0.22`, `EVAL_UTIL=0.30`, `TRAIN_GUARD_GIB=75`, `EVAL_GUARD_GIB=75`, `GUARD_SLEEP=300`, `LL LH HH HL UNI` seed-major order, full-history forecast check, stale-claim startup cleanup), reaped 43 `PPID=1` orphaned `brando9` `lean` processes, moved `HH_s0/A_s0/jobs/u007*` aside per A13, synced `skampere3` repo to `origin/main`, and restarted `tmux e26-driver`.
+- Still strictly GPUs 5 & 7 on `skampere3`; zero foreign PIDs touched; hard stop remains 12-31-2026 23:59 PST.

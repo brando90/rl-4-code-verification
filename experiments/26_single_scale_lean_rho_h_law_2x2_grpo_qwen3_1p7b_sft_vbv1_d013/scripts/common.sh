@@ -10,6 +10,12 @@ MODEL0=$M/step_658_float16
 PACK_TRAIN=$M/pack_train539; IDS_TRAIN=$M/ids_train.txt
 PACK_VAL=$M/pack_val; IDS_VAL=$M/ids_val.txt
 GPUS=(5 7)
+# A15 (12-23-2026): right-sized B200 vLLM pool & guard for shared GPUs 5/7 (still > A100 Exp 25's 28 GiB pool; prevents 110 GiB deadlock & wake-up OOMs)
+export VLLM_UTIL=${VLLM_UTIL:-0.22}
+export EVAL_UTIL=${EVAL_UTIL:-0.30}
+export TRAIN_GUARD_GIB=${TRAIN_GUARD_GIB:-75}
+export EVAL_GUARD_GIB=${EVAL_GUARD_GIB:-75}
+export GUARD_SLEEP=${GUARD_SLEEP:-300}
 # AFS-free environment: tmux sessions lose the AFS token when the launching ssh session ends (12-13-2026)
 export HOME=$W/home GH_CONFIG_DIR=/lfs/skampere3/0/brando9/.config/gh GIT_CONFIG_GLOBAL=$W/gitconfig
 export PATH=/lfs/skampere3/0/brando9/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH
