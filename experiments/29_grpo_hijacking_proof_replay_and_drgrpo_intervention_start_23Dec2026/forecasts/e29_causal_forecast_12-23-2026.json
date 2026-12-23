@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-23",
+  "experiment": "29_grpo_hijacking_proof_replay_and_drgrpo_intervention",
+  "baseline_collapsed_run": {
+    "run": "Exp25_B_s2",
+    "adv_mode": "std_grpo",
+    "seed": 2,
+    "val_u48_strict_pass1_pct": 3.82,
+    "train_u33_48_strict_pct": 5.03,
+    "mean_smooth_given_strict0_u33_48": 0.0934,
+    "allfail_l2sq_energy_share": 0.87233
+  },
+  "intervention_arms": [
+    {"name": "B_drgrpo_s2", "adv_mode": "drgrpo", "seed": 2, "host": "mercury1", "gpu": 0},
+    {"name": "B_strict_gated_s2", "adv_mode": "strict_gated", "seed": 2, "host": "mercury1", "gpu": 9}
+  ],
+  "predictions": {
+    "H29_1_mean_smooth_strict0_max": 0.08,
+    "H29_1_fp16_gate_pass": true,
+    "H29_2_train_u33_48_strict_min_pct": 20.0,
+    "H29_2_val_u48_strict_min_pct": 18.8,
+    "H29_2_gain_over_Bs2_min_pp": 15.0,
+    "H29_3_strict_gated_allfail_energy_share": 0.0,
+    "H29_3_drgrpo_allfail_energy_share_max": 0.2
+  },
+  "model": "Qwen3-1.7B-Base Lean SFT step_658",
+  "split": "VeriBench V1 D-013 train 539 / val 135 / test 222 sealed",
+  "metric": "kernel_binary pass@1 (no DT)"
+}

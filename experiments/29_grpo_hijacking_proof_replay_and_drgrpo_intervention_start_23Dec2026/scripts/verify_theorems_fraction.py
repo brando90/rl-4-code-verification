@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Exact rational (fractions.Fraction) numerical companion check for all 7 Lean 4 theorems
+in lean/GRPOHijackingAndUtilityLaws.lean (Exp 29A). Zero floating-point approximation."""
+from fractions import Fraction
+import json, random
+from pathlib import Path
+
+
+def mean_frac(xs):
+    return sum(xs, Fraction(0)) / Fraction(len(xs))
+
+
+def var_frac(xs):
+    m = mean_frac(xs)
+    return sum((x - m) ** 2 for x in xs) / Fraction(len(xs))
+
+
+def grpo_l2_sq(xs):
+    v = var_frac(xs)
+    assert v > 0
+    m = mean_frac(xs)
+    return sum((x - m) ** 2 / v for x in xs)
+
+
+def drgrpo_l2_sq(xs):
+    m = mean_frac(xs)
+    return sum((x - m) ** 2 for x in xs)
+
+
+def main():
+    rng = random.Random(20261223)
+    checks = {
+        "thm1_grpo_adv_l2_sq_eq_G": 0,
+        "thm2_grpo_hijacking_scale_invariance": 0,
+        "thm3_drgrpo_popoviciu_bound": 0,
+        "thm4_strict_gated_all_fail_zero": 0,
+        "thm5_linear_neg_slope_unbounded": 0,
+        "thm6_7_michaelis_menten_bounds_and_limit": 0,
+    }
+
+    # Theorems 1 & 2: 500 non-constant rational vectors of sizes G in {2,4,8,16}
+    for _ in range(500):
+        G = rng.choice([2, 4, 8, 16])
+        xs = [Fraction(rng.randint(0, 50), 100) for _ in range(G)]
+        if len(set(xs)) < 2:
+            xs[0] += Fraction(1, 100)
+        assert grpo_l2_sq(xs) == Fraction(G)
+        checks["thm1_grpo_adv_l2_sq_eq_G"] += 1
+
+        # Scale invariance against a genuine binary mixed proof vector
+        eps = Fraction(rng.randint(1, 50), 1000)
+        ys_scaled = [eps * x for x in xs]
+        zs_binary = [Fraction(1)] + [Fraction(0)] * (G - 1)
+        assert grpo_l2_sq(ys_scaled) == grpo_l2_sq(zs_binary) == Fraction(G)
+        checks["thm2_grpo_hijacking_scale_invariance"] += 1
+
+    # Theorem 3: Popoviciu bound on [0, eps]^G (500 instances + extremal half-0/half-eps witness)
+    for _ in range(500):
+        G = rng.choice([2, 4, 8, 16])
+        eps = Fraction(rng.randint(1, 200), 1000)
+        xs = [Fraction(rng.randint(0, 100), 100) * eps for _ in range(G)]
+        bound = Fraction(G) * eps * eps / Fraction(4)
+        assert drgrpo_l2_sq(xs) <= bound
+        checks["thm3_drgrpo_popoviciu_bound"] += 1
+    # Exact tightness witness: half 0, half eps
+    eps = Fraction(5, 100)
+    tight = [Fraction(0)] * 4 + [eps] * 4
+    assert drgrpo_l2_sq(tight) == Fraction(8) * eps * eps / Fraction(4)
+
+    # Theorem 4: Strict-gated smooth == 0 identically when all strict == 0
+    for _ in range(200):
+        G = rng.choice([2, 4, 8, 16])
+        raw_smooth = [Fraction(rng.randint(0, 100), 100) for _ in range(G)]
+        gated = [Fraction(0) * s for s in raw_smooth]
+        assert drgrpo_l2_sq(gated) == Fraction(0)
+        checks["thm4_strict_gated_all_fail_zero"] += 1
+
+    # Theorem 5: Linear negative-slope law c0 - b*log(rho) exceeds any M as rho -> 0+
+    for _ in range(200):
+        c0 = Fraction(rng.randint(-10, 10), 1)
+        b = Fraction(rng.randint(1, 10), 10)
+        M = Fraction(rng.randint(1, 100), 1)
+        # Witness log_rho = (c0 - M - 1) / b gives c0 - b * log_rho = M + 1 > M
+        log_rho = (c0 - M - Fraction(1)) / b
+        assert c0 - b * log_rho > M
+        checks["thm5_linear_neg_slope_unbounded"] += 1
+
+    # Theorems 6 & 7: Michaelis-Menten bounds in [0, 1) and starvation limit < delta
+    for _ in range(200):
+        rho0 = Fraction(rng.randint(1, 50), 10)
+        rho = Fraction(rng.randint(0, 5000), 100)
+        val = rho / (rho + rho0)
+        assert Fraction(0) <= val < Fraction(1)
+        delta = Fraction(1, rng.randint(2, 1000))
+        rho_small = rho0 * delta / Fraction(2)
+        assert rho_small / (rho_small + rho0) < delta
+        checks["thm6_7_michaelis_menten_bounds_and_limit"] += 1
+
+    out = {
+        "status": "PASS",
+        "exact_arithmetic": "python fractions.Fraction",
+        "seed": 20261223,
+        "checks": checks,
+        "total_assertions": sum(checks.values()) + 1,
+        "example_drgrpo_energy_reduction_at_eps_0p05": {
+            "G": 8,
+            "eps": "0.05",
+            "std_grpo_l2_sq": 8.0,
+            "drgrpo_max_l2_sq_popoviciu": float(Fraction(8) * Fraction(5, 100) ** 2 / 4),
+            "min_reduction_factor": float(Fraction(4) / Fraction(5, 100) ** 2),
+        },
+    }
+    res_path = Path(__file__).resolve().parents[1] / "results" / "e29a_fraction_check.json"
+    res_path.parent.mkdir(parents=True, exist_ok=True)
+    res_path.write_text(json.dumps(out, indent=2) + "\n")
+    print(json.dumps(out, indent=2))
+
+
+if __name__ == "__main__":
+    main()

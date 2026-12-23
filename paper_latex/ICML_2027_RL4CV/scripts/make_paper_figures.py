@@ -39,7 +39,7 @@ an = json.loads(an_path.read_text()).get("BUDGET", {}) if an_path.exists() else 
 if fc:
     envs = ["HH", "LH", "UNI", "HL", "LL"]
     colors = {"HH": "#1f77b4", "LH": "#2ca02c", "UNI": "#7f7f7f", "HL": "#ff7f0e", "LL": "#d62728"}
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.55), gridspec_kw={"width_ratios": [1.05, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.38), gridspec_kw={"width_ratios": [1.05, 1.0]})
 
     # Left: (log rho, H) plane
     for e in envs:
@@ -107,7 +107,7 @@ if fc:
     plt.close(fig)
 
 # 2. Figure 2: Exp 25 Reward-Channel Collapse Mechanism (2-panel, from RESULTS_rollout_collapse_audit_12-23-2026.md)
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.55), gridspec_kw={"width_ratios": [1.0, 1.15]})
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.38), gridspec_kw={"width_ratios": [1.0, 1.15]})
 
 # Panel (a): Held-out u48 strict pass@1 across all 7 runs
 labels = ["A_s0", "A_s1", "A_s2", "B_s0", "B_s1", "B_s2", "B_s3"]
@@ -147,7 +147,7 @@ fig.savefig(fig_dir / "fig_exp25_collapse.pdf")
 plt.close(fig)
 
 # 3. Figure 3: Cross-Family Matched Lean SFT Scaling (Exp 08 v26/v28) & Cross-Domain Ranking Summary (Exp 16/18c)
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.45), gridspec_kw={"width_ratios": [1.0, 1.15]})
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.32), gridspec_kw={"width_ratios": [1.0, 1.15]})
 
 # Panel (a): Cross-family SFT pass@1 with 95% CIs (Exp 08 v26 + v28 results.md)
 fam_labels = ["Llama-3.2\n1B (3s)", "Qwen3\n1.7B (3s)", "Llama-3.2\n3B (3s)", "Qwen3\n4B (2s)"]

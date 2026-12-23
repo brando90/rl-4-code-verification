@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-23",
+  "disclosure": "Stage 30A structural audit (theorem-count compression in A_s2) was observed prior to this freeze; ZERO hidden gold-reference behavioral tests (Stage 30B) have been executed on any Exp 25 u48 run at freeze time.",
+  "experiment": "30_goodhart_substance_and_hidden_behavioral_tests_audit",
+  "harness": "experiments/12_scsc_vs_hidden_gold_tests_vbv1_across_systems/expt_v2/scripts/{adapter_v2,runtime_v2}.py + expt_v1/results/hidden_tests_manifest.json",
+  "panel": "All 7 Exp 25 u48 runs (A_s0, A_s1, A_s2, B_s0, B_s1, B_s2, B_s3) x 135 D-013 validation tasks x k in {0, 1} (270 cells/run, 1,890 cells total; test split sealed).",
+  "predictions": {
+    "P30_1_substantial_behavioral_gain": "All five strong RL runs (A_s0, A_s1, A_s2, B_s0, B_s1) achieve end-to-end hidden_all_pass_overall >= 15.0% on the 270-cell validation panel (far above collapsing B_s2 < 5.0%), proving that strict-reward GRPO produces real functionally correct verified code rather than pure vacuous hacking.",
+    "P30_2_nonzero_goodhart_gap": "Every strong RL run exhibits a measurable positive Goodhart gap (strict_pass_rate - hidden_all_pass_overall >= 5.0 pp) because SCSC checks internal self-consistency without external behavioral tests.",
+    "P30_3_A_s2_compression_vs_behavior": "We explicitly test whether A_s2's theorem-count compression (mean 1.35 thms, 0.28% >= 3 thms) degrades conditional behavioral faithfulness P(hidden_all_pass | strict & applicable) by >= 10 pp relative to the 3-4 theorem runs (A_s0, A_s1, B_s0, B_s1), OR whether A_s2 preserves conditional behavioral faithfulness while compressing only theorem/proof surface (pure specification-surface compression)."
+  }
+}

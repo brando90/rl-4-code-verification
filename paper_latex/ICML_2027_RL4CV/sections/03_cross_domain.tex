@@ -39,8 +39,21 @@ In our pre-registered \textbf{Reasoning Gym RL study (Exp~18c)} \citep{stojanovs
 % SRC: experiments/18_reasoning_gym_generated_env_prerl_scoring_qwen3/expt_18c/results_18c.md :: All 48 runs finished on budget (every run 2,000,111 to 2,170,979 response tokens
 % SRC: experiments/18_reasoning_gym_generated_env_prerl_scoring_qwen3/expt_18c/results_18c.md :: 3-seed reliability +0.663
 By contrast, \textbf{coverage $H$ alone} is the only rule beating random under the pre-registered CI criterion: Spearman $+0.544$ $[+0.09, +0.83]$ and top-1 regret $0.081$ ($2.6{\times}$ lower than Eq.~7 and $2.4{\times}$ lower than random).
-Even there, a token-length confound persists: mean response length alone correlates $+0.476$ $[-0.07, +0.83]$ with gain (\cref{fig:crossfam}b).
 % SRC: experiments/18_reasoning_gym_generated_env_prerl_scoring_qwen3/expt_18c/results_18c.md :: mean response length per rollout vs gain is **+0.476** [-0.07, +0.83]
+
+\paragraph{Length-confound audit and starvation-gated law (Exp~31).}
+Because raw $\rho$ in Reasoning Gym spans $[131.6, 18{,}224.2]$ and anti-correlates strongly with response length ($\text{Spearman}(\rho, \text{mean\_len}) = -0.8353$), Eq.~7's negative $-b_\rho\log\rho$ term acts largely as a length proxy ($+0.7382$ with \texttt{mean\_len}), whereas $H$ is nearly orthogonal ($-0.1206$).
+Controlling for \texttt{mean\_len} via rank-residualized partial Spearman ($10{,}000$ permutations; \cref{app:e31}), \textbf{$H$ strengthens to $r = +0.6893$ $[+0.2113, +0.8923]$ ($p = 0.0047$)}, while \textbf{frozen Eq.~7 collapses to non-significant $r = +0.2202$ $[-0.2141, +0.6118]$ ($p = 0.4176$)}; controlling for both \texttt{mean\_len} and \texttt{total\_tok}, $H$ holds at $+0.6856$ ($p = 0.0024$) and \textbf{$\rho$ flips sign from $-0.2500$ to $+0.5309$ ($p = 0.0326$)}, resolving the apparent cross-domain sign paradox.
+% SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: | **`H_only`** | **`+0.6893`** | `[+0.2113, +0.8923]` | **`0.0047`** | **`+0.6856`** | `[-0.0627, +0.9071]` | **`0.0024`** |
+% SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: | **`rho_only`** | `+0.3062` | `[-0.4215, +0.8118]` | `0.2528` | **`+0.5309`** | `[-0.4017, +0.8761]` | **`0.0326`** |
+% SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: | `eq7_frozen` | `+0.2202` | `[-0.2141, +0.6118]` | `0.4176` | `+0.2191` | `[-0.2522, +0.7190]` | `0.3990` |
+Motivated by this operating-regime separation (RG $\rho \ge 131.6$, Math 14B $\rho \in [2.94, 29.13]$, Lean Exp~26 $\rho \in [0.179, 55.914]$), we propose the zero-parameter Michaelis--Menten starvation-gated selector
+\begin{equation}\label{eq:mm_gate}
+S_{\mathrm{MM}}(\rho, H; \rho_0{=}2) = \frac{\rho}{\rho + \rho_0}\, H.
+\end{equation}
+With zero fitted coefficients, $S_{\mathrm{MM}}$ matches the best RG selector (pair acc.\ $0.6833$, regret $0.0814$ vs.\ Eq.~7 $0.2087$), matches Eq.~7's top-1 regret on Math 14B ($0.287$ pp vs.\ $4.423$ pp for $\rho$-only), and---unlike linear $-b\log\rho$, which diverges as $\rho \to 0^+$ (proved in \cref{sec:reward})---vanishes smoothly into Lean's $\rho < 1$ starvation regime, where we prospectively freeze its Exp~26 ranking (\texttt{HH} $>$ \texttt{LH} $>$ \texttt{UNI} $>$ \texttt{HL} $>$ \texttt{LL}; SHA-256 \texttt{6db04ab2}).
+% SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: `sha256`: `6db04ab2808b83941a7f6a40d1212dc65660def7d7f7dc25165e6531a371deeb`
+% SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: | **`S_MM(rho, H; rho0=2)` (0 params)** | `0.6111` | **`0.287`** |
 
 On synthetic environments (Exp~16 toy), Eq.~7 fails to rank utility across both GINC-HMM \citep{xie2022ginc} and known-MDP families (Spearman $-0.10$ and $-0.21$ in Nights~4--5, with regret $10.78$ vs.\ random $4.42$ in Night~3), while picking the best environment on the next-smaller scale achieves the lowest regret ($0.12$--$0.14$).
 % SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: | P1 law+alpha interval below random's | 1.08 [0.55, 1.82] vs 2.22 [2.03, 2.63] | 0.96 [0.56, 1.73] vs 2.23 [2.08, 2.72] | yes |

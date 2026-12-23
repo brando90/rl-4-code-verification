@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-23",
+  "disclosure": "LL_s0 held-out validation (-1.34 pp at C) was observed prior to this freeze; ALL other Exp 26 cells (HH, LH, HL, UNI) across all 3 seed waves and ALL Exp 28 4B probes have ZERO held-out evaluations at freeze time.",
+  "exp26_scores": {
+    "HH": {
+      "H": 0.4011,
+      "H_only_score": 0.4011,
+      "eq7_frozen_U_hat_pp": -7.51,
+      "mm_gate_rho0_1_times_H": 0.394,
+      "mm_gate_rho0_2_times_H": 0.3872,
+      "mm_gate_rho0_5_times_H": 0.3681,
+      "rho": 55.9138
+    },
+    "HL": {
+      "H": 0.016,
+      "H_only_score": 0.016,
+      "eq7_frozen_U_hat_pp": 4.6,
+      "mm_gate_rho0_1_times_H": 0.0068,
+      "mm_gate_rho0_2_times_H": 0.0043,
+      "mm_gate_rho0_5_times_H": 0.0021,
+      "rho": 0.7421
+    },
+    "LH": {
+      "H": 0.2221,
+      "H_only_score": 0.2221,
+      "eq7_frozen_U_hat_pp": -6.31,
+      "mm_gate_rho0_1_times_H": 0.2117,
+      "mm_gate_rho0_2_times_H": 0.2023,
+      "mm_gate_rho0_5_times_H": 0.1784,
+      "rho": 20.4443
+    },
+    "LL": {
+      "H": 0.0064,
+      "H_only_score": 0.0064,
+      "eq7_frozen_U_hat_pp": 10.7,
+      "mm_gate_rho0_1_times_H": 0.001,
+      "mm_gate_rho0_2_times_H": 0.0005,
+      "mm_gate_rho0_5_times_H": 0.0002,
+      "rho": 0.179
+    },
+    "UNI": {
+      "H": 0.1351,
+      "H_only_score": 0.1351,
+      "eq7_frozen_U_hat_pp": -4.71,
+      "mm_gate_rho0_1_times_H": 0.1228,
+      "mm_gate_rho0_2_times_H": 0.1126,
+      "mm_gate_rho0_5_times_H": 0.0901,
+      "rho": 9.9874
+    }
+  },
+  "exp26_unmeasured_cell_rankings": {
+    "H_only": [
+      "HH",
+      "LH",
+      "UNI",
+      "HL",
+      "LL"
+    ],
+    "eq7_frozen_baseline": [
+      "LL",
+      "HL",
+      "UNI",
+      "LH",
+      "HH"
+    ],
+    "mm_gate_rho0_2_times_H": [
+      "HH",
+      "LH",
+      "UNI",
+      "HL",
+      "LL"
+    ],
+    "mm_gate_rho0_5_times_H": [
+      "HH",
+      "LH",
+      "UNI",
+      "HL",
+      "LL"
+    ]
+  },
+  "experiment": "31_cross_domain_utility_law_and_starvation_boundary",
+  "pre_registered_prospective_claims": {
+    "P31_1_top2_cells": "HH and LH will achieve the highest held-out validation gains U(C) on Exp 26 (beating HL and LL by >= +5.0 pp pooled across waves).",
+    "P31_2_mm_beats_eq7": "Zero-parameter S_MM(rho, H; rho0=2.0) will achieve pairwise rank accuracy >= 0.70 (7/10 pairs) on Exp 26 final held-out validation, beating frozen Math Eq. 7 by >= +0.30 pairwise rank accuracy and cutting top-1 regret by >= 5.0 pp.",
+    "P31_3_starvation_cells": "Both low-signal cells (LL, HL with rho < 1.0) will remain near zero or negative (U(C) < +3.0 pp), while high-signal cells (HH, LH with rho > 18) achieve strong positive gains (U(C) > +10.0 pp)."
+  },
+  "proposed_zero_param_law": "S_MM(rho, H; rho0=2.0) = (rho / (rho + 2.0)) * H"
+}

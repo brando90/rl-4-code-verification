@@ -1,14 +1,14 @@
 # Experiment 28 live results: Qwen3-4B Lean `ρ–H` probe (Phase 0 of L2 cross-scale test)
 
 **Status:** RUNNING (submitted 12-23-2026 on Sherlock, `sanmi` account, `$0` API spend, `no DT`, test split unopened)
-**Last updated:** 12-23-2026 00:55 CST
+**Last updated:** 12-23-2026 10:17 CST
 
 ## Phase table
 
 | Phase | Status | Details |
 |---|---|---|
 | Protocol lock & prospective forecast freeze | DONE | `PROTOCOL.md` locked; `forecasts/e28_probe_forecast_12-23-2026.json` frozen via `rl4cv.forecast.freeze_forecast` |
-| Update-0 validation gate (`135 × 8`, seed 91) | IN PROGRESS | Submitted on Sherlock (`gen_gate_val` → `score_gate_val`) |
+| Update-0 validation gate (`135 × 8`, seed 91) | SCORING (`8/8` shards RUNNING) | `gen_gate_val` (`56805662`) **COMPLETED** `0:0` (`02:11:34`); `score_gate_val[0-7]` (`56805663_0..7`) actively scoring |
 | Train probe 1 (`539 × 8`, seed 2801) | IN PROGRESS | Submitted on Sherlock (`gen_probe1` → `score_probe1`) |
 | Train probe 2 (`539 × 8`, seed 2802) | IN PROGRESS | Submitted on Sherlock (`gen_probe2` → `score_probe2`) |
 | Train probe 3 (`539 × 8`, seed 2803) | IN PROGRESS | Submitted on Sherlock (`gen_probe3` → `score_probe3`) |

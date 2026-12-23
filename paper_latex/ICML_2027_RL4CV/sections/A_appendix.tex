@@ -65,6 +65,107 @@ Every operational or design change after locking Exp~26's protocol on December~1
 \textbf{A13} (12-21): duplicate-task-safe scoring job sharding after permutation wrap at update~7 (\texttt{HH\_s0}).
 \textbf{A14--A15b} (12-22--12-23): fixed checkpoint path lookup (\texttt{runs/<job>/A\_s<seed>/}), rescued finished \texttt{LL\_s0} ($19.29$M tokens, $1$ active group) and partial \texttt{LH\_s0} (\texttt{u40}, $14.23$M tokens) / \texttt{HH\_s1} (\texttt{u40}, $7.49$M tokens), reaped 43 orphaned \texttt{lean} subprocesses, right-sized B200 vLLM memory utilization (\texttt{0.22} train / \texttt{0.30} eval, $75$ GiB guard) for shared co-tenancy, and hardened lane-independent retries, checkpoint-prune safety, and paired \texttt{group\_id} manifest wiring (\texttt{GROUPS\_CSV}) without altering model weights, sampler, budget, or scoring.
 
+\subsection{Experiment 29 Formal Lean~4 Proofs, Counterfactual Replay, and Causal Runs}\label{app:e29}
+
+\cref{tab:app_e29b} lists the exact counterfactual squared-$L_2$ advantage energy breakdown across all $43{,}008$ deduplicated Exp~25 rollouts ($768$ groups/run $\times 7$ runs).
+All 7 theoretical results in \texttt{GRPOHijackingAndUtilityLaws.lean} compile with Lean~4.18.0 (exit $0$, zero \texttt{sorry}, axioms strictly within \{\texttt{propext}, \texttt{Quot.sound}\}) and pass $2{,}101$ exact \texttt{fractions.Fraction} assertions.
+Live causal interventions \texttt{B\_drgrpo\_s2} and \texttt{B\_strict\_gated\_s2} (exact Exp~25 collapsing seed~2, \texttt{fp16}, lr $5{\times}10^{-6}$, frozen forecast \texttt{75c0984e}) are running on two RTX~A4000 GPUs.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Run & Val u48 & \texttt{Std-GRPO} all-fail & \texttt{Dr.GRPO} all-fail & \texttt{Floor-Std(0.25)} & \texttt{Strict-Gated} & Dr.GRPO cut \\
+\midrule
+\texttt{A\_s0..s2} & 37.3--61.1\% & 0.00\% (0.00$\times$) & 0.00\% (0.00$\times$) & 0.00\% & 0.00\% & --- \\
+\texttt{B\_s0} (esc.) & 49.86\% & 63.01\% (1.70$\times$) & \textbf{2.19\% (0.022$\times$)} & 4.72\% & \textbf{0.00\%} & 76.0$\times$ \\
+\texttt{B\_s1} (esc.) & 50.23\% & 56.19\% (1.28$\times$) & \textbf{1.12\% (0.011$\times$)} & 2.55\% & \textbf{0.00\%} & 113.5$\times$ \\
+\texttt{B\_s2} (stall) & \textbf{3.82\%} & \textbf{87.39\% (6.93$\times$)} & \textbf{14.03\% (0.163$\times$)} & 28.52\% & \textbf{0.00\%} & 42.5$\times$ \\
+\texttt{B\_s3} (regr.) & \textbf{15.65\%} & \textbf{80.08\% (4.02$\times$)} & \textbf{9.84\% (0.109$\times$)} & 19.22\% & \textbf{0.00\%} & 36.9$\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Exp~29B exact 43{,}008-rollout counterfactual replay: all-fail share of total squared $L_2$ advantage energy and all-fail:strict-mix ratio across four estimators.}
+\label{tab:app_e29b}
+% SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: | `B_s0` | Smooth (escaped) | `49.86%` | `63.01%` (`1.703×`) | **`2.19%` (`0.022×`)** | `4.72%` (`0.050×`) | **`0.00%`** | **`76.0×`** |
+% SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: | `B_s1` | Smooth (escaped) | `50.23%` | `56.19%` (`1.283×`) | **`1.12%` (`0.011×`)** | `2.55%` (`0.026×`) | **`0.00%`** | **`113.5×`** |
+\end{table}
+
+\subsection{Experiment 31 Length-Confound Partial Audit and Cross-Domain Selector Table}\label{app:e31}
+
+\cref{tab:app_e31} details the rank-residualized partial Spearman audit on Reasoning Gym (Exp~18c, $16$ envs, $10{,}000$ permutations, $2{,}000$ bootstrap draws) and the zero-parameter $S_{\mathrm{MM}}(\rho, H; \rho_0{=}2)$ comparison across RG, Math 14B, and prospectively frozen Exp~26.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Predictor & Raw $r$ (RG) & $r$ vs.\ \texttt{len} & Partial $r$ (ctrl \texttt{len}) & Perm $p$ & Partial $r$ (ctrl \texttt{len}+\texttt{tok}) & Perm $p$ \\
+\midrule
+\texttt{H\_only} & $+0.5441$ & $-0.1206$ & $\mathbf{+0.6893}$ $[+0.21, +0.89]$ & \textbf{0.0047} & $\mathbf{+0.6856}$ $[-0.06, +0.91]$ & \textbf{0.0024} \\
+\texttt{rho\_only} & $-0.2500$ & $-0.8353$ & $+0.3062$ $[-0.42, +0.81]$ & 0.2528 & $\mathbf{+0.5309}$ $[-0.40, +0.88]$ & \textbf{0.0326} \\
+\texttt{eq7\_frozen} & $+0.4824$ & $+0.7382$ & $+0.2202$ $[-0.21, +0.61]$ & 0.4176 & $+0.2191$ $[-0.25, +0.72]$ & 0.3990 \\
+\bottomrule
+\end{tabular}
+\caption{Exp~31 length-confound audit on Reasoning Gym (Exp~18c, 16 envs). Controlling for response length and token volume strengthens $H$, flips $\rho$ positive, and renders frozen Math Eq.~7 non-significant.}
+\label{tab:app_e31}
+% SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: | `H_only` (binary reward entropy) | `+0.5441` | `-0.1206` (orthogonal to length) |
+% SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: | `rho_only` (non-zero-advantage density) | `-0.2500` | `-0.8353` (heavily length-confounded) |
+% SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: | `eq7_frozen` (Math 14B frozen Eq. 7) | `+0.4824` | `+0.7382` (length proxy via $-b\log\rho$) |
+\end{table}
+
+\subsection{Experiment 30 Proof-Substance Compression and Hidden Behavioral Tests}\label{app:e30}
+
+\cref{tab:app_e30} combines Stage~30A ($30{,}240$ validation rollouts across all 7 Exp~25 u48 runs) and Stage~30B ($1{,}890$ validation cells, $737$ unique compiling Lean~4.22.0 files evaluated under the frozen Exp~12 v2 hidden gold-reference behavioral test harness, $0$ recompile errors, $8{,}093/8{,}093$ evaluable hidden tests passed).
+
+\begin{table}[h]
+\centering
+\scriptsize
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Run & Strict $\ge 1$ & Strict $\ge 3$ & Mean thms & Empty \texttt{<think>} & Hidden tests pass & End-to-end hidden (/270) & Gap (pp) \\
+\midrule
+\texttt{A\_s0} & 37.34\% & 37.34\% & 4.07 & 27.65\% & 1{,}143 / 1{,}143 & 35.93\% (97) & 4.44 \\
+\texttt{A\_s1} & 54.26\% & 50.62\% & 2.93 & 0.00\% & 1{,}600 / 1{,}600 & 51.48\% (139) & 1.11 \\
+\texttt{A\_s2} & \textbf{61.06\%} & \textbf{0.28\%} & \textbf{1.35} & \textbf{100.00\%} & \textbf{1{,}749 / 1{,}749} & \textbf{54.44\% (147)} & 5.93 \\
+\texttt{B\_s0} & 49.86\% & 49.86\% & 3.95 & 99.91\% & 1{,}559 / 1{,}559 & 48.15\% (130) & 3.70 \\
+\texttt{B\_s1} & 50.23\% & 50.21\% & 3.00 & 0.00\% & 1{,}474 / 1{,}474 & 44.44\% (120) & 5.19 \\
+\texttt{B\_s2} & 3.84\% & 3.77\% & 4.36 & 100.00\% & 130 / 130 & 3.33\% (9) & 0.37 \\
+\texttt{B\_s3} & 15.65\% & 15.51\% & 4.88 & 0.00\% & 430 / 430 & 11.11\% (30) & 2.96 \\
+\bottomrule
+\end{tabular}
+\caption{Exp~30A ($30{,}240$ rollouts) and Exp~30B ($1{,}890$ cells, $k{\in}\{0,1\}$, $8{,}093$ unseen gold-reference tests): zero behavioral failures across all 7 runs; \texttt{A\_s2} compresses theorem surface while maintaining $100\%$ mapped behavioral fidelity.}
+\label{tab:app_e30}
+% SRC: experiments/30_goodhart_substance_and_hidden_behavioral_tests_audit_start_23Dec2026/results.md :: | `A_s1` | `52.59%` (`142`) | `139 / 139` (`100%`) | `3 / 3` (`100%`) | `0` | `1,600 / 1,600` (`0` fail) | **`51.48%` (`139`)** | `1.11` |
+% SRC: experiments/30_goodhart_substance_and_hidden_behavioral_tests_audit_start_23Dec2026/results.md :: | `B_s0` | `51.85%` (`140`) | `130 / 130` (`100%`) | `7 / 7` (`100%`) | `3` | `1,559 / 1,559` (`0` fail) | **`48.15%` (`130`)** | `3.70` |
+\end{table}
+
+\subsection{Experiment 32 Cross-Family \texttt{bf16} vs.\ \texttt{fp16} Mismatch Matrix}\label{app:e32}
+
+\cref{tab:app_e32} details all $14$ paired cells ($7$ models across $5$ families, $32{,}768$ completion tokens/cell $= 458{,}752$ tokens total on RTX~A4000, \texttt{vLLM 0.30.0}, \texttt{logprobs\_mode="processed\_logprobs"}).
+
+\begin{table}[h]
+\centering
+\scriptsize
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Model & Family & \texttt{bf16} gate\% & \texttt{bf16} out / max$|\Delta|$ & \texttt{fp16} gate\% & \texttt{fp16} out / max$|\Delta|$ & Reduction & Gate ($\le 1\%$) \\
+\midrule
+\texttt{Qwen3-0.6B} & Qwen3 & 5.0232\% & 14 / 0.556 & \textbf{0.0763\%} & 1 / 0.235 & 65.8$\times$ & FAIL / \textbf{PASS} \\
+\texttt{Qwen3-1.7B} & Qwen3 & 9.1370\% & 18 / 1.147 & \textbf{0.1556\%} & 2 / 0.307 & 58.7$\times$ & FAIL / \textbf{PASS} \\
+\texttt{Qwen3-4B-Base} & Qwen3 & 7.6452\% & 11 / 0.646 & \textbf{0.0717\%} & 1 / 0.091 & 106.7$\times$ & FAIL / \textbf{PASS} \\
+\texttt{Qwen2.5-Coder-1.5B} & Qwen2.5 & 8.7280\% & 21 / 0.579 & \textbf{0.0275\%} & 2 / 0.072 & 317.8$\times$ & FAIL / \textbf{PASS} \\
+\texttt{Llama-3.2-3B-Inst} & Llama-3.2 & 9.8755\% & 26 / 0.637 & \textbf{0.0732\%} & 5 / 0.082 & 134.8$\times$ & FAIL / \textbf{PASS} \\
+\texttt{SmolLM3-3B} & SmolLM3 & 13.8678\% & 33 / 0.699 & \textbf{0.0841\%} & 3 / 0.072 & 165.0$\times$ & FAIL / \textbf{PASS} \\
+\texttt{Granite-3.3-2B-Inst} & Granite & 9.6176\% & 20 / 0.952 & \textbf{0.1251\%} & 3 / 0.084 & 76.9$\times$ & FAIL / \textbf{PASS} \\
+\bottomrule
+\end{tabular}
+\caption{Exp~32 cross-family \texttt{bf16} vs.\ \texttt{fp16} truncated-support mismatch audit on RTX~A4000 ($32{,}768$ tokens/cell): 7/7 models fail \texttt{bf16} and 7/7 pass \texttt{fp16} ($58.7{\times}$--$317.8{\times}$ reduction).}
+\label{tab:app_e32}
+% SRC: experiments/32_cross_family_bf16_fp16_logprob_mismatch_matrix_start_23Dec2026/results.md :: | `Qwen3-1.7B` | Qwen3 | 1.7B | **`9.1370%`** | `18` | `1.1470` | **`0.1556%`** | `2` | `0.3069` | **`58.7×`** | FAIL / **PASS** |
+% SRC: experiments/32_cross_family_bf16_fp16_logprob_mismatch_matrix_start_23Dec2026/results.md :: | `Qwen3-4B-Base` | Qwen3 | 4.0B | **`7.6452%`** | `11` | `0.6455` | **`0.0717%`** | `1` | `0.0909` | **`106.7×`** | FAIL / **PASS** |
+\end{table}
+
 \subsection{Queued Overnight Extensions: Gemma-3 SFT (Exp~08 v28) and Qwen3-4B Probe (Exp~28)}\label{app:gemma}
 
 \begin{itemize}

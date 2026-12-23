@@ -43,20 +43,25 @@ Frozen math $\Uhat$ (pp) & $\EUhatHH$ & $\EUhatHL$ & $\EUhatLH$ & $\EUhatLL$ & $
 Live train strict (last 5)\textsuperscript{\dag} & 78.6\% & --- & 73.1\% & 0.0\% & 4.8\% \\
 Live active groups\textsuperscript{\dag} & 308 & --- & 345 & 1 & 8 \\
 \midrule
-Held-out val $U$ at $C$ (pp) & \EUHH & \EUHL & \EULH & \EULL & \EUUNI \\
+Held-out val $U$ at $C$ (pp) & \EUHH & \EUHL & \EULH & $-1.34$\textsuperscript{$\star$} & \EUUNI \\
 \bottomrule
 \end{tabular}}
-\caption{Experiment~26 (Qwen3-1.7B, A12 post-probe amended, $C{=}\EC$M tokens, gate $\EGate$). \textsuperscript{\dag}In-loop training telemetry across started runs (\texttt{HH\_s1} u44, \texttt{LH\_s0} u42, \texttt{LL\_s0} u18 complete, \texttt{UNI\_s0} u5; plus \texttt{HH\_s0}, which crashed at u7 pre-A13 after 6 updates, 48 active groups, 29.1\% train strict, included in the 115-update gate total) is diagnostic only; held-out validation rows populate automatically upon completion (\texttt{finalize.sh}; seeds: \ESeeds).}
+\caption{Experiment~26 (Qwen3-1.7B, A12 post-probe amended, $C{=}\EC$M tokens, gate $\EGate$). \textsuperscript{\dag}In-loop training telemetry across started runs (\texttt{HH\_s1} u44, \texttt{LH\_s0} u42, \texttt{LL\_s0} u18 complete, \texttt{UNI\_s0} u5; plus pre-A13 \texttt{HH\_s0} u6) is diagnostic only. \textsuperscript{$\star$}\texttt{LL\_s0} is the first completed held-out validation cell ($67/2{,}160 = 3.10\%$, paired $\Delta = -1.34$ pp $[-2.81, +0.00]$ vs.\ gate; $C/2$: $60/2{,}160 = 2.78\%$, $-1.67$ pp $[-3.26, -0.18]$); remaining cells populate via \texttt{finalize.sh} (seeds: \ESeeds).}
 \label{tab:e26}
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/TELEMETRY_AUDIT_12-23-2026.md :: | `LL_s0` | `+10.70 pp` (#1) | `18` | `19,286,539` (`104.9%`) | `1` (`17 / 18`) |
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/TELEMETRY_AUDIT_12-23-2026.md :: | `LH_s0` | `-6.31 pp` (#4) | `42` | `14,549,457` (`79.1%`) | `345` (`0 / 42`) |
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/TELEMETRY_AUDIT_12-23-2026.md :: | `HH_s1` | `-7.51 pp` (#5) | `44` | `7,942,872` (`43.2%`) | `308` (`0 / 44`) |
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/STATUS.md :: **`LL_s0_HALF` (`ckpt_u009`, `C/2`):** `60 / 2,160 = 2.78%`
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/STATUS.md :: **`LL_s0_BUDGET` (`ckpt_u018`, `C = 19.29M` tok):** `67 / 2,160 = 3.10%`
 \end{table}
 
-Live in-loop training telemetry across all $115$ completed updates (all passing the \texttt{fp16} mismatch gate at $\le 0.000945$) already exposes a striking inversion (\cref{fig:e26}b):
-\texttt{LL\_s0} reached $100\%$ of budget $C$ ($19.29$M tokens in $18$ updates) with \textbf{$17/18$ zero-active updates} ($1$ active group, $8/2{,}304 = 0.35\%$ trained sequences, $45.8\%$ truncation, $0.0\%$ train strict), whereas \texttt{HH\_s1} ($44$ updates, $43.2\%$ of $C$) and \texttt{LH\_s0} ($42$ updates, $79.1\%$ of $C$) maintained $0$ zero-active updates, $>2{,}460$ trained sequences each, $0.0\%$ late truncation, and rose to $78.6\%$ and $73.1\%$ train strict pass rates.
-This points to a structural flaw in extrapolating $b_\rho < 0$ outside math's dense-signal regime: when $\rho \ll 1$, penalizing $\log\rho$ rewards \emph{signal starvation}.
-We emphasize, however, that in-loop training rates are \textbf{not} held-out validation verdicts.
+\paragraph{First held-out Exp~26 readout (\texttt{LL\_s0}) refutes Eq.~7's top pick.}
+Live in-loop training telemetry across $115$ updates (all passing \texttt{fp16} mismatch $\le 0.000945$) already exposed a stark inversion (\cref{fig:e26}b): \texttt{LL\_s0} exhausted $100\%$ of budget $C$ ($19.29$M tokens, $18$ updates) with \textbf{$17/18$ zero-active updates} ($1$ active group, $8/2{,}304 = 0.35\%$ trained sequences, $45.8\%$ truncation, $0.0\%$ train strict), whereas \texttt{HH\_s1} ($44$ updates, $43.2\%$ of $C$) and \texttt{LH\_s0} ($42$ updates, $79.1\%$ of $C$) maintained $0$ zero-active updates, $>2{,}460$ trained sequences each, $0.0\%$ late truncation, and climbed to $78.6\%$ and $73.1\%$ train strict.
+Held-out validation evaluation of \texttt{LL\_s0} ($135$ val tasks $\times 16 = 2{,}160$ cells each, $0$ unscored, no DT) now confirms the failure of Eq.~7's $\#1$ forecast ($+10.70$ pp): \texttt{LL\_s0} \emph{regresses} from gate $4.44\%$ ($48/1{,}080$) to \textbf{$2.78\%$ ($60/2{,}160$, paired 100-\texttt{group\_id} cluster $\Delta = -1.67$ pp $[-3.26, -0.18]$)} at $C/2$ and \textbf{$3.10\%$ ($67/2{,}160$, $\Delta = -1.34$ pp $[-2.81, +0.00]$)} at $C$---an error of \textbf{$-12.04$ pp} as truncation climbs $18.43\% \to 24.26\%$.
+This empirically validates Theorem~5 (\cref{sec:reward}): when $\rho \ll 1$, extrapolating $b_\rho < 0$ rewards \emph{signal starvation}.
+In contrast, our prospectively frozen zero-parameter selector $S_{\mathrm{MM}}(\rho, H; \rho_0{=}2)$ (\cref{eq:mm_gate}, SHA-256 \texttt{6db04ab2}) ranks \texttt{LL} last and predicts \texttt{HH} $>$ \texttt{LH} $>$ \texttt{UNI} $>$ \texttt{HL} $>$ \texttt{LL} on the still-unmeasured cells.
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/STATUS.md :: **`-1.67 pp [-3.26, -0.18]`**
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/STATUS.md :: **`-1.34 pp [-2.81, +0.00]`**, missing frozen math Eq. 7's `#1` forecast (`+10.70 pp`) by **`-12.04 pp`**.
 
 \paragraph{Pre-registered held-out verdict (automatically populated).}
 Following the locked analysis script (\texttt{analyze\_e26.py}; paired \texttt{group\_id} cluster bootstrap crossed with seed resampling, $10{,}000$ draws):

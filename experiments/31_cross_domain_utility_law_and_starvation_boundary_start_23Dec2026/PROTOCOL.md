@@ -1,0 +1,4 @@
+# Experiment 31 protocol: Unified 4-Domain Utility Law Stress Test, Length-Confound Control, and Prospectively Frozen Starvation-Aware Forecasts
+
+**Locked:** 12-23-2026 (before scoring remaining Exp 26 waves or Exp 28 4B probes).
+**Goal link (Project Goal First):** Pools all 4 completed/active RL domains in `rl-4-code-verification` (OpenR1-Math 14B, Reasoning Gym 16 envs × 3 seeds = 48 runs, Synthetic GINC-HMM & Known-MDP Nights 3–5, and Lean 4 VeriBench V1 Exp 26) to (1) test whether coverage $H$'s advantage in Reasoning Gym survives controlling for response length and total tokens, (2) diagnose the exact operating-regime sign flip of $\partial U / \partial \log\rho$ between dense math and sparse Lean, (3) evaluate principled starvation-safe replacement laws out-of-sample (LOEO / LODO), and (4) SHA-256-freeze prospective forecasts for Exp 26's unmeasured cells (`HH, HL, LH, UNI`) and Exp 28 Qwen3-4B before their held-out validation verdicts exist.

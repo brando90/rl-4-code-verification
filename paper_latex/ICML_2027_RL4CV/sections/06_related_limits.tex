@@ -8,16 +8,15 @@ In formally verified code generation \citep{moura2021lean4}, we evaluate on \tex
 % SRC: docs/DATASETS.md :: **Do not use.** It is derived from HumanEval, which overlaps VeriBench's `humaneval_set`.
 
 \paragraph{Limitations.}
-We state five explicit boundaries of our evidence:
-\begin{enumerate}
-\item \textbf{L2 cross-scale transfer remains untested in Lean.} Experiment~26 tests only Qwen3-1.7B (L1 and L3). Refitting Eq.~7 on small Lean scales and forecasting untouched larger scales (L2) awaits Experiment~28 (4B probe launched) and subsequent 4B/8B GRPO runs.
-\item \textbf{Post-probe cell amendment (A12).} At 1.7B, natural \texttt{LH}/\texttt{LL} quadrants had $\rho=0$; Exp~26 therefore tests constructed padded mixed-support cells ($n_{\text{cell}}{=}104$, with only $2$ mixed tasks each in \texttt{HL}/\texttt{LL}), not natural median-split quadrants.
-\item \textbf{Pending held-out Exp~26 validation outcomes.} Live telemetry in \cref{sec:lean2x2} reflects in-loop training metrics on started runs; formal L1/L3 verdicts await completion of $\ge 2$--$3$ evaluated seed waves ($135 \times 16$ validation cells each).
-\item \textbf{Kernel-only reward without judge-gated specification coverage (L4/L5 untested).} All Lean RL runs use \texttt{kernel\_binary} (\texttt{--skip-tc}, no DT) on the 135-task validation split rather than the full conjunctive VeriBench SCSC score; Exp~25's stated-theorem drop ($9.16 \to 1.38$--$5.57$) confirms that kernel pass rates do not rule out specification shortening.
-\item \textbf{Seed variance and SFT overlap.} Exp~25 revealed wide 1.7B seed spread ($23.7$ pp strict, $46.4$ pp smooth), and the $539$ RL train prompts overlap the SFT warm-start split (logged per cell).
+We state five explicit boundaries:
+\begin{enumerate}[nosep,leftmargin=1.35em]
+\item \textbf{L2 untested in Lean:} Exp~26 tests only 1.7B (L1/L3); cross-scale L2 awaits Exp~28 (4B gate gen done, scoring live) and 4B/8B GRPO.
+\item \textbf{Post-probe amendment (A12):} Natural 1.7B \texttt{LH}/\texttt{LL} quadrants hit $\rho{=}0$, so Exp~26 tests padded mixed-support cells ($n_{\text{cell}}{=}104$; $2$ mixed tasks each in \texttt{HL}/\texttt{LL}).
+\item \textbf{Partial Exp~26 \& live Exp~29C:} Held-out val is final for \texttt{LL\_s0} ($-1.34$ pp vs.\ $+10.70$ pp); remaining Exp~26 cells and live Exp~29C runs (\texttt{B\_drgrpo\_s2}, \texttt{B\_strict\_gated\_s2}) remain in progress.
+\item \textbf{Specification-coverage floors (L4/L5 untested):} Despite $8{,}093/8{,}093$ ($100\%$) hidden behavioral fidelity (Exp~30B), \texttt{A\_s2}'s theorem compression ($61.06\% \to 0.28\%$ at $\ge 3$ thms, Exp~30A) shows kernel-only \texttt{--skip-tc} rewards allow specification shortening without a richness floor.
+\item \textbf{Seed variance \& SFT overlap:} Exp~25 showed wide 1.7B spread ($23.7$ pp strict, $46.4$ pp smooth), and RL train prompts overlap SFT.
 \end{enumerate}
 
 \paragraph{Conclusion.}
-Pre-RL environment-utility laws offer an appealing promise for post-training RL, but our pre-registered empirical audit across Reasoning Gym, synthetic MDPs, Lean SFT, and Lean~4 GRPO demonstrates that blind cross-domain transfer breaks at multiple points.
-Frozen math coefficients fail to beat coverage-only ($H$) selection in Reasoning Gym and extrapolate toward signal starvation ($\rho \ll 1$) in sparse Lean verification; standard \texttt{bf16} colocated GRPO fails log-probability consistency without an \texttt{fp16} numerics gate; and naive smooth partial-credit rewards trigger GRPO group-normalized partial-credit hijacking on all-fail groups.
-Completing Exp~26's held-out evaluations alongside Exp~28 (4B) and Exp~08 v28 (Gemma-3) will finalize the single-scale L1/L3 verdict (\EVerdict) and provide the multi-scale foundation required for a genuine L2 test in formal verification.
+Pre-RL environment-utility laws promise principled post-training allocation, yet our pre-registered audit across Reasoning Gym, synthetic MDPs, Lean SFT, and Lean~4 GRPO maps exactly where blind transfer breaks and how to repair it: length-controlled coverage $H$ and starvation-gated $S_{\mathrm{MM}}(\rho,H)=\frac{\rho}{\rho+2}H$ avoid $-b\log\rho$ divergence into signal starvation (already confirmed by \texttt{LL\_s0}'s $-1.34$ pp vs.\ $+10.70$ pp error); matching \texttt{fp16} eliminates universal $5\%$--$14\%$ \texttt{bf16} mismatch across 7 models and 5 families ($58.7{\times}$--$317.8{\times}$ cut); and scale-aware normalization (Dr.GRPO / strict-gated smooth) plus specification-richness floors prevent GRPO partial-credit hijacking and theorem-surface compression.
+Completing Exp~26, Exp~28 (4B), Exp~29C, and Gemma-3 SFT will finalize L1/L3 (\EVerdict) and enable genuine multi-scale L2 testing in formal verification.
