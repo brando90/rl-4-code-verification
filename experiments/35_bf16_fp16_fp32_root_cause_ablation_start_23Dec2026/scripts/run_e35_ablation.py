@@ -123,7 +123,7 @@ def score_torch(model_path: str, seqs, dtype_str: str, attn_impl: str):
     return all_lps, all_in, round(dt, 2)
 
 
-def compare_pair(ref_lps, cand_lps, cand_in_support=None):
+def compare_pair(ref_lps, cand_lps, cand_in_support=None, ref_in_support=None):
     diffs = []
     diffs_first, diffs_second = [], []
     out_supp = 0
@@ -136,10 +136,9 @@ def compare_pair(ref_lps, cand_lps, cand_in_support=None):
         if n == 0:
             continue
         tot += n
-        if cand_in_support is not None:
-            ins = np.asarray(cand_in_support[idx], dtype=bool)
-        else:
-            ins = np.ones(n, dtype=bool)
+        ins_c = np.asarray(cand_in_support[idx], dtype=bool) if cand_in_support is not None else np.ones(n, dtype=bool)
+        ins_r = np.asarray(ref_in_support[idx], dtype=bool) if ref_in_support is not None else np.ones(n, dtype=bool)
+        ins = ins_c & ins_r
         out_mask = ~ins
         out_supp += int(out_mask.sum())
         ad = np.abs(c - r)
@@ -213,10 +212,10 @@ def main():
             "eval_seconds": {"sdpa": s_sdpa, "eager": s_eager, "fp32": s_fp32},
             "vllm_vs_torch_sdpa": compare_pair(vllm_lps, pt_sdpa_lps, pt_sdpa_in),
             "vllm_vs_torch_eager": compare_pair(vllm_lps, pt_eager_lps, pt_eager_in),
-            "torch_sdpa_vs_torch_eager": compare_pair(pt_eager_lps, pt_sdpa_lps, pt_sdpa_in),
+            "torch_sdpa_vs_torch_eager": compare_pair(pt_eager_lps, pt_sdpa_lps, pt_sdpa_in, pt_eager_in),
             "vllm_vs_fp32_truth": compare_pair(fp32_lps, vllm_lps, fp32_in),
-            "torch_sdpa_vs_fp32_truth": compare_pair(fp32_lps, pt_sdpa_lps, pt_sdpa_in),
-            "torch_eager_vs_fp32_truth": compare_pair(fp32_lps, pt_eager_lps, pt_eager_in),
+            "torch_sdpa_vs_fp32_truth": compare_pair(fp32_lps, pt_sdpa_lps, pt_sdpa_in, fp32_in),
+            "torch_eager_vs_fp32_truth": compare_pair(fp32_lps, pt_eager_lps, pt_eager_in, fp32_in),
         }
         print(f"[{args.name}] DONE {cname}: vllm_vs_sdpa={res['conditions'][cname]['vllm_vs_torch_sdpa']['gate_share_pct']}% "
               f"vllm_vs_eager={res['conditions'][cname]['vllm_vs_torch_eager']['gate_share_pct']}% "

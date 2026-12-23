@@ -32,6 +32,7 @@ BAD_MARKERS = [
     r"\[E26:",
     r"\bTODO\b",
     r"\bTBD\b",
+    r"\bpending\b",
     r"\?\?",
 ]
 

@@ -9,18 +9,18 @@
 ## Part 29A — Machine-Checked Lean 4 Theorems (`0 sorry`) & Exact `Fraction` Verification
 
 - **Lean source:** [lean/GRPOHijackingAndUtilityLaws.lean](lean/GRPOHijackingAndUtilityLaws.lean)
-- **Compiler receipt:** `/Users/brandomiranda/.elan/bin/lean` (Lean `4.18.0`), exit code `0`, zero warnings, zero `sorryAx`, zero external library dependencies.
+- **Compiler receipt:** Lean `4.18.0` (`lean` CLI), exit code `0`, zero warnings, zero `sorryAx`, zero external library dependencies.
 - **Numerical companion:** [scripts/verify_theorems_fraction.py](scripts/verify_theorems_fraction.py) → [results/e29a_fraction_check.json](results/e29a_fraction_check.json) (`2,401` exact rational `fractions.Fraction` assertions across all `9` theorems, `0` failures).
 
-| Theorem (`RL4CV.Theory.*`) | Statement (generic over any linearly ordered field `F`) | Lean 4 Axioms |
+| Theorem (`RL4CV.Theory.*`) | Statement (generic over any partially ordered field `F`) | Lean 4 Axioms |
 |---|---|---|
 | `grpo_adv_l2_sq_eq_G` | For any non-constant reward vector $r \in F^G$, $\sum_{i=1}^G ((r_i - \bar r)/\sigma)^2 = G$. | `[propext]` |
 | `grpo_hijacking_scale_invariance` | Scaling an all-fail nuisance vector by any $\varepsilon \neq 0$ yields exact GRPO $L_2^2$ norm $= G$, identical to a mixed binary proof group. | `[propext, Quot.sound]` |
-| `drgrpo_bounded_nuisance_l2_sq` | Popoviciu bound: for $r_i \in [0, \varepsilon]$, unnormalized Dr.GRPO satisfies $\sum_{i=1}^G (r_i - \bar r)^2 \le G\varepsilon^2 / 4$ ($\ge 4/\varepsilon^2$ energy cut; $1{,}600{\times}$ at $\varepsilon=0.05$). | `[propext, Quot.sound]` |
-| `strict_gated_all_fail_zero` | Gating smooth reward by $\mathbb{1}[\exists i,\text{strict}_i=1]$ yields identically $0$ advantage and $0$ $L_2^2$ energy on all-fail groups. | `[propext, Quot.sound]` |
-| `linear_neg_slope_unbounded_starvation` | For any $c_0, M \in F$ and $b > 0$, $\exists x$ such that $c_0 - b x > M$ (linear $-b\log\rho$ diverges past every bound as $\rho \to 0^+$). | `[propext]` |
+| `drgrpo_bounded_nuisance_l2_sq` | Popoviciu bound: for $r_i \in [0, \varepsilon]$, unnormalized Dr.GRPO satisfies $\sum_{i=1}^G (r_i - \bar r)^2 \le G\varepsilon^2 / 4$ (relative nuisance-to-signal energy ratio $\le \varepsilon^2 / (4\sigma_{\text{mix}}^2)$ vs.\ $1$ in Std-GRPO). | `[propext, Quot.sound]` |
+| `strict_gated_all_fail_zero` | Gating an all-fail group's smooth reward vector by $0$ (representing $\mathbb{1}[\exists i,\text{strict}_i=1]=0$) yields identically $0$ advantage and $0$ $L_2^2$ energy. | `[propext, Quot.sound]` |
+| `linear_neg_slope_unbounded_starvation` | For any $c_0, M \in F$ and $b > 0$, $\exists t$ such that $c_0 - b t > M$ (linear $-b\log\rho$ coordinate diverges past every bound as $\log\rho \to -\infty$). | `[propext]` |
 | `michaelis_menten_bounds` | For $\rho \ge 0, \rho_0 > 0$, $0 \le \rho/(\rho + \rho_0) < 1$. | `[propext]` |
-| `michaelis_menten_starvation_limit` | For every $\delta > 0, \rho_0 > 0$, $\exists \rho > 0$ with $\rho/(\rho + \rho_0) < \delta$ (vanishes cleanly at starvation). | `[propext]` |
+| `michaelis_menten_starvation_limit` | For every $\delta > 0, \rho_0 > 0$, $\exists \rho^* > 0$ such that $\forall 0 \le \rho \le \rho^*$, $\rho/(\rho + \rho_0) \le \delta$ (vanishes cleanly at starvation). | `[propext]` |
 | `eps_grpo_l2_sq_eq` | Exact energy identity for additive $\varepsilon$-stabilized GRPO: $\sum_i ((r_i - \bar r)/(\sigma + \varepsilon))^2 = G(\sigma/(\sigma + \varepsilon))^2$ (Exp 36). | `[propext, Quot.sound]` |
 | `eps_grpo_hijacking_lower_bound` | Whenever $0 \le \varepsilon \le c\sigma$, $\varepsilon$-stabilized GRPO retains $\ge G/(1+c)^2$ hijacking energy (`> 99.5%` under `trl`/`verl` $\varepsilon=10^{-4}$, Exp 36). | `[propext, Quot.sound]` |
 

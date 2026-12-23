@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Exp 36: 8-Estimator GRPO Advantage Ablation (eps-stabilized, Batch-Std/REINFORCE++, Dr.GRPO, Strict-Gated)
+"""Exp 36: 8-Estimator GRPO Advantage Ablation (eps-stabilized, Group-Centered Batch-Std, Dr.GRPO, Strict-Gated)
 over all 43,008 deduplicated Exp 25 rollouts (7 runs x 768 groups x G=8).
 
-Directly answers Reviewer 2's objection: "Why not just add standard epsilon (e.g. 1e-4 in trl/verl)
-or use batch-level std normalization (REINFORCE++) instead of Dr.GRPO or Strict-Gated Smooth?"
+Note on variance conventions: uses population std (ddof=0, matching Lean theorems where sum A_i^2 = G);
+sample std (ddof=1, as in trl GRPOTrainer) scales every group uniformly by (G-1)/G = 7/8, leaving all-fail
+shares and ratios identically unchanged. Standard defaults: trl uses eps=1e-4, verl uses eps=1e-6 (between
+1e-8 and 1e-4).
 """
 import argparse, json, math
 from pathlib import Path
@@ -17,7 +19,6 @@ RUNS = [
     ("B_s2", "B", "smooth", 3.82),
     ("B_s3", "B", "smooth", 15.65),
 ]
-FULL_ROOT = Path("/lfs/skampere1/0/brando9/at3558/combined/full")
 
 ESTIMATORS = [
     "std_grpo_eps1e-8",
@@ -25,7 +26,7 @@ ESTIMATORS = [
     "std_grpo_eps1e-2",
     "std_grpo_eps5e-2",
     "std_grpo_eps1e-1",
-    "batch_std_reinforcepp",
+    "group_centered_batch_std",
     "drgrpo_unnorm",
     "strict_gated_smooth",
 ]
@@ -37,13 +38,14 @@ def fval(x, default=0.0):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--rollouts-root", type=Path, required=True, help="Directory containing <run>_lr5e-6/<run>/rollouts.jsonl")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 
     out = {"experiment": "36_grpo_8estimator_eps_and_batchstd_ablation", "total_rollouts": 0, "runs": {}}
 
     for run, arm, rtype, u48_strict in RUNS:
-        p = FULL_ROOT / f"{run}_lr5e-6" / run / "rollouts.jsonl"
+        p = args.rollouts_root / f"{run}_lr5e-6" / run / "rollouts.jsonl"
         dedup = {}
         with p.open() as f:
             for line in f:
@@ -97,7 +99,7 @@ def main():
                     agg["std_grpo_eps5e-2"][bucket] += sum((d / (std + 5e-2)) ** 2 for d in diffs)
                     agg["std_grpo_eps1e-1"][bucket] += sum((d / (std + 1e-1)) ** 2 for d in diffs)
                 if b_std > 1e-12:
-                    agg["batch_std_reinforcepp"][bucket] += sum((d / (b_std + 1e-8)) ** 2 for d in diffs)
+                    agg["group_centered_batch_std"][bucket] += sum((d / (b_std + 1e-8)) ** 2 for d in diffs)
                 agg["drgrpo_unnorm"][bucket] += sum(d * d for d in diffs)
                 if not (arm == "B" and not has_strict) and std > 1e-12:
                     agg["strict_gated_smooth"][bucket] += sum((d / (std + 1e-8)) ** 2 for d in diffs)

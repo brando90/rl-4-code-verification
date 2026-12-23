@@ -1,18 +1,18 @@
 \section{Related Work, Limitations, and Conclusion}\label{sec:related}
 
 \paragraph{Related work.}
-Our study directly tests the cross-domain generality of the $\rho$--$H$ RL environment-utility law introduced by \citet{rhoh_parent} in math (leave-one-scale-out RMSE $2.09$ pp, 14B holdout RMSE $2.29$ pp, with documented 8B and uniform-mixture failures).
+Our study directly tests the cross-domain generality of the $\rho$--$H$ RL environment-utility law introduced by \citet{rhoh_parent} in math (LOSO RMSE $2.09$ pp, 14B holdout $2.29$ pp, with documented 8B and uniform-mixture failures).
 % SRC: docs/PLAN.md :: Leave-one-scale-out (LOSO) RMSE 2.09.
-Algorithmically, our trainer builds on GRPO \citep{shao2024deepseekmath} and DAPO's token-normalized clipped surrogate with overlong filtering \citep{yu2025dapo}, showing that precision-matched \texttt{fp16} numerics and advantage-scale awareness are essential when combining colocated vLLM sampling with Lean kernel rewards.
-In formally verified code generation \citep{moura2021lean4}, we evaluate on \texttt{veribench@1.3} \citep{veribench_release}, alongside neighboring Lean benchmarks FVAPPS \citep{fvapps}, Vericoding \citep{vericoding}, VERINA \citep{verina}, FVSpec \citep{fvspec}, and CLEVER \citep{clever} (the last excluded from training due to HumanEval overlap).
+Our trainer builds on GRPO \citep{shao2024deepseekmath} and DAPO's token-normalized clipped surrogate \citep{yu2025dapo}, showing that precision-matched \texttt{fp16} numerics and advantage-scale awareness are essential when combining colocated vLLM sampling with Lean kernel rewards.
+In verified code generation \citep{moura2021lean4}, we evaluate on \texttt{veribench@1.3} \citep{veribench_release}, alongside FVAPPS \citep{fvapps}, Vericoding \citep{vericoding}, VERINA \citep{verina}, FVSpec \citep{fvspec}, and CLEVER \citep{clever} (excluded from training for HumanEval overlap).
 % SRC: docs/DATASETS.md :: **Do not use.** It is derived from HumanEval, which overlaps VeriBench's `humaneval_set`.
 
 \paragraph{Limitations.}
-(1)~\textbf{L2 untested:} Exp~26 covers 1.7B only; L2 awaits Exp~28 (4B gate $10.00\%$ PASS, probes live) and 4B/8B GRPO.
-(2)~\textbf{A12 padding:} Natural 1.7B \texttt{LH}/\texttt{LL} hit $\rho{=}0$, so Exp~26 uses padded cells ($n_{\text{cell}}{=}104$; $2$ mixed each in \texttt{HL}/\texttt{LL}).
-(3)~\textbf{Live runs:} Held-out val is final for \texttt{LL\_s0} ($-1.34$ pp); remaining Exp~26 cells and causal runs (Exps~29C, 33) are active.
+(1)~\textbf{L2 untested:} Exp~26 covers 1.7B only; L2 awaits Exp~28 (4B gate $10.00\%$ PASS) and 4B/8B GRPO.
+(2)~\textbf{A12 padding:} Natural 1.7B \texttt{LH}/\texttt{LL} hit $\rho{=}0$, requiring padded cells ($n_{\text{cell}}{=}104$; $2$ mixed in \texttt{HL}/\texttt{LL}).
+(3)~\textbf{Active runs:} Held-out val is final for \texttt{LL\_s0} ($-1.34$ pp); remaining Exp~26 cells and causal runs (Exps~29C, 33) are active.
 (4)~\textbf{Spec floors (L4/L5):} Despite $9{,}483/9{,}483$ ($100\%$) hidden behavioral pass across $851$ files (Exps~30B/C), \texttt{A\_s2} compresses $\ge 3$-thm pass to $0.28\%$ (Exp~30D); Exp~33 tests the causal floor.
 (5)~\textbf{Variance \& overlap:} Exp~25 showed wide 1.7B spread ($23.7$/$46.4$ pp), and RL prompts overlap SFT.
 
 \paragraph{Conclusion.}
-Our pre-registered audit across Reasoning Gym, synthetic MDPs, Lean SFT, and Lean~4 GRPO maps where blind scaling-law transfer breaks and how to repair it: length-controlled coverage $H$ and zero-parameter $S_{\mathrm{MM}}(\rho,H)=\frac{\rho}{\rho+2}H$ (insensitive over $\rho_0\in[0.1,2.0]$, $2.19{\times}$ lower Math+RG regret) avoid $-b\log\rho$ divergence into starvation (\texttt{LL\_s0}: $-1.34$ vs.\ $+10.70$ pp); matching \texttt{fp16} cures 7-bit \texttt{bf16} mismatch across 7 models/5 families ($58.7{\times}$--$317.8{\times}$ cut, $p{=}0.0078$; $84{\times}$--$509{\times}$ closer to \texttt{fp32}); and scale-aware normalization (Dr.GRPO/strict-gated) plus theorem floors address GRPO hijacking and proof compression while Exp~28 (4B) unlocks multi-scale L2 testing.
+Our pre-registered audit across Reasoning Gym, synthetic MDPs, Lean SFT, and Lean~4 GRPO maps where blind scaling-law transfer breaks and how to repair it: length-controlled coverage $H$ and unfitted $S_{\mathrm{MM}}(\rho,H)=\frac{\rho}{\rho+2}H$ (optimal over $\rho_0\in[0.1,2.0]$, $2.24{\times}$ lower 2-domain Math+RG normalized regret) avoid $-b\log\rho$ starvation extrapolation (confirmed on \texttt{LL\_s0}: $-1.34$ vs.\ $+10.70$ pp); matching \texttt{fp16} cures 7-bit \texttt{bf16} mismatch across 7 models/5 families ($58.7{\times}$--$317.8{\times}$ cut, $p{=}0.0078$; $84{\times}$--$509{\times}$ closer to \texttt{fp32}); and scale-aware normalization (Dr.GRPO/strict-gated) plus theorem floors address GRPO hijacking and proof compression while Exp~28 (4B) advances toward multi-scale L2 testing.

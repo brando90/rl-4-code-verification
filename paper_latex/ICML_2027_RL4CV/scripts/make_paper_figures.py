@@ -82,23 +82,24 @@ if fc:
         ax2.set_title(f"(b) Frozen forecast vs. observed (acc={acc:.2f})" if acc is not None else "(b) Forecast vs. observed")
         ax2.grid(True, alpha=0.22, linewidth=0.5)
     else:
-        # In-loop training telemetry contrast from TELEMETRY_AUDIT_12-23-2026.md (explicitly labeled pre-eval)
+        # In-loop training telemetry contrast + completed LL_s0 held-out readout
         runs = ["HH_s1\n(u44, 43% C)", "LH_s0\n(u42, 79% C)", "UNI_s0\n(u5, 20% C)", "LL_s0\n(u18, 105% C)"]
         first5 = [26.56, 7.81, 4.84, 0.00]
         last5 = [78.59, 73.12, 4.84, 0.00]
         uhats = [-7.51, -6.31, -4.71, +10.70]
         x = np.arange(len(runs))
         w = 0.34
-        ax2.bar(x - w/2, first5, width=w, color="#aec7e8", edgecolor="#1f77b4", linewidth=0.6, label="First-5 updates")
-        ax2.bar(x + w/2, last5, width=w, color=["#1f77b4", "#2ca02c", "#7f7f7f", "#d62728"], edgecolor="black", linewidth=0.5, label="Last-5 updates")
+        ax2.bar(x - w/2, first5, width=w, color="#aec7e8", edgecolor="#1f77b4", linewidth=0.6, label="First-5 train")
+        ax2.bar(x + w/2, last5, width=w, color=["#1f77b4", "#2ca02c", "#7f7f7f", "#d62728"], edgecolor="black", linewidth=0.5, label="Last-5 train")
         for i, (val, uh) in enumerate(zip(last5, uhats)):
-            ax2.text(i + w/2, val + 2.0, f"{val:.1f}%", ha="center", va="bottom", fontsize=6.5, fontweight="bold")
-            ax2.text(i, 101, f"$\\hat{{U}}={uh:+.1f}$", ha="center", va="top", fontsize=6.4, color="#444444")
+            lbl = f"{val:.1f}%" if i < 3 else "0.0%\n(val:-1.34pp)"
+            ax2.text(i + w/2, val + 2.0, lbl, ha="center", va="bottom", fontsize=6.1, fontweight="bold")
+            ax2.text(i, 102, f"$\\hat{{U}}={uh:+.1f}$", ha="center", va="top", fontsize=6.4, color="#444444")
         ax2.set_xticks(x)
-        ax2.set_xticklabels(runs, fontsize=6.5)
-        ax2.set_ylim(0, 106)
+        ax2.set_xticklabels(runs, fontsize=6.4)
+        ax2.set_ylim(0, 108)
         ax2.set_ylabel("In-loop train strict pass rate (%)")
-        ax2.set_title("(b) Live Exp 26 telemetry (eval pending)")
+        ax2.set_title("(b) Exp 26 telemetry & LL_s0 val readout")
         ax2.legend(frameon=False, loc="center right")
         ax2.grid(True, axis="y", alpha=0.22, linewidth=0.5)
 
