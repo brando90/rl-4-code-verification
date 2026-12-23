@@ -532,6 +532,97 @@ theorem michaelis_menten_starvation_limit (rho0 delta : F) (hr0 : 𝟎 ≺ rho0)
   have hdiv := fdiv_le_fdiv_of_pos_right hstep1 hden
   rwa [mul_fdiv_cancel_right delta hden_ne] at hdiv
 
+/-- **Theorem 5A (Exact `ε`-Stabilized GRPO Advantage Energy Identity):**
+    For any group `r : Fin G → F` with `σ > 0` (`σ² = ssCentered r / G`) and additive
+    stabilizer `ε ≥ 0` (as in `trl`/`verl`: `A_i = (r_i - μ) / (σ + ε)`),
+    `∑_i ((r_i - μ) / (σ + ε))^2 = G · (σ / (σ + ε))^2`. -/
+theorem eps_grpo_l2_sq_eq {G : Nat} (hG : (ofNat G : F) ≠ 𝟎)
+    (r : Fin G → F) (sigma eps : F) (hsp : 𝟎 ≺ sigma) (hep : 𝟎 ≼ eps)
+    (hvar : sigma ⊠ sigma = ssCentered r ⊘ ofNat G) :
+    sumFin G (fun i => (drgrpoAdv r i ⊘ (sigma ⊞ eps)) ⊠ (drgrpoAdv r i ⊘ (sigma ⊞ eps))) =
+      ofNat G ⊠ ((sigma ⊘ (sigma ⊞ eps)) ⊠ (sigma ⊘ (sigma ⊞ eps))) := by
+  have hden : 𝟎 ≺ (sigma ⊞ eps) := by
+    rw [OF.add_comm]; exact add_pos_of_nonneg_of_pos hep hsp
+  have hden_ne : (sigma ⊞ eps) ≠ 𝟎 := (ne_of_lt hden).symm
+  have hss : ssCentered r = ofNat G ⊠ (sigma ⊠ sigma) := by
+    rw [hvar, mul_fdiv_cancel_left (ssCentered r) hG]
+  have hterm : ∀ i : Fin G,
+      (drgrpoAdv r i ⊘ (sigma ⊞ eps)) ⊠ (drgrpoAdv r i ⊘ (sigma ⊞ eps)) =
+      ((𝟏 ⊘ ((sigma ⊞ eps) ⊠ (sigma ⊞ eps))) ⊠ (drgrpoAdv r i ⊠ drgrpoAdv r i)) := by
+    intro i
+    unfold fdiv
+    rw [OF.one_mul, inv_mul_distrib hden_ne hden_ne]
+    rw [OF.mul_assoc, ← OF.mul_assoc (OF.inv (sigma ⊞ eps)) (drgrpoAdv r i),
+        OF.mul_comm (OF.inv (sigma ⊞ eps)) (drgrpoAdv r i),
+        OF.mul_assoc (drgrpoAdv r i), ← OF.mul_assoc (drgrpoAdv r i) (drgrpoAdv r i),
+        OF.mul_comm (drgrpoAdv r i ⊠ drgrpoAdv r i)]
+  have hfn : (fun i => (drgrpoAdv r i ⊘ (sigma ⊞ eps)) ⊠ (drgrpoAdv r i ⊘ (sigma ⊞ eps))) =
+      (fun i => ((𝟏 ⊘ ((sigma ⊞ eps) ⊠ (sigma ⊞ eps))) ⊠ (drgrpoAdv r i ⊠ drgrpoAdv r i))) := by
+    funext i; exact hterm i
+  rw [hfn, sumFin_mul_left]
+  change (𝟏 ⊘ ((sigma ⊞ eps) ⊠ (sigma ⊞ eps))) ⊠ ssCentered r = _
+  rw [hss, OF.mul_comm _ (ofNat G ⊠ (sigma ⊠ sigma)), OF.mul_assoc]
+  congr 1
+  unfold fdiv
+  rw [OF.one_mul, inv_mul_distrib hden_ne hden_ne]
+  rw [OF.mul_assoc, ← OF.mul_assoc sigma (OF.inv (sigma ⊞ eps)),
+      OF.mul_comm sigma (OF.inv (sigma ⊞ eps)),
+      OF.mul_assoc (OF.inv (sigma ⊞ eps)), OF.mul_comm (OF.inv (sigma ⊞ eps)) sigma,
+      ← OF.mul_assoc sigma (OF.inv (sigma ⊞ eps)), OF.mul_assoc]
+
+/-- **Theorem 5B (`ε`-Stabilized GRPO Hijacking Lower Bound):**
+    Whenever `0 ≤ ε ≤ c · σ` (`c ≥ 0`, `σ > 0`), `ε`-stabilized GRPO retains at least
+    `G / (1 + c)^2` of full hijacking squared L2 energy. In `trl`/`verl` (`ε = 1e-4`,
+    `σ ≈ 0.04`, `c = 0.0025`), this retains `> 99.5%` of full all-fail hijacking energy. -/
+theorem eps_grpo_hijacking_lower_bound {G : Nat} (hGpos : 𝟎 ≺ (ofNat G : F))
+    (r : Fin G → F) (sigma eps c : F) (hsp : 𝟎 ≺ sigma) (hep : 𝟎 ≼ eps) (hcp : 𝟎 ≼ c)
+    (hle : eps ≼ (c ⊠ sigma))
+    (hvar : sigma ⊠ sigma = ssCentered r ⊘ ofNat G) :
+    (ofNat G ⊘ ((𝟏 ⊞ c) ⊠ (𝟏 ⊞ c))) ≼
+      sumFin G (fun i => (drgrpoAdv r i ⊘ (sigma ⊞ eps)) ⊠ (drgrpoAdv r i ⊘ (sigma ⊞ eps))) := by
+  have hGne : (ofNat G : F) ≠ 𝟎 := (ne_of_lt hGpos).symm
+  rw [eps_grpo_l2_sq_eq hGne r sigma eps hsp hep hvar]
+  have h1c_pos : 𝟎 ≺ (𝟏 ⊞ c) := by
+    rw [OF.add_comm]; exact add_pos_of_nonneg_of_pos hcp OF.zero_lt_one
+  have h1c_ne : (𝟏 ⊞ c) ≠ 𝟎 := (ne_of_lt h1c_pos).symm
+  have hden_pos : 𝟎 ≺ (sigma ⊞ eps) := by
+    rw [OF.add_comm]; exact add_pos_of_nonneg_of_pos hep hsp
+  have hden_ne : (sigma ⊞ eps) ≠ 𝟎 := (ne_of_lt hden_pos).symm
+  have hsum_le : (sigma ⊞ eps) ≼ ((𝟏 ⊞ c) ⊠ sigma) := by
+    rw [right_distrib, OF.one_mul]
+    exact OF.add_le_add_left hle sigma
+  have hfrac_le : (𝟏 ⊘ (𝟏 ⊞ c)) ≼ (sigma ⊘ (sigma ⊞ eps)) := by
+    have hmul : (sigma ⊞ eps) ≼ (sigma ⊠ (𝟏 ⊞ c)) := by
+      rwa [OF.mul_comm (𝟏 ⊞ c) sigma] at hsum_le
+    have h1 : ((sigma ⊞ eps) ⊘ (sigma ⊞ eps)) ≼ ((sigma ⊠ (𝟏 ⊞ c)) ⊘ (sigma ⊞ eps)) :=
+      fdiv_le_fdiv_of_pos_right hmul hden_pos
+    rw [fdiv_self hden_ne] at h1
+    have h2 : (𝟏 ⊘ (𝟏 ⊞ c)) ≼ (((sigma ⊠ (𝟏 ⊞ c)) ⊘ (sigma ⊞ eps)) ⊘ (𝟏 ⊞ c)) :=
+      fdiv_le_fdiv_of_pos_right h1 h1c_pos
+    have hsimp : (((sigma ⊠ (𝟏 ⊞ c)) ⊘ (sigma ⊞ eps)) ⊘ (𝟏 ⊞ c)) = (sigma ⊘ (sigma ⊞ eps)) := by
+      unfold fdiv
+      rw [OF.mul_assoc (sigma ⊠ (𝟏 ⊞ c)), OF.mul_comm (OF.inv (sigma ⊞ eps)),
+          ← OF.mul_assoc (sigma ⊠ (𝟏 ⊞ c)), OF.mul_assoc sigma (𝟏 ⊞ c),
+          OF.mul_inv (𝟏 ⊞ c) h1c_ne, mul_one]
+    rwa [hsimp] at h2
+  have ha0 : 𝟎 ≼ (𝟏 ⊘ (𝟏 ⊞ c)) := fdiv_nonneg (le_of_lt OF.zero_lt_one) h1c_pos
+  have hb0 : 𝟎 ≼ (sigma ⊘ (sigma ⊞ eps)) := fdiv_nonneg (le_of_lt hsp) hden_pos
+  have hsq : ((𝟏 ⊘ (𝟏 ⊞ c)) ⊠ (𝟏 ⊘ (𝟏 ⊞ c))) ≼ ((sigma ⊘ (sigma ⊞ eps)) ⊠ (sigma ⊘ (sigma ⊞ eps))) := by
+    have p1 : ((𝟏 ⊘ (𝟏 ⊞ c)) ⊠ (𝟏 ⊘ (𝟏 ⊞ c))) ≼ ((𝟏 ⊘ (𝟏 ⊞ c)) ⊠ (sigma ⊘ (sigma ⊞ eps))) := by
+      rw [OF.mul_comm (𝟏 ⊘ (𝟏 ⊞ c)) (sigma ⊘ (sigma ⊞ eps))]
+      exact mul_le_mul_of_nonneg_right hfrac_le ha0
+    have p2 : ((𝟏 ⊘ (𝟏 ⊞ c)) ⊠ (sigma ⊘ (sigma ⊞ eps))) ≼ ((sigma ⊘ (sigma ⊞ eps)) ⊠ (sigma ⊘ (sigma ⊞ eps))) :=
+      mul_le_mul_of_nonneg_right hfrac_le hb0
+    exact OF.le_trans p1 p2
+  have hscaled : (ofNat G ⊠ ((𝟏 ⊘ (𝟏 ⊞ c)) ⊠ (𝟏 ⊘ (𝟏 ⊞ c)))) ≼
+      (ofNat G ⊠ ((sigma ⊘ (sigma ⊞ eps)) ⊠ (sigma ⊘ (sigma ⊞ eps)))) := by
+    rw [OF.mul_comm (ofNat G), OF.mul_comm (ofNat G)]
+    exact mul_le_mul_of_nonneg_right hsq (le_of_lt hGpos)
+  have hlhs : (ofNat G ⊠ ((𝟏 ⊘ (𝟏 ⊞ c)) ⊠ (𝟏 ⊘ (𝟏 ⊞ c)))) = (ofNat G ⊘ ((𝟏 ⊞ c) ⊠ (𝟏 ⊞ c))) := by
+    unfold fdiv
+    rw [OF.one_mul, inv_mul_distrib h1c_ne h1c_ne]
+  rwa [hlhs] at hscaled
+
 end Algebra
 end RL4CV.Theory
 
@@ -542,3 +633,5 @@ end RL4CV.Theory
 #print axioms RL4CV.Theory.linear_neg_slope_unbounded_starvation
 #print axioms RL4CV.Theory.michaelis_menten_bounds
 #print axioms RL4CV.Theory.michaelis_menten_starvation_limit
+#print axioms RL4CV.Theory.eps_grpo_l2_sq_eq
+#print axioms RL4CV.Theory.eps_grpo_hijacking_lower_bound

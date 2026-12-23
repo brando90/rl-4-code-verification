@@ -10,7 +10,7 @@
 
 - **Lean source:** [lean/GRPOHijackingAndUtilityLaws.lean](lean/GRPOHijackingAndUtilityLaws.lean)
 - **Compiler receipt:** `/Users/brandomiranda/.elan/bin/lean` (Lean `4.18.0`), exit code `0`, zero warnings, zero `sorryAx`, zero external library dependencies.
-- **Numerical companion:** [scripts/verify_theorems_fraction.py](scripts/verify_theorems_fraction.py) → [results/e29a_fraction_check.json](results/e29a_fraction_check.json) (`2,101` exact rational `fractions.Fraction` assertions, `0` failures).
+- **Numerical companion:** [scripts/verify_theorems_fraction.py](scripts/verify_theorems_fraction.py) → [results/e29a_fraction_check.json](results/e29a_fraction_check.json) (`2,401` exact rational `fractions.Fraction` assertions across all `9` theorems, `0` failures).
 
 | Theorem (`RL4CV.Theory.*`) | Statement (generic over any linearly ordered field `F`) | Lean 4 Axioms |
 |---|---|---|
@@ -21,6 +21,8 @@
 | `linear_neg_slope_unbounded_starvation` | For any $c_0, M \in F$ and $b > 0$, $\exists x$ such that $c_0 - b x > M$ (linear $-b\log\rho$ diverges past every bound as $\rho \to 0^+$). | `[propext]` |
 | `michaelis_menten_bounds` | For $\rho \ge 0, \rho_0 > 0$, $0 \le \rho/(\rho + \rho_0) < 1$. | `[propext]` |
 | `michaelis_menten_starvation_limit` | For every $\delta > 0, \rho_0 > 0$, $\exists \rho > 0$ with $\rho/(\rho + \rho_0) < \delta$ (vanishes cleanly at starvation). | `[propext]` |
+| `eps_grpo_l2_sq_eq` | Exact energy identity for additive $\varepsilon$-stabilized GRPO: $\sum_i ((r_i - \bar r)/(\sigma + \varepsilon))^2 = G(\sigma/(\sigma + \varepsilon))^2$ (Exp 36). | `[propext, Quot.sound]` |
+| `eps_grpo_hijacking_lower_bound` | Whenever $0 \le \varepsilon \le c\sigma$, $\varepsilon$-stabilized GRPO retains $\ge G/(1+c)^2$ hijacking energy (`> 99.5%` under `trl`/`verl` $\varepsilon=10^{-4}$, Exp 36). | `[propext, Quot.sound]` |
 
 ---
 

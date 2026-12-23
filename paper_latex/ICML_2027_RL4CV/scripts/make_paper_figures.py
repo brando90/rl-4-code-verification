@@ -167,23 +167,31 @@ ax1.set_ylabel("Val strict pass@1 (no DT, %)")
 ax1.set_title("(a) Cross-family Lean SFT (Exp 08)")
 ax1.grid(True, axis="y", alpha=0.22, linewidth=0.5)
 
-# Panel (b): Exp 18c (16 Reasoning Gym RL envs, 48 runs) Spearman rank correlation with 95% CI
-methods = ["Eq. 7\n(frozen law)", "$H$ only\n(coverage)", "Mean tok.\nlength"]
-sp = [0.482, 0.544, 0.476]
-sp_lo = [0.482 - (-0.04), 0.544 - 0.09, 0.476 - (-0.07)]
-sp_hi = [0.80 - 0.482, 0.83 - 0.544, 0.83 - 0.476]
+# Panel (b): Exp 18c / Exp 31 (16 Reasoning Gym RL envs, 48 runs) Raw vs Length+Token Partial Spearman
+methods = ["$H$ / $S_{\\mathrm{MM}}$", "Eq. 7\n(frozen)", "$\\rho$ only"]
+raw_sp = [0.5441, 0.4824, -0.2500]
+raw_lo = [0.5441 - 0.0876, 0.4824 - (-0.0269), -0.2500 - (-0.7474)]
+raw_hi = [0.8321 - 0.5441, 0.8036 - 0.4824, 0.3153 - (-0.2500)]
+par_sp = [0.6856, 0.2191, 0.5309]
+par_lo = [0.6856 - (-0.0627), 0.2191 - (-0.2522), 0.5309 - (-0.4017)]
+par_hi = [0.9071 - 0.6856, 0.7190 - 0.2191, 0.8761 - 0.5309]
 mx = np.arange(len(methods))
-ax2.errorbar(mx, sp, yerr=[sp_lo, sp_hi], fmt="o", color="#1f77b4", ecolor="#333333",
-             elinewidth=1.2, capsize=4, markersize=6)
+dx = 0.16
+ax2.errorbar(mx - dx, raw_sp, yerr=[raw_lo, raw_hi], fmt="o", color="#7f7f7f", ecolor="#7f7f7f",
+             elinewidth=1.0, capsize=3.5, markersize=5.2, label="Raw Spearman")
+ax2.errorbar(mx + dx, par_sp, yerr=[par_lo, par_hi], fmt="s", color="#1f77b4", ecolor="#1f77b4",
+             elinewidth=1.2, capsize=3.5, markersize=5.4, label="Partial (ctrl len+tok)")
 ax2.axhline(0.0, color="#d62728", linestyle="--", linewidth=0.8)
-for i, v in enumerate(sp):
-    ax2.text(i + 0.08, v, f"{v:+.3f}", va="center", fontsize=7.0, fontweight="bold")
+for i, (rv, pv) in enumerate(zip(raw_sp, par_sp)):
+    ax2.text(i - dx - 0.05, rv + (0.04 if rv >= 0 else -0.09), f"{rv:+.2f}", ha="right", va="center", fontsize=6.4, color="#555555")
+    ax2.text(i + dx + 0.05, pv + 0.03, f"{pv:+.2f}", ha="left", va="center", fontsize=6.6, fontweight="bold", color="#1f77b4")
 ax2.set_xticks(mx)
 ax2.set_xticklabels(methods, fontsize=7.0)
-ax2.set_xlim(-0.5, 2.7)
-ax2.set_ylim(-0.22, 1.0)
+ax2.set_xlim(-0.62, 2.68)
+ax2.set_ylim(-0.82, 1.08)
 ax2.set_ylabel("Spearman rank correlation (95% CI)")
-ax2.set_title("(b) Reasoning Gym RL (Exp 18c, 16 envs)")
+ax2.set_title("(b) RG length-confound audit (Exps 18c, 31)")
+ax2.legend(frameon=False, loc="lower left", fontsize=6.3)
 ax2.grid(True, axis="y", alpha=0.22, linewidth=0.5)
 
 fig.tight_layout(w_pad=2.0)

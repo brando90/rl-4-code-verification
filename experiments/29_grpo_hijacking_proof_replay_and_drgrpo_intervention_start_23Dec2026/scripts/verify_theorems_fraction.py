@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Exact rational (fractions.Fraction) numerical companion check for all 7 Lean 4 theorems
-in lean/GRPOHijackingAndUtilityLaws.lean (Exp 29A). Zero floating-point approximation."""
+"""Exact rational (fractions.Fraction) numerical companion check for all 9 Lean 4 theorems
+in lean/GRPOHijackingAndUtilityLaws.lean (Exp 29A + Exp 36). Zero floating-point approximation."""
 from fractions import Fraction
 import json, random
 from pathlib import Path
@@ -36,6 +36,7 @@ def main():
         "thm4_strict_gated_all_fail_zero": 0,
         "thm5_linear_neg_slope_unbounded": 0,
         "thm6_7_michaelis_menten_bounds_and_limit": 0,
+        "thm8_9_eps_grpo_exact_and_lower_bound": 0,
     }
 
     # Theorems 1 & 2: 500 non-constant rational vectors of sizes G in {2,4,8,16}
@@ -95,6 +96,22 @@ def main():
         rho_small = rho0 * delta / Fraction(2)
         assert rho_small / (rho_small + rho0) < delta
         checks["thm6_7_michaelis_menten_bounds_and_limit"] += 1
+
+    # Theorems 8 & 9 (5A & 5B): Exact rational check of eps-stabilized GRPO identity and lower bound
+    # Construct rational-std vectors (half 0, half 2*sigma => exact mean=sigma, exact std=sigma!)
+    for _ in range(300):
+        G = rng.choice([2, 4, 8, 16])
+        sigma = Fraction(rng.randint(1, 50), 1000)
+        xs = [Fraction(0)] * (G // 2) + [Fraction(2) * sigma] * (G // 2)
+        assert var_frac(xs) == sigma * sigma
+        c = Fraction(rng.randint(0, 50), 100)
+        eps = c * sigma * Fraction(rng.randint(0, 100), 100)  # satisfies 0 <= eps <= c * sigma
+        m = mean_frac(xs)
+        lhs = sum(((x - m) / (sigma + eps)) ** 2 for x in xs)
+        exact_rhs = Fraction(G) * (sigma / (sigma + eps)) ** 2
+        lb = Fraction(G) / ((Fraction(1) + c) ** 2)
+        assert lhs == exact_rhs and lhs >= lb
+        checks["thm8_9_eps_grpo_exact_and_lower_bound"] += 1
 
     out = {
         "status": "PASS",

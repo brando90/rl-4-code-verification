@@ -68,7 +68,8 @@ Every operational or design change after locking Exp~26's protocol on December~1
 \subsection{Experiment 29 Formal Lean~4 Proofs, Counterfactual Replay, and Causal Runs}\label{app:e29}
 
 \cref{tab:app_e29b} lists the exact counterfactual squared-$L_2$ advantage energy breakdown across all $43{,}008$ deduplicated Exp~25 rollouts ($768$ groups/run $\times 7$ runs).
-All 7 theoretical results in \texttt{GRPOHijackingAndUtilityLaws.lean} compile with Lean~4.18.0 (exit $0$, zero \texttt{sorry}, axioms strictly within \{\texttt{propext}, \texttt{Quot.sound}\}) and pass $2{,}101$ exact \texttt{fractions.Fraction} assertions.
+All 9 theoretical results in \texttt{GRPOHijackingAndUtilityLaws.lean} (including Theorems~5A--5B on $\varepsilon$-stabilized GRPO, Exp~36) compile with Lean~4.18.0 (exit $0$, zero \texttt{sorry}, axioms strictly within \{\texttt{propext}, \texttt{Quot.sound}\}) and pass $2{,}401$ exact \texttt{fractions.Fraction} assertions.
+% SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: (`2,401` exact rational `fractions.Fraction` assertions across all `9` theorems, `0` failures).
 Live causal interventions on collapsing Exp~25 seeds~2 and~3 (\texttt{fp16}, lr $5{\times}10^{-6}$, frozen forecast \texttt{75c0984e}) are underway: \texttt{B\_strict\_gated\_s2} completed update~1 cleanly on RTX~A4000 ($3$ active groups, $24$ trained seqs, $5$ strict successes, mismatch $0.0707\%$, $0$ nonfinite), while \texttt{B\_drgrpo\_s2}, \texttt{B\_drgrpo\_s3}, and \texttt{B\_strict\_gated\_s3} are queued/running on dedicated 48--80 GB GPUs.
 
 \begin{table}[ht]
@@ -194,6 +195,89 @@ Run (Val u48 strict) & \texttt{u1--8} (\texttt{Std} / \texttt{Dr.GRPO}) & \textt
 \label{tab:app_e34_temp}
 % SRC: experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md :: | `B_s2` (**`3.82%`**, stalled) | **`84.68%`** / **`9.15%`** | **`87.27%`** / **`11.41%`** | **`90.17%`** / **`18.23%`** | **`85.90%`** / **`15.40%`** |
 % SRC: experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md :: | `B_s3` (**`15.65%`**, collapsed) | **`77.98%`** / **`4.87%`** | **`67.23%`** / **`3.60%`** | **`85.00%`** / **`15.40%`** | **`82.50%`** / **`13.30%`** |
+\end{table}
+
+\subsection{Experiment 35: Exact \texttt{fp32} Root-Cause Ablation of \texttt{bf16} Mismatch}\label{app:e35}
+
+To isolate why colocated \texttt{bf16} fails on 7/7 models (Exp~32), Exp~35 freezes three mechanistic hypotheses before execution (\texttt{sha256: 976c10da...}) and evaluates three model families (\texttt{Qwen3-1.7B}, \texttt{Llama-3.2-3B-Inst}, \texttt{SmolLM3-3B}; $16{\times}4{=}64$ sequences up to $256$ tokens on RTX~A4000) across vLLM eager mode, PyTorch \texttt{sdpa} vs.\ \texttt{eager}, and exact \texttt{fp32} ground truth (\cref{tab:app_e35}).
+All three hypotheses pass 3/3: disabling CUDA graphs (\texttt{enforce\_eager=True}) still fails ($9.01\%$--$13.94\%$); within PyTorch alone (zero vLLM), \texttt{bf16} \texttt{sdpa} vs.\ \texttt{eager} disagrees by \textbf{$9.40\%$--$14.89\%$} whereas \texttt{fp16} cuts that internal kernel discrepancy $32{\times}$--$198{\times}$ to $0.075\%$--$0.293\%$; and against exact \texttt{fp32} truth, \texttt{fp16} brings both \texttt{vLLM} ($0.024\%$--$0.079\%$, $84{\times}$--$509{\times}$ closer) and \texttt{PyTorch} ($0.049\%$--$0.140\%$, $53{\times}$--$216{\times}$ closer) into tight agreement with no sequence-length compounding (second/first half ratio $0.72{\times}$--$0.99{\times}$).
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Model & \texttt{bf16} eager & \texttt{bf16} PT \texttt{sdpa}/\texttt{eager} & \texttt{bf16} vLLM/\texttt{fp32} & \texttt{bf16} PT/\texttt{fp32} & \texttt{fp16} PT \texttt{sdpa}/\texttt{eager} & \texttt{fp16} vLLM/\texttt{fp32} & \texttt{fp16} PT/\texttt{fp32} \\
+\midrule
+\texttt{Qwen3-1.7B} & 9.0149\% & \textbf{9.3994\%} & 6.6895\% & 7.4524\% & \textbf{0.2930\%} & \textbf{0.0793\%} ($84{\times}$) & \textbf{0.1404\%} ($53{\times}$) \\
+\texttt{Llama-3.2-3B} & 9.8450\% & \textbf{9.7351\%} & 6.5613\% & 8.0811\% & \textbf{0.1038\%} & \textbf{0.0244\%} ($269{\times}$) & \textbf{0.0488\%} ($166{\times}$) \\
+\texttt{SmolLM3-3B} & 13.9379\% & \textbf{14.8907\%} & 12.7356\% & 13.5273\% & \textbf{0.0750\%} & \textbf{0.0250\%} ($509{\times}$) & \textbf{0.0625\%} ($216{\times}$) \\
+\bottomrule
+\end{tabular}}
+\caption{Exp~35 root-cause ablation ($\le 1\%$ gate share): 7-bit \texttt{bf16} mantissa rounding causes $9.4\%$--$14.9\%$ divergence even between PyTorch's own \texttt{sdpa} and \texttt{eager} kernels (zero vLLM), while 10-bit \texttt{fp16} snaps both engines $53{\times}$--$509{\times}$ closer to exact \texttt{fp32} ground truth.}
+\label{tab:app_e35}
+% SRC: experiments/35_bf16_fp16_fp32_root_cause_ablation_start_23Dec2026/results.md :: | `Qwen3-1.7B` (`16,384`) | `8.6426%` | `9.0149%` | `9.4482%` | **`9.3994%`** | **`6.6895%`** | **`7.4524%`** | **`0.2258%`** | **`0.2930%`** | **`0.0793%`** (`84×` closer) | **`0.1404%`** (`53×` closer) |
+% SRC: experiments/35_bf16_fp16_fp32_root_cause_ablation_start_23Dec2026/results.md :: | `Llama-3.2-3B-Inst` (`16,384`) | `9.6069%` | `9.8450%` | `9.8145%` | **`9.7351%`** | **`6.5613%`** | **`8.0811%`** | **`0.0610%`** | **`0.1038%`** | **`0.0244%`** (`269×` closer) | **`0.0488%`** (`166×` closer) |
+% SRC: experiments/35_bf16_fp16_fp32_root_cause_ablation_start_23Dec2026/results.md :: | `SmolLM3-3B` (`15,916–16,265`) | `14.2875%` | `13.9379%` | `14.6959%` | **`14.8907%`** | **`12.7356%`** | **`13.5273%`** | **`0.1188%`** | **`0.0750%`** | **`0.0250%`** (`509×` closer) | **`0.0625%`** (`216×` closer) |
+\end{table}
+
+\subsection{Experiment 36: 8-Estimator $\varepsilon$-Stabilized GRPO and Batch-Std Replay}\label{app:e36}
+
+\cref{tab:app_e36} expands Exp~29B across eight GRPO advantage estimators on all $43{,}008$ Exp~25 rollouts alongside Lean~4.18 Theorems~5A--5B (\texttt{eps\_grpo\_l2\_sq\_eq} and \texttt{eps\_grpo\_hijacking\_lower\_bound}): whenever $\varepsilon \le c\sigma$, $\varepsilon$-stabilized GRPO retains at least $G/(1+c)^2$ squared energy on all-fail groups.
+Because Exp~25 all-fail smooth groups have $\sigma \approx 0.05$, \texttt{trl}/\texttt{verl}'s default $\varepsilon{=}10^{-4}$ gives $c \approx 0.002$ and cuts \texttt{B\_s2} hijacking by only $1.01{\times}$ ($87.39\% \to 87.23\%$).
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Estimator & \texttt{B\_s0} (esc.) & \texttt{B\_s1} (esc.) & \texttt{B\_s2} (stall, 3.82\%) & \texttt{B\_s3} (coll., 15.65\%) & \texttt{B\_s2} ratio cut \\
+\midrule
+\texttt{Std-GRPO ($\varepsilon=10^{-8}$)} & 63.01\% & 56.19\% & 87.39\% (6.93$\times$) & 80.08\% (4.02$\times$) & 1.00$\times$ \\
+\texttt{Std-GRPO ($\varepsilon=10^{-4}$, trl/verl)} & 62.53\% & 55.53\% & \textbf{87.23\%} (6.83$\times$) & \textbf{79.88\%} (3.97$\times$) & \textbf{1.01$\times$} \\
+\texttt{Std-GRPO ($\varepsilon=10^{-2}$)} & 45.32\% & 37.27\% & 81.71\% (4.47$\times$) & 72.24\% (2.60$\times$) & 1.55$\times$ \\
+\texttt{Std-GRPO ($\varepsilon=5{\times}10^{-2}$)} & 23.72\% & 16.71\% & 67.88\% (2.11$\times$) & 55.89\% (1.27$\times$) & 3.28$\times$ \\
+\texttt{Std-GRPO ($\varepsilon=0.10$)} & 15.56\% & 9.82\% & 56.50\% (1.30$\times$) & 44.17\% (0.79$\times$) & 5.34$\times$ \\
+\texttt{Batch-Std / REINFORCE++} & 7.17\% & 5.72\% & 29.31\% (0.41$\times$) & 18.13\% (0.22$\times$) & 16.72$\times$ \\
+\texttt{Dr.GRPO} (unnormalized) & \textbf{2.19\%} & \textbf{1.12\%} & \textbf{14.03\%} (0.16$\times$) & \textbf{9.84\%} (0.11$\times$) & \textbf{42.46$\times$} \\
+\texttt{Strict-Gated Smooth} & \textbf{0.00\%} & \textbf{0.00\%} & \textbf{0.00\%} (0.00$\times$) & \textbf{0.00\%} (0.00$\times$) & $\infty$ \\
+\bottomrule
+\end{tabular}
+\caption{Exp~36 exact 8-estimator counterfactual replay ($43{,}008$ Exp~25 rollouts): standard \texttt{trl}/\texttt{verl} $\varepsilon{=}10^{-4}$ fails to prevent hijacking ($1.01{\times}$ cut), and \texttt{Batch-Std/REINFORCE++} still leaves $29.31\%$ all-fail energy in \texttt{B\_s2} ($2.54{\times}$ higher ratio than \texttt{Dr.GRPO}).}
+\label{tab:app_e36}
+% SRC: experiments/36_grpo_estimator_eps_and_batchstd_ablation_start_23Dec2026/results.md :: | **`Std-GRPO (eps=1e-4, trl/verl)`** | `62.53%` | `55.53%` | **`87.23%`** (`6.83×`) | **`79.88%`** (`3.97×`) | **`1.01×`** |
+% SRC: experiments/36_grpo_estimator_eps_and_batchstd_ablation_start_23Dec2026/results.md :: | `Batch-Std / REINFORCE++` | `7.17%` | `5.72%` | `29.31%` (`0.41×`) | `18.13%` (`0.22×`) | `16.72×` |
+% SRC: experiments/36_grpo_estimator_eps_and_batchstd_ablation_start_23Dec2026/results.md :: | **`Dr.GRPO` (unnormalized)** | **`2.19%`** | **`1.12%`** | **`14.03%`** (`0.16×`) | **`9.84%`** (`0.11×`) | **`42.46×`** |
+\end{table}
+
+\subsection{Experiment 37: Unified Meta-Evaluation, Power/MDE Curves, and Split Integrity}\label{app:e37}
+
+\cref{tab:app_e37} aggregates normalized top-1 regret (regret divided by domain outcome span) across Math~14B and Reasoning Gym alongside exact Monte Carlo power calculations ($5{,}000$ draws) and the D-013 split-integrity audit.
+On the $896$-task \texttt{veribench@1.3} split ($539$ train / $135$ val / $222$ sealed test; $400$ / $100$ / $164$ problem-family \texttt{group\_id}s), there are \textbf{$0$ task-ID overlaps and $0$ \texttt{group\_id} overlaps} across all split pairs (verified from manifest metadata without reading sealed test contents).
+Under bimodal $50\%$ seed collapse, run-level exact permutation power at $\alpha{=}0.05$ is $7.9\%$ at $3$ vs.\ $4$ runs ($23.6\%$ at $\alpha{=}0.10$), $14.9\%$ at $4$ vs.\ $4$, $30.6\%$ at $5$ vs.\ $5$, $40.1\%$ at $6$ vs.\ $6$, and only $56.1\%$ even at $8$ vs.\ $8$; for Exp~26's $5{\times}3$ design (seed SD $10$ pp), L1 power reaches $85.9\%$ ($95.0\%$ L3 $P(\text{acc}\ge 0.70)$) at $20$ pp spread and $99.1\%$ ($99.6\%$) at $30$ pp.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Selector & Params & Math 14B norm.\ reg. & RG 16-env norm.\ reg. & \textbf{Mean norm.\ reg.} & MDP Nights 3--5 & Lean Exp~26 \texttt{LL} \\
+\midrule
+\texttt{S\_MM($\rho_0{=}2$)} & \textbf{0} & \textbf{0.0511} (0.611) & \textbf{0.1610} (0.683) & \textbf{0.1060} (\textbf{2.19$\times$}) & Starvation-safe & Ranks \texttt{LL} last (5/5) \\
+\texttt{H\_only} & 0 & 0.0511 (0.611) & 0.1610 (0.683) & 0.1060 & No $\rho$ gate & Fails if $H$ high at $\rho{\to}0$ \\
+\texttt{eq7\_frozen} (Math) & 5 & 0.0511 (0.778) & 0.4127 (0.667) & 0.2319 & Neg.\ rank; reg.\ 10.78 & Ranks \texttt{LL} \#1 ($-12.04$ pp err.) \\
+\texttt{rho\_only} & 0 & 0.7875 (0.444) & 0.0799 (0.408) & 0.4337 & Fails & Picks \texttt{HH} \\
+\texttt{Random} & 0 & 0.4837 (0.500) & 0.3898 (0.500) & 0.4368 & Regret 4.42 & --- \\
+\bottomrule
+\end{tabular}}
+\caption{Exp~37 unified cross-domain meta-evaluation (normalized top-1 regret and pairwise rank accuracy in parentheses): zero-parameter $S_{\mathrm{MM}}(\rho_0{=}2)$ cuts mean Math+RG regret $2.19{\times}$ vs.\ frozen 5-parameter Eq.~7 ($0.1060$ vs.\ $0.2319$) and $4.12{\times}$ vs.\ random ($0.4368$) while avoiding starvation.}
+\label{tab:app_e37}
+% SRC: experiments/37_meta_evaluation_power_and_split_integrity_start_23Dec2026/results.md :: | **`S_MM(rho, H; rho0=2)`** | **0** | **`0.0511`** (`0.611`) | **`0.1610`** (`0.683`) | **`0.1060`** (**2.19× < Eq. 7**) | Starvation-safe | **Ranks `LL` last (`5/5`)** |
+% SRC: experiments/37_meta_evaluation_power_and_split_integrity_start_23Dec2026/results.md :: | `eq7_frozen` (Math 14B) | 5 | `0.0511` (`0.778`) | `0.4127` (`0.667`) | `0.2319` | Negative rank (`-0.10`, `-0.21`), N3 regret `10.78` vs `4.42` rand | **Ranks `LL` `#1` (`+10.70 pp` vs `-1.34 pp` obs., error `-12.04 pp`)** |
+% SRC: experiments/37_meta_evaluation_power_and_split_integrity_start_23Dec2026/results.md :: | **`3 vs 4` (Exp 25)** | `35` | **`7.9%`** | `23.6%` |
+% SRC: experiments/37_meta_evaluation_power_and_split_integrity_start_23Dec2026/results.md :: | **`20.0`** | **`85.9%`** | **`95.0%`** | **`83.5%`** |
 \end{table}
 
 \subsection{Active Extensions: Gemma-3 SFT (Exp~08 v28) and Qwen3-4B Probe (Exp~28)}\label{app:gemma}

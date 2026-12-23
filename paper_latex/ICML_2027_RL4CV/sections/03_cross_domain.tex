@@ -51,11 +51,12 @@ Motivated by this operating-regime separation (RG $\rho \ge 131.6$, Math 14B $\r
 \begin{equation}\label{eq:mm_gate}
 S_{\mathrm{MM}}(\rho, H; \rho_0{=}2) = \frac{\rho}{\rho + \rho_0}\, H.
 \end{equation}
-With zero fitted coefficients, $S_{\mathrm{MM}}$ tops a 10-baseline RG shootout (marginal $+0.5441$, $p{=}0.0326$, 10-way $p_{\mathrm{Holm}}{=}0.326$, regret $0.0814$ vs.\ Eq.~7 $0.2087$; under exact 9-way partial-Spearman Holm controlling length, only coverage/mixedness rules survive: \texttt{q\_mixed} $p_{\mathrm{Holm}}{=}0.0297$, $S_{\mathrm{MM}}/H$ $p_{\mathrm{Holm}}{=}0.0392$ [$0.0152$ ctrl \texttt{len}+\texttt{tok}] vs.\ Eq.~7 $0.8357$; Exp~34), matches Eq.~7's $0.287$ pp regret on Math 14B, and stays \emph{identically optimal across a $20{\times}$ basin $\rho_0\in[0.1,2.0]$} (\cref{app:e34}) while preserving our frozen Exp~26 ranking (\texttt{HH} $>$ \texttt{LH} $>$ \texttt{UNI} $>$ \texttt{HL} $>$ \texttt{LL}; SHA-256 \texttt{6db04ab2}) across $\rho_0\in[0.1,100]$.
+With zero fitted coefficients, $S_{\mathrm{MM}}$ tops a 10-baseline RG shootout (marginal $+0.5441$, $p{=}0.0326$, 10-way $p_{\mathrm{Holm}}{=}0.326$, regret $0.0814$ vs.\ Eq.~7 $0.2087$; under exact 9-way partial-Spearman Holm controlling length, only coverage/mixedness rules survive: \texttt{q\_mixed} $p_{\mathrm{Holm}}{=}0.0297$, $S_{\mathrm{MM}}/H$ $p_{\mathrm{Holm}}{=}0.0392$ [$0.0152$ ctrl \texttt{len}+\texttt{tok}] vs.\ Eq.~7 $0.8357$; Exp~34), matches Eq.~7's $0.287$ pp regret on Math 14B, achieves $2.19{\times}$ lower mean normalized regret across Math+RG ($0.1060$ vs.\ Eq.~7 $0.2319$, random $0.4368$; Exp~37, \cref{app:e37}), and stays \emph{identically optimal across a $20{\times}$ basin $\rho_0\in[0.1,2.0]$} (\cref{app:e34}) while preserving our frozen Exp~26 ranking (\texttt{HH} $>$ \texttt{LH} $>$ \texttt{UNI} $>$ \texttt{HL} $>$ \texttt{LL}; SHA-256 \texttt{6db04ab2}) across $\rho_0\in[0.1,100]$.
 % SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: `sha256`: `6db04ab2808b83941a7f6a40d1212dc65660def7d7f7dc25165e6531a371deeb`
 % SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: | **`S_MM(rho, H; rho0=2)` (0 params)** | `0.6111` | **`0.287`** |
 % SRC: experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md :: Across the **entire 20× parameter basin $\rho_0 \in [0.1, 2.0]$**, $S_{\mathrm{MM}}$ yields **identical optimal accuracy and regret across all three domains simultaneously**
 % SRC: experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md :: ONLY the three coverage/mixedness selectors survive at $\alpha = 0.05$ (`q_mixed` $p_{\mathrm{Holm9}} = 0.0297$, `S_MM` & `H_only` $p_{\mathrm{Holm9}} = 0.0392$
+% SRC: experiments/37_meta_evaluation_power_and_split_integrity_start_23Dec2026/results.md :: | **`S_MM(rho, H; rho0=2)`** | **0** | **`0.0511`** (`0.611`) | **`0.1610`** (`0.683`) | **`0.1060`** (**2.19× < Eq. 7**) | Starvation-safe | **Ranks `LL` last (`5/5`)** |
 
 On synthetic environments (Exp~16 toy), Eq.~7 fails to rank utility across both GINC-HMM \citep{xie2022ginc} and known-MDP families (Spearman $-0.10$ and $-0.21$ in Nights~4--5, with regret $10.78$ vs.\ random $4.42$ in Night~3), while picking the best environment on the next-smaller scale achieves the lowest regret ($0.12$--$0.14$).
 % SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: | P1 law+alpha interval below random's | 1.08 [0.55, 1.82] vs 2.22 [2.03, 2.63] | 0.96 [0.56, 1.73] vs 2.23 [2.08, 2.72] | yes |
@@ -64,8 +65,8 @@ And on our 4-scale Lean SFT data ladder (Exp~17; predicting the held-out 100\% r
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.90\textwidth]{figures/fig_cross_family_and_rg.pdf}
-\caption{\textbf{(a)} Cross-family matched Lean SFT scaling on VeriBench validation (135 tasks $\times 8$, no DT, 95\% task bootstrap CIs; Exp~08 v26/v28; Gemma-3 1B/4B queued). \textbf{(b)} Pre-registered Reasoning Gym RL ranking across 16 environments (48 runs, Exp~18c): frozen Eq.~7 crosses zero, while $H$-only is the sole predictor excluding zero.}
+\includegraphics[width=0.84\textwidth]{figures/fig_cross_family_and_rg.pdf}
+\caption{\textbf{(a)} Cross-family matched Lean SFT scaling on VeriBench validation (135 tasks $\times 8$, no DT, 95\% task bootstrap CIs; Exp~08 v26/v28; Gemma-3 1B/4B active). \textbf{(b)} Reasoning Gym RL length-confound audit (16 envs, 48 runs; Exps~18c, 31, 34): controlling for length and tokens strengthens $H$/$S_{\mathrm{MM}}$ ($+0.69$, $p_{\mathrm{Holm}}{=}0.015$), flips $\rho$ positive ($-0.25\to+0.53$), and collapses frozen Eq.~7 ($+0.22$, NS).}
 \label{fig:crossfam}
 \end{figure*}
 

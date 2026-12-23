@@ -1,0 +1,10 @@
+{
+  "experiment": "35_bf16_fp16_fp32_root_cause_ablation_start_23Dec2026",
+  "frozen_date": "2026-12-23",
+  "models": ["qwen3_1p7b", "llama32_3b", "smollm3_3b"],
+  "hypotheses": {
+    "H35_1_not_cuda_graphs": "vLLM(bf16, enforce_eager=True) vs PyTorch(bf16, sdpa) still fails 1.0% gate (>= 3.0%) on 3/3 models.",
+    "H35_2_not_sdpa_backend": "vLLM(bf16) vs PyTorch(bf16, eager) still fails 1.0% gate (>= 3.0%) on 3/3 models.",
+    "H35_3_fp32_ground_truth": "Both vLLM(bf16) and PyTorch(bf16) exceed 2.0% gate share vs exact fp32 PyTorch truth, whereas both vLLM(fp16) and PyTorch(fp16) stay < 0.5% vs exact fp32 truth (>= 10x closer to fp32)."
+  }
+}
