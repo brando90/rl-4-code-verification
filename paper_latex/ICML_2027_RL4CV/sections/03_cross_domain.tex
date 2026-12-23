@@ -51,9 +51,11 @@ Motivated by this operating-regime separation (RG $\rho \ge 131.6$, Math 14B $\r
 \begin{equation}\label{eq:mm_gate}
 S_{\mathrm{MM}}(\rho, H; \rho_0{=}2) = \frac{\rho}{\rho + \rho_0}\, H.
 \end{equation}
-With zero fitted coefficients, $S_{\mathrm{MM}}$ matches the best RG selector (pair acc.\ $0.6833$, regret $0.0814$ vs.\ Eq.~7 $0.2087$), matches Eq.~7's top-1 regret on Math 14B ($0.287$ pp vs.\ $4.423$ pp for $\rho$-only), and---unlike linear $-b\log\rho$, which diverges as $\rho \to 0^+$ (proved in \cref{sec:reward})---vanishes smoothly into Lean's $\rho < 1$ starvation regime, where we prospectively freeze its Exp~26 ranking (\texttt{HH} $>$ \texttt{LH} $>$ \texttt{UNI} $>$ \texttt{HL} $>$ \texttt{LL}; SHA-256 \texttt{6db04ab2}).
+With zero fitted coefficients, $S_{\mathrm{MM}}$ tops a 10-baseline RG shootout (marginal $+0.5441$, $p{=}0.0326$, 10-way $p_{\mathrm{Holm}}{=}0.326$, regret $0.0814$ vs.\ Eq.~7 $0.2087$; under exact 9-way partial-Spearman Holm controlling length, only coverage/mixedness rules survive: \texttt{q\_mixed} $p_{\mathrm{Holm}}{=}0.0297$, $S_{\mathrm{MM}}/H$ $p_{\mathrm{Holm}}{=}0.0392$ [$0.0152$ ctrl \texttt{len}+\texttt{tok}] vs.\ Eq.~7 $0.8357$; Exp~34), matches Eq.~7's $0.287$ pp regret on Math 14B, and stays \emph{identically optimal across a $20{\times}$ basin $\rho_0\in[0.1,2.0]$} (\cref{app:e34}) while preserving our frozen Exp~26 ranking (\texttt{HH} $>$ \texttt{LH} $>$ \texttt{UNI} $>$ \texttt{HL} $>$ \texttt{LL}; SHA-256 \texttt{6db04ab2}) across $\rho_0\in[0.1,100]$.
 % SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: `sha256`: `6db04ab2808b83941a7f6a40d1212dc65660def7d7f7dc25165e6531a371deeb`
 % SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: | **`S_MM(rho, H; rho0=2)` (0 params)** | `0.6111` | **`0.287`** |
+% SRC: experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md :: Across the **entire 20× parameter basin $\rho_0 \in [0.1, 2.0]$**, $S_{\mathrm{MM}}$ yields **identical optimal accuracy and regret across all three domains simultaneously**
+% SRC: experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md :: ONLY the three coverage/mixedness selectors survive at $\alpha = 0.05$ (`q_mixed` $p_{\mathrm{Holm9}} = 0.0297$, `S_MM` & `H_only` $p_{\mathrm{Holm9}} = 0.0392$
 
 On synthetic environments (Exp~16 toy), Eq.~7 fails to rank utility across both GINC-HMM \citep{xie2022ginc} and known-MDP families (Spearman $-0.10$ and $-0.21$ in Nights~4--5, with regret $10.78$ vs.\ random $4.42$ in Night~3), while picking the best environment on the next-smaller scale achieves the lowest regret ($0.12$--$0.14$).
 % SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: | P1 law+alpha interval below random's | 1.08 [0.55, 1.82] vs 2.22 [2.03, 2.63] | 0.96 [0.56, 1.73] vs 2.23 [2.08, 2.72] | yes |
@@ -62,7 +64,7 @@ And on our 4-scale Lean SFT data ladder (Exp~17; predicting the held-out 100\% r
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.96\textwidth]{figures/fig_cross_family_and_rg.pdf}
+\includegraphics[width=0.90\textwidth]{figures/fig_cross_family_and_rg.pdf}
 \caption{\textbf{(a)} Cross-family matched Lean SFT scaling on VeriBench validation (135 tasks $\times 8$, no DT, 95\% task bootstrap CIs; Exp~08 v26/v28; Gemma-3 1B/4B queued). \textbf{(b)} Pre-registered Reasoning Gym RL ranking across 16 environments (48 runs, Exp~18c): frozen Eq.~7 crosses zero, while $H$-only is the sole predictor excluding zero.}
 \label{fig:crossfam}
 \end{figure*}
@@ -73,6 +75,6 @@ Pooled over 3 seeds each (no DT, 135 validation tasks $\times 8$), Llama-3.2-1B 
 % SRC: experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v28_llama32_family/results.md :: Llama-3.2-1B reaches 2.96% validation pass@1 (no DT, 3 seeds, SD 0.52 pts) and Llama-3.2-3B reaches 7.35% (3 seeds, SD 0.89 pts); 3B beats 1B by +4.38 pts pass@1 (CI [2.62, 6.42]).
 % SRC: experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v28_llama32_family/results.md :: | Qwen3-1.7B-Base pooled (3 seeds, V26/expt_v16) | 163 / 3240 | 5.03% [2.87, 7.56] | n/a |
 % SRC: experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v28_llama32_family/results.md :: | Qwen3-4B-Base pooled (2 seeds, V26) | 191 / 2160 | 8.84% [5.69, 12.45] | n/a |
-A third family replicate (Gemma-3 1B and 4B \citep{gemma3}, 3 seeds each, 61 Slurm jobs) passed worst-case 17{,}221-token smokes and is currently queued with a frozen prospective forecast (\cref{app:gemma}).
+A third family replicate (Gemma-3 1B and 4B \citep{gemma3}, 3 seeds each, 61 Slurm jobs) passed worst-case 17{,}221-token smokes, completed its first 658-update 1B seed, and has remaining training/evals active with a frozen forecast (\cref{app:gemma}).
 Separately, Phase~0 of Exp~20 ($4{,}312$ Lean-scored train rollouts on Qwen3-1.7B SFT, $4.43\%$ strict) shows an explanatory 2PL IRT model \citep{birnbaum1968irt} strongly ranks which prompts produce active GRPO groups ($\text{AUC}=0.9313$ $[0.9093, 0.9519]$, $p=0.0001$), though it overpredicts active probability ($24.85\%$ vs.\ $13.73\%$, $\text{ECE}=0.1122$).
 % SRC: experiments/20_irt_ability_matched_prompt_selection_grpo_strict_vs_smooth_qwen3_1p7b_sft_vbv1_d013/results.md :: Predicted active share is **0.2485 [0.2273, 0.2694]**, versus observed **0.1373 [0.1068, 0.1691]**

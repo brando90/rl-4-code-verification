@@ -1,7 +1,8 @@
 # Experiment 32 Results: Cross-Family & Cross-Scale `bf16` vs `fp16` Colocated vLLM-vs-PyTorch Log-Probability Mismatch Matrix
 
 - **Date:** 12-23-2026
-- **Host / Hardware:** `mercury2`, NVIDIA RTX A4000 (16 GB Ampere, GPUs `0–6`), `vLLM 0.30.0`, `PyTorch 2.13.0+cu129`, `logprobs_mode="processed_logprobs"`, `logprobs=0`, `T=0.6`, `top_p=0.95`, `top_k=20`, `32` prompts × `G=4` (`128` sequences, `32,768` tokens/cell; `458,752` completion tokens audited across all `14` paired cells).
+- **Host / Hardware:** `mercury2`, NVIDIA RTX A4000 (16 GB Ampere, GPUs `0–6`), `vLLM 0.30.0`, `PyTorch 2.13.0+cu129`, `logprobs_mode="processed_logprobs"`, `logprobs=0`, `T=0.6`, `top_p=0.95`, `top_k=20`, `32` prompts × `G=4` (`128` sequences/cell, up to `256` tokens/seq; **`453,243` exact audited completion tokens** across all `14` paired cells).
+- **Nonparametric significance (Exp 34):** `7/7` fail `bf16`, `7/7` pass `fp16` → exact binomial sign test one-sided $p = 0.00781$ (two-sided $0.01563$), exact Wilcoxon signed-rank on $\log(\text{gate}_{\text{bf16}}/\text{gate}_{\text{fp16}})$ $W = 28.0, p = 0.00781$, geometric-mean reduction **`112.22×`** (`58.7×–317.8×`).
 - **Frozen prospective forecast:** [forecasts/e32_mismatch_forecast_12-23-2026.json](forecasts/e32_mismatch_forecast_12-23-2026.json)
 - **Raw artifacts:** `results/{granite33_2b,llama32_3b,qwen25_coder_1p5b,qwen3_0p6b,qwen3_1p7b,qwen3_4b_base,smollm3_3b}_{bfloat16,float16}.json`
 - **API Spend:** `$0.00` (test split untouched).

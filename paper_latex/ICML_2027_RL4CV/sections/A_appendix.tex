@@ -7,7 +7,7 @@ Switching both inference and trainer forward passes to \texttt{fp16} with \textt
 % SRC: experiments/24_exp20_smoke_8update_fp16_qwen3_1p7b_sft/README.md :: | 1 | 857,536 | 18 | 538 | 0.0648% | 0.00053 | 0.230 | pass |
 % SRC: experiments/24_exp20_smoke_8update_fp16_qwen3_1p7b_sft/README.md :: | 8 | 685,342 | 22 | 488 | 0.0744% | 0.00060 | 0.260 | pass |
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \small
 \begin{tabular}{@{}rrrrrr@{}}
@@ -34,7 +34,7 @@ Update & Tokens & Outside supp. & $|\Delta|>0.05$ & Gate share & Status \\
 Notably, \texttt{B\_s3} rose from $6.15\%$ (\texttt{u1--8}) to $15.82\%$ (\texttt{u9--16}) in training strict pass rate before collapsing to $4.98\%$ (\texttt{u17--32}) precisely as all-fail smooth-only groups rose from $165$ to $204/256$ and conditional smooth credit on strict-$0$ failures doubled from $0.0490$ to $0.0970$ (and $0.1142$ in \texttt{u33--48}).
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: | `B_s3` | `15.65%` | `6.15%` / `0.1008` | `15.82%` / `0.2061` | `4.98%` / `0.1420` | `9.13%` / `0.1951` |
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \scriptsize
 \begin{tabular}{@{}lccccccc@{}}
@@ -69,9 +69,9 @@ Every operational or design change after locking Exp~26's protocol on December~1
 
 \cref{tab:app_e29b} lists the exact counterfactual squared-$L_2$ advantage energy breakdown across all $43{,}008$ deduplicated Exp~25 rollouts ($768$ groups/run $\times 7$ runs).
 All 7 theoretical results in \texttt{GRPOHijackingAndUtilityLaws.lean} compile with Lean~4.18.0 (exit $0$, zero \texttt{sorry}, axioms strictly within \{\texttt{propext}, \texttt{Quot.sound}\}) and pass $2{,}101$ exact \texttt{fractions.Fraction} assertions.
-Live causal interventions \texttt{B\_drgrpo\_s2} and \texttt{B\_strict\_gated\_s2} (exact Exp~25 collapsing seed~2, \texttt{fp16}, lr $5{\times}10^{-6}$, frozen forecast \texttt{75c0984e}) are running on two RTX~A4000 GPUs.
+Live causal interventions on collapsing Exp~25 seeds~2 and~3 (\texttt{fp16}, lr $5{\times}10^{-6}$, frozen forecast \texttt{75c0984e}) are underway: \texttt{B\_strict\_gated\_s2} completed update~1 cleanly on RTX~A4000 ($3$ active groups, $24$ trained seqs, $5$ strict successes, mismatch $0.0707\%$, $0$ nonfinite), while \texttt{B\_drgrpo\_s2}, \texttt{B\_drgrpo\_s3}, and \texttt{B\_strict\_gated\_s3} are queued/running on dedicated 48--80 GB GPUs.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \scriptsize
 \begin{tabular}{@{}lcccccc@{}}
@@ -95,7 +95,7 @@ Run & Val u48 & \texttt{Std-GRPO} all-fail & \texttt{Dr.GRPO} all-fail & \texttt
 
 \cref{tab:app_e31} details the rank-residualized partial Spearman audit on Reasoning Gym (Exp~18c, $16$ envs, $10{,}000$ permutations, $2{,}000$ bootstrap draws) and the zero-parameter $S_{\mathrm{MM}}(\rho, H; \rho_0{=}2)$ comparison across RG, Math 14B, and prospectively frozen Exp~26.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \scriptsize
 \begin{tabular}{@{}lcccccc@{}}
@@ -114,37 +114,43 @@ Predictor & Raw $r$ (RG) & $r$ vs.\ \texttt{len} & Partial $r$ (ctrl \texttt{len
 % SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: | `eq7_frozen` (Math 14B frozen Eq. 7) | `+0.4824` | `+0.7382` (length proxy via $-b\log\rho$) |
 \end{table}
 
-\subsection{Experiment 30 Proof-Substance Compression and Hidden Behavioral Tests}\label{app:e30}
+\subsection{Experiment 30 Proof-Substance Regimes, Hidden Controls, and Exp~33 Floor}\label{app:e30}
 
-\cref{tab:app_e30} combines Stage~30A ($30{,}240$ validation rollouts across all 7 Exp~25 u48 runs) and Stage~30B ($1{,}890$ validation cells, $737$ unique compiling Lean~4.22.0 files evaluated under the frozen Exp~12 v2 hidden gold-reference behavioral test harness, $0$ recompile errors, $8{,}093/8{,}093$ evaluable hidden tests passed).
+\cref{tab:app_e30} combines Stages~30A--30D: all $30{,}240$ validation rollouts ($36{,}026$ kernel-proved theorems across $11{,}761$ passing files, $0$ trivial \texttt{: True} hacks) and all $9$ hidden behavioral conditions ($851$ strict-passing Lean~4.22.0 files including pre-RL \texttt{gate\_u0} and starved \texttt{LL\_s0\_BUDGET}; $0$ recompile errors, \textbf{$9{,}483/9{,}483$ evaluable hidden tests passed}, $763/763$ full-app + $62/62$ part-app).
+Note that Exp~25 hidden evaluation runs on the $k{\in}\{0,1\}$ subset ($270$ cells/run), so \texttt{Gap} equals \texttt{Strict (sub)} minus \texttt{End-to-end hidden}.
+Pre-RL \texttt{gate\_u0} ($15.48\%$) and \texttt{LL\_s0} ($18.00\%$) show that \texttt{A\_s2} ($22.39\%$) stayed near pre-RL target-def referencing while compressing theorem count ($\ge 3$: $0.28\%$) and statement length ($41.4$ chars), whereas \texttt{A\_s0}/\texttt{B\_s1} increased target-def referencing to $77.9\%$--$91.7\%$.
+Exp~33 (\texttt{A\_rich3\_s2}, frozen forecast \texttt{4f9a77d2}) tests the causal floor $n_{\text{thm}}\ge 3$ directly on seed~2.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \scriptsize
-\begin{tabular}{@{}lccccccc@{}}
+\begin{tabular}{@{}lccccccccc@{}}
 \toprule
-Run & Strict $\ge 1$ & Strict $\ge 3$ & Mean thms & Empty \texttt{<think>} & Hidden tests pass & End-to-end hidden (/270) & Gap (pp) \\
+Condition & Strict (all) & Strict $\ge 3$ & Target-def & One-liner & Chars & Strict (sub) & Hidden pass & End-to-end hidden & Gap \\
 \midrule
-\texttt{A\_s0} & 37.34\% & 37.34\% & 4.07 & 27.65\% & 1{,}143 / 1{,}143 & 35.93\% (97) & 4.44 \\
-\texttt{A\_s1} & 54.26\% & 50.62\% & 2.93 & 0.00\% & 1{,}600 / 1{,}600 & 51.48\% (139) & 1.11 \\
-\texttt{A\_s2} & \textbf{61.06\%} & \textbf{0.28\%} & \textbf{1.35} & \textbf{100.00\%} & \textbf{1{,}749 / 1{,}749} & \textbf{54.44\% (147)} & 5.93 \\
-\texttt{B\_s0} & 49.86\% & 49.86\% & 3.95 & 99.91\% & 1{,}559 / 1{,}559 & 48.15\% (130) & 3.70 \\
-\texttt{B\_s1} & 50.23\% & 50.21\% & 3.00 & 0.00\% & 1{,}474 / 1{,}474 & 44.44\% (120) & 5.19 \\
-\texttt{B\_s2} & 3.84\% & 3.77\% & 4.36 & 100.00\% & 130 / 130 & 3.33\% (9) & 0.37 \\
-\texttt{B\_s3} & 15.65\% & 15.51\% & 4.88 & 0.00\% & 430 / 430 & 11.11\% (30) & 2.96 \\
+\texttt{gate\_u0} (Pre-RL) & 4.44\% & --- & 15.48\% & --- & --- & 4.44\% & 590 / 590 & \textbf{3.52\%} (38/1{,}080) & 0.93 \\
+\texttt{LL\_s0} (Exp~26 \#1) & 3.10\% & --- & 18.00\% & --- & --- & 3.10\% & 808 / 808 & \textbf{2.45\%} (53/2{,}160) & 0.65 \\
+\midrule
+\texttt{A\_s0} (rich) & 37.34\% & 37.34\% & \textbf{91.65\%} & \textbf{0.23\%} & 89.6 & 40.37\% & 1{,}143 / 1{,}143 & 35.93\% (97/270) & 4.44 \\
+\texttt{A\_s1} (one-liner) & 54.26\% & 50.62\% & 36.63\% & \textbf{99.69\%} & 102.7 & 52.59\% & 1{,}600 / 1{,}600 & 51.48\% (139/270) & 1.11 \\
+\texttt{A\_s2} (compressed) & \textbf{61.06\%} & \textbf{0.28\%} & 22.39\% & 0.56\% & \textbf{41.4} & 60.37\% & \textbf{1{,}749 / 1{,}749} & \textbf{54.44\%} (147/270) & 5.93 \\
+\texttt{B\_s0} & 49.86\% & 49.86\% & 52.59\% & 24.70\% & 121.3 & 51.85\% & 1{,}559 / 1{,}559 & 48.15\% (130/270) & 3.70 \\
+\texttt{B\_s1} (rich) & 50.23\% & 50.21\% & \textbf{77.92\%} & \textbf{0.00\%} & 91.1 & 49.63\% & 1{,}474 / 1{,}474 & 44.44\% (120/270) & 5.19 \\
+\texttt{B\_s2} (stalled) & 3.84\% & 3.77\% & 23.76\% & 0.69\% & 95.3 & 3.70\% & 130 / 130 & 3.33\% (9/270) & 0.37 \\
+\texttt{B\_s3} (collapsed) & 15.65\% & 15.51\% & 83.79\% & 4.27\% & 136.7 & 14.07\% & 430 / 430 & 11.11\% (30/270) & 2.96 \\
 \bottomrule
 \end{tabular}
-\caption{Exp~30A ($30{,}240$ rollouts) and Exp~30B ($1{,}890$ cells, $k{\in}\{0,1\}$, $8{,}093$ unseen gold-reference tests): zero behavioral failures across all 7 runs; \texttt{A\_s2} compresses theorem surface while maintaining $100\%$ mapped behavioral fidelity.}
+\caption{Exps~30A--30D: $36{,}026$-theorem substance audit ($11{,}761$ strict files, $0$ trivial \texttt{: True}) and $9{,}483/9{,}483$ ($100\%$) unseen gold-reference behavioral tests across $9$ conditions ($851$ files). \texttt{Strict (sub)} is the $270$-cell ($k{\in}\{0,1\}$) subset strict rate for Exp~25 (full split for controls); \texttt{Gap} $=$ \texttt{Strict (sub)} $-$ \texttt{End-to-end hidden}.}
 \label{tab:app_e30}
-% SRC: experiments/30_goodhart_substance_and_hidden_behavioral_tests_audit_start_23Dec2026/results.md :: | `A_s1` | `52.59%` (`142`) | `139 / 139` (`100%`) | `3 / 3` (`100%`) | `0` | `1,600 / 1,600` (`0` fail) | **`51.48%` (`139`)** | `1.11` |
-% SRC: experiments/30_goodhart_substance_and_hidden_behavioral_tests_audit_start_23Dec2026/results.md :: | `B_s0` | `51.85%` (`140`) | `130 / 130` (`100%`) | `7 / 7` (`100%`) | `3` | `1,559 / 1,559` (`0` fail) | **`48.15%` (`130`)** | `3.70` |
+% SRC: experiments/30_goodhart_substance_and_hidden_behavioral_tests_audit_start_23Dec2026/results.md :: | **`A_s1`** (one-liner tactic) | `2,344` | `6,874` | `100.00%` | `36.63%` | `94.62%` | `94.24%` | **`99.69%`** | `102.7` | `0` |
+% SRC: experiments/30_goodhart_substance_and_hidden_behavioral_tests_audit_start_23Dec2026/results.md :: | **`B_s1`** (rich proofs) | `2,170` | `6,509` | `98.48%` | **`77.92%`** | **`100.00%`** (`64.8%` all) | `66.68%` | **`0.00%`** | `91.1` | `0` |
 \end{table}
 
 \subsection{Experiment 32 Cross-Family \texttt{bf16} vs.\ \texttt{fp16} Mismatch Matrix}\label{app:e32}
 
-\cref{tab:app_e32} details all $14$ paired cells ($7$ models across $5$ families, $32{,}768$ completion tokens/cell $= 458{,}752$ tokens total on RTX~A4000, \texttt{vLLM 0.30.0}, \texttt{logprobs\_mode="processed\_logprobs"}).
+\cref{tab:app_e32} details all $14$ paired cells ($7$ models across $5$ families, up to $32{,}768$ tokens/cell, $453{,}243$ exact audited tokens on RTX~A4000, \texttt{vLLM 0.30.0}, \texttt{logprobs\_mode="processed\_logprobs"}; exact one-sided binomial sign and Wilcoxon signed-rank $W{=}28.0, p{=}0.00781$; geometric-mean reduction $112.22{\times}$).
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \scriptsize
 \begin{tabular}{@{}llcccccc@{}}
@@ -160,17 +166,41 @@ Model & Family & \texttt{bf16} gate\% & \texttt{bf16} out / max$|\Delta|$ & \tex
 \texttt{Granite-3.3-2B-Inst} & Granite & 9.6176\% & 20 / 0.952 & \textbf{0.1251\%} & 3 / 0.084 & 76.9$\times$ & FAIL / \textbf{PASS} \\
 \bottomrule
 \end{tabular}
-\caption{Exp~32 cross-family \texttt{bf16} vs.\ \texttt{fp16} truncated-support mismatch audit on RTX~A4000 ($32{,}768$ tokens/cell): 7/7 models fail \texttt{bf16} and 7/7 pass \texttt{fp16} ($58.7{\times}$--$317.8{\times}$ reduction).}
+\caption{Exp~32 cross-family \texttt{bf16} vs.\ \texttt{fp16} truncated-support mismatch audit on RTX~A4000 ($453{,}243$ exact audited tokens): 7/7 models fail \texttt{bf16} and 7/7 pass \texttt{fp16} ($58.7{\times}$--$317.8{\times}$ reduction; exact sign/Wilcoxon $p{=}0.00781$).}
 \label{tab:app_e32}
 % SRC: experiments/32_cross_family_bf16_fp16_logprob_mismatch_matrix_start_23Dec2026/results.md :: | `Qwen3-1.7B` | Qwen3 | 1.7B | **`9.1370%`** | `18` | `1.1470` | **`0.1556%`** | `2` | `0.3069` | **`58.7×`** | FAIL / **PASS** |
 % SRC: experiments/32_cross_family_bf16_fp16_logprob_mismatch_matrix_start_23Dec2026/results.md :: | `Qwen3-4B-Base` | Qwen3 | 4.0B | **`7.6452%`** | `11` | `0.6455` | **`0.0717%`** | `1` | `0.0909` | **`106.7×`** | FAIL / **PASS** |
 \end{table}
 
-\subsection{Queued Overnight Extensions: Gemma-3 SFT (Exp~08 v28) and Qwen3-4B Probe (Exp~28)}\label{app:gemma}
+\subsection{Experiment 34 Sensitivity, 10-Baseline Shootout, and Temporal Precedence}\label{app:e34}
+
+Across the $20{\times}$ basin $\rho_0 \in [0.1, 2.0]$, $S_{\mathrm{MM}}(\rho,H;\rho_0)$ yields identical RG Spearman ($+0.5441$), pair accuracy ($0.6833$), RG regret ($0.0814$), Math 14B regret ($0.287$ pp), and Exp~26 ranking (\texttt{HH} $>$ \texttt{LH} $>$ \texttt{UNI} $>$ \texttt{HL} $>$ \texttt{LL}, preserved through $\rho_0{=}100$).
+\cref{tab:app_e34_temp} reports chronological all-fail energy shares across all $43{,}008$ Exp~25 rollouts, establishing temporal precedence before collapse.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Run (Val u48 strict) & \texttt{u1--8} (\texttt{Std} / \texttt{Dr.GRPO}) & \texttt{u9--16} (\texttt{Std} / \texttt{Dr.GRPO}) & \texttt{u17--32} (\texttt{Std} / \texttt{Dr.GRPO}) & \texttt{u33--48} (\texttt{Std} / \texttt{Dr.GRPO}) \\
+\midrule
+\texttt{B\_s0} (49.86\%, esc.) & 76.99\% / \textbf{3.09\%} & 77.12\% / \textbf{3.84\%} & 66.52\% / \textbf{3.16\%} & 42.79\% / \textbf{0.83\%} \\
+\texttt{B\_s1} (50.23\%, esc.) & 85.45\% / \textbf{4.53\%} & 74.80\% / \textbf{2.26\%} & 50.64\% / \textbf{1.11\%} & 34.69\% / \textbf{0.41\%} \\
+\texttt{B\_s2} (\textbf{3.82\%}, stall) & \textbf{84.68\%} / \textbf{9.15\%} & \textbf{87.27\%} / \textbf{11.41\%} & \textbf{90.17\%} / \textbf{18.23\%} & \textbf{85.90\%} / \textbf{15.40\%} \\
+\texttt{B\_s3} (\textbf{15.65\%}, coll.) & \textbf{77.98\%} / \textbf{4.87\%} & \textbf{67.23\%} / \textbf{3.60\%} & \textbf{85.00\%} / \textbf{15.40\%} & \textbf{82.50\%} / \textbf{13.30\%} \\
+\bottomrule
+\end{tabular}
+\caption{Exp~34 chronological all-fail energy across $43{,}008$ Exp~25 rollouts: \texttt{Std-GRPO} all-fail squared energy stands at $77.0\%$--$85.5\%$ in \texttt{u1--8} across all 4 Arm~B seeds (escaping and failing alike), establishing a shared early background driver rather than a post-collapse artifact; \texttt{Dr.GRPO} cuts it to $3.1\%$--$9.2\%$ (\texttt{Strict-Gated} $= 0.00\%$ everywhere).}
+\label{tab:app_e34_temp}
+% SRC: experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md :: | `B_s2` (**`3.82%`**, stalled) | **`84.68%`** / **`9.15%`** | **`87.27%`** / **`11.41%`** | **`90.17%`** / **`18.23%`** | **`85.90%`** / **`15.40%`** |
+% SRC: experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md :: | `B_s3` (**`15.65%`**, collapsed) | **`77.98%`** / **`4.87%`** | **`67.23%`** / **`3.60%`** | **`85.00%`** / **`15.40%`** | **`82.50%`** / **`13.30%`** |
+\end{table}
+
+\subsection{Active Extensions: Gemma-3 SFT (Exp~08 v28) and Qwen3-4B Probe (Exp~28)}\label{app:gemma}
 
 \begin{itemize}
-\item \textbf{Exp~08 v28 Gemma-3 full replicate (frozen forecast \texttt{cccb143b}, 61 Slurm jobs):} Extends matched Lean SFT to a third model family (\texttt{unsloth/gemma-3-1b-pt} and \texttt{unsloth/gemma-3-4b-pt}, 3 seeds each, all 1{,}315 examples retained at \texttt{V28\_MAX\_SEQ=17408}, SDPA + chunked vocabulary loss + \texttt{HostAdamW} with 160 GB host RAM for 4B). Prospective predictions: 1B pass@1 $\in [0.2\%, 3.5\%]$, 4B pass@1 $\in [2.0\%, 9.0\%]$, $4\text{B} - 1\text{B} > 0$ (CI $>0$), seed SD $< 1.2$ pp.
+\item \textbf{Exp~08 v28 Gemma-3 full replicate (frozen forecast \texttt{cccb143b}, 61 Slurm jobs):} Extends matched Lean SFT to \texttt{unsloth/gemma-3-1b-pt} and \texttt{unsloth/gemma-3-4b-pt} (3 seeds each, 1{,}315 examples at \texttt{V28\_MAX\_SEQ=17408}). Seed~0 of 1B completed 658 updates cleanly; validation and remaining seeds are active. Prospective predictions: 1B $\in [0.2\%, 3.5\%]$, 4B $\in [2.0\%, 9.0\%]$, $4\text{B} - 1\text{B} > 0$, seed SD $< 1.2$ pp.
 % SRC: experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v28_llama32_family/PROTOCOL.md :: `gemma-3-1b-pt` pooled validation pass@1 (no DT): `[0.2%, 3.5%]`
-\item \textbf{Exp~28 Phase~0 Qwen3-4B Lean $\rho$--$H$ probe (frozen forecast \texttt{af88b429}, 37 Slurm jobs):} Probes the trained Qwen3-4B SFT checkpoint (single seed \texttt{s20260830}, $8.98\%$ val pass@1, $97/1{,}080$, no DT) with $3{\times}G{=}8$ rollouts across all $539$ train tasks (seeds $2801$--$2803$) plus validation gate (seed $91$). Prospective predictions: validation gate $\in [6.98\%, 10.98\%]$, mixed train tasks $\in [135, 260]/539$, $\ge 3/4$ (target $4/4$) natural fallback quadrants with $\rho > 0$, and $\rho_{\text{UNI,4B}} > 9.99$, $H_{\text{UNI,4B}} > 0.135$.
+\item \textbf{Exp~28 Phase~0 Qwen3-4B Lean $\rho$--$H$ probe (frozen forecast \texttt{af88b429}, 37 Slurm jobs):} Validation gate ($135{\times}8$, seed~91, $0$ unscored, no DT) \textbf{PASSED at $108/1{,}080 = 10.00\%$ strict pass@1} ($31/135$ pass@8, cleanly inside frozen $[6.98\%, 10.98\%]$ and $2.25{\times}$ stronger than 1.7B's $4.44\%$). Three $539{\times}8$ train probes are running to test mixed tasks $\in [135, 260]/539$, $\ge 3/4$ natural quadrants with $\rho > 0$, $\rho_{\text{UNI,4B}} > 9.99$, and $H_{\text{UNI,4B}} > 0.135$.
 % SRC: experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/PROTOCOL.md :: Uniform-pool `ρ_4B > ρ_1.7B` (`> 9.99`) and `H_4B > H_1.7B` (`> 0.135`).
 \end{itemize}

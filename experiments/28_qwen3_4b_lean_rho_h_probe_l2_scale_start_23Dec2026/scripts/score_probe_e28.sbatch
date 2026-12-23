@@ -2,7 +2,7 @@
 #SBATCH -J rl4cv_e28_score
 #SBATCH -p normal
 #SBATCH -c 1
-#SBATCH --mem=16G
+#SBATCH --mem=32G
 #SBATCH --array=0-7
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=brando.science@gmail.com

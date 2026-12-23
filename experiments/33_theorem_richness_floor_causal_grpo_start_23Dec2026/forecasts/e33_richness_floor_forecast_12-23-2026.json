@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-23",
+  "disclosure": "Frozen prior to submitting A_rich3_s2 on Sherlock; zero training updates or validation evaluations exist at freeze time.",
+  "experiment": "33_theorem_richness_floor_causal_grpo",
+  "baseline_comparator": "Exp 25 A_s2 (seed 2, min_theorems=1): u48 val strict >=1 thm = 61.06%, strict >=3 thm = 0.28% (12/4,320), mean_thms = 1.35.",
+  "intervention": "Arm A strict kernel_binary with --min-theorems 3 on identical seed 2, Qwen3-1.7B SFT step_658, 539 train tasks, fp16, lr=5e-6, 48 updates, no DT, veribench@1.3.",
+  "predictions": {
+    "P33_1_blocks_theorem_compression": "At update 48 on D-013 validation (135 tasks x 16 or 32, no DT), A_rich3_s2 achieves strict >=3-theorem pass@1 >= 30.0% (vs 0.28% in A_s2, >= +29.7 pp gain) with mean_thms_on_strict >= 3.0.",
+    "P33_2_preserves_strong_headline_and_hidden_fidelity": "A_rich3_s2 maintains headline strict pass@1 >= 35.0% and >= 95% conditional hidden gold-reference behavioral test pass rate (matching Exp 30B's 100% evaluable fidelity).",
+    "P33_3_numerics_gate_clean": "fp16 truncated-support log-probability mismatch stays <= 0.50% (well under the 1.0% abort limit) across all 48 updates."
+  }
+}

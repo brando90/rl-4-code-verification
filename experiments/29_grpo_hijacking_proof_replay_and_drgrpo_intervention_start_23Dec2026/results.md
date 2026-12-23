@@ -44,11 +44,12 @@
 
 ---
 
-## Part 29C — Live Causal Lean 4.22.0 GRPO Intervention on Collapsing Seed `2` (`mercury1`)
+## Part 29C — Live Causal Lean 4.22.0 GRPO Interventions on Collapsing Seeds `2` and `3` (`mercury1` + Sherlock)
 
 - **Frozen prospective forecast:** [forecasts/e29_causal_forecast_12-23-2026.json](forecasts/e29_causal_forecast_12-23-2026.json) (`sha256: 75c0984e9130ee36a39efeffc90657b99dacead212f9d7798b66544aeff2bf42`)
-- **Host & GPUs:** `mercury1` (RTX A4000 16 GB, both verified `< 12 MiB, 0%` twice > 60 s apart prior to launch), isolated trainer `/lfs/mercury1/0/brando9/rl4cv_e29/trainer/train_e29.py` (`fp16`, `lr=5e-6`, `step_658`, `539` train tasks, smooth declaration adapter, exact Exp 25 collapsing **seed `2`**, `48` updates, `--save-at 16,32,48`).
-- **Status (12-23-2026):** **RUNNING cleanly** (`100%` GPU util, `11.3 GiB / 16.0 GiB` VRAM, CUDA graphs captured, generating rollouts):
-  - `B_drgrpo_s2` (GPU 0, `tmux e29-drgrpo-s2`, `--adv-mode drgrpo`, log `/lfs/mercury1/0/brando9/rl4cv_e29/logs/B_drgrpo_s2.log`)
-  - `B_strict_gated_s2` (GPU 9, `tmux e29-strictgated-s2`, `--adv-mode strict_gated`, log `/lfs/mercury1/0/brando9/rl4cv_e29/logs/B_strict_gated_s2.log`)
-- **Pre-registered success criterion:** Both causal interventions prevent the `B_s2` collapse (`3.82%` val strict under `Std-GRPO`), reaching held-out validation strict pass@1 `>= 25.0%` at update 48 (`no DT`, `veribench@1.3`) while holding conditional all-fail smooth reward inflation `< +50%` and `fp16` mismatch gate `<= 1.0%`.
+- **Active live runs (12-23-2026, `fp16`, `lr=5e-6`, `step_658`, `539` train tasks, smooth declaration adapter, `48` updates, `--save-at 16,32,48`, `$0.00` API spend, `no DT`, test split sealed):**
+  - **`B_strict_gated_s2` (`mercury1` GPU 9, RTX A4000, `tmux e29-strictgated-s2`):** **Update 1 COMPLETED CLEANLY** — `active_groups = 3`, `trained_sequences = 24` (zero all-fail groups trained, vs. `111/128` in `Std-GRPO` `B_s2`), `strict_successes = 5`, `train_gate_share = 0.000707` (`0.0707%`, `14×` below the `1.0%` gate), `train_nonfinite_params_after_step = 0`, `train_grad_norm = 0.0428`, `train_is_mean = 0.9963`; actively running Update 2 (`100%` GPU util).
+  - **`B_drgrpo_s2` (Sherlock `H100_SXM5 | L40S`, Slurm Job `56856532`):** Initial `mercury1` GPU 0 attempt hit a co-tenant OOM (`594 MiB` short after another user spawned 5 jobs taking ~3.7 GiB on GPU 0), so moved cleanly to dedicated 48–80 GB Sherlock GPU with per-job `MASTER_PORT` isolation (`$SCRATCH/rl4cv_sherlock/e29_causal/jobs_e29_e33.tsv`).
+  - **`B_drgrpo_s3` (Sherlock `H100_SXM5 | L40S`, Slurm Job `56856535`):** Multi-seed replication on second collapsing Exp 25 seed (`B_s3`, `15.65%` under `Std-GRPO`).
+  - **`B_strict_gated_s3` (Sherlock `H100_SXM5 | L40S`, Slurm Job `56856536`):** Multi-seed `Strict-Gated` replication on `B_s3`.
+- **Pre-registered success criterion:** Causal interventions prevent the `B_s2` (`3.82%`) / `B_s3` (`15.65%`) collapse under `Std-GRPO`, reaching held-out validation strict pass@1 `>= 25.0%` at update 48 (`no DT`, `veribench@1.3`) while holding conditional all-fail smooth reward inflation `< +50%` and `fp16` mismatch gate `<= 1.0%`.
