@@ -1,0 +1,61 @@
+\section{Reward-Channel Collapse: GRPO Group-Normalized Partial-Credit Hijacking}\label{sec:reward}
+
+A natural response to sparse binary verification ($4.26\%$ starting pass@1) is to replace strict binary rewards with denser partial credit.
+Experiment~25 tested this directly on Qwen3-1.7B SFT (\texttt{step\_658}, $48$ updates, $539$ train tasks, lr $5{\times}10^{-6}$, \texttt{fp16} with mismatch $\le 0.14\%$ on all strict runs and $\le 0.384\%$ across all 7 runs, no DT): \textbf{Arm~A} trained on strict \texttt{kernel\_binary} reward ($3$ seeds), while \textbf{Arm~B} trained on a declaration-level smooth partial-credit adapter ($4$ seeds; seed~3 added post hoc after seed~2 stalled).
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: A 37.34, 54.26, 61.06; B 49.86, 50.23, 3.82, 15.65
+
+\paragraph{Strict reward trains reliably; smooth partial credit is bistable.}
+Evaluated on the 135-task validation split ($32$ samples/task $= 4{,}320$ cells/run at update~48), all three Arm~A runs improved dramatically from $4.26\%$ to $\mathbf{37.34\%}$, $\mathbf{54.26\%}$, and $\mathbf{61.06\%}$ (3-seed pooled $50.89\%$ $[43.55, 57.84]$).
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: A 50.89% [43.55, 57.84], B 34.64% [28.99, 40.15]
+Arm~B was sharply bimodal: seeds~0 and~1 reached $49.86\%$ and $50.23\%$, whereas seed~2 stalled at $\mathbf{3.82\%}$ ($165/4{,}320$) and seed~3 ended at $\mathbf{15.65\%}$ ($676/4{,}320$).
+Pooled across all 7 runs ($3$A vs.\ $4$B), $B - A = \mathbf{-21.00}$ pp (task-only 95\% CI $[-24.29, -17.73]$, which excludes seed variance; 3-vs-3 $-16.25$ pp $[-19.17, -13.28]$); at the run level, exact permutation across the 7 run means yields two-sided $p = 0.286$ (smallest achievable $p$ for 3 vs.\ 4 runs is $0.057$).
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: exact permutation test over the 7 run means, two-sided p = 0.286
+Thus the pre-registered smooth-reward hypothesis ($B - A \ge +1.5$ pp) is not met, and Arm~B introduces a catastrophic failure mode absent from Arm~A (\cref{fig:exp25}a).
+Both arms also cut stated theorems per cell from $9.16$ at update~0 to $1.38$--$5.57$ at update~48 (e.g., \texttt{A\_s2} $1.38$, \texttt{B\_s2} $5.57$), showing that kernel-pass gains do not preclude dropping proof obligations under \texttt{--skip-tc}.
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: stated theorems per cell at 48: A s2 1.38, B s2 5.57 (start 9.16
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig_exp25_collapse.pdf}
+\caption{\textbf{GRPO partial-credit hijacking in Exp~25.} \textbf{(a)} Update-48 held-out strict pass@1 ($4{,}320$ cells/run): 3/3 strict runs succeed ($37.3\%$--$61.1\%$), whereas 2/4 smooth runs collapse (\texttt{B\_s2} $3.8\%$, \texttt{B\_s3} $15.7\%$). \textbf{(b)} Conditional smooth reward on \emph{zero-strict failures} ($\mathrm{strict}{=}0$): failing smooth runs double their non-proving partial credit (\texttt{B\_s2} $+103\%$, \texttt{B\_s3} $+133\%$) while strict accuracy stalls or regresses.}
+\label{fig:exp25}
+\end{figure*}
+
+\paragraph{Mechanism audit: why smooth reward collapses.}
+Earlier reports left the cause of \texttt{B\_s2}/\texttt{B\_s3} failure unidentified.
+Auditing all $48$ updates ($768$ groups, $6{,}144$ deduplicated rollouts per run; \cref{tab:exp25_audit} and \cref{fig:exp25}b) uncovers \textbf{GRPO group-normalized partial-credit hijacking}:
+\begin{enumerate}
+\item \emph{All-fail variance amplification.} In Arm~A, zero-success groups have zero reward variance and contribute \emph{zero} gradients (\texttt{trained\_seqs} ramps cleanly from $17$--$37$ to $56.5$--$58.5$ of $128$ rollouts/update; $0/256$ all-fail groups train). In Arm~B, \textbf{$165$--$190 / 256$ groups ($64.5\%$--$74.2\%$)} in early training (\texttt{u1--16}) across all 4 seeds---and \textbf{$165$--$211 / 256$ ($64.5\%$--$82.4\%$)} across all blocks of failing runs \texttt{B\_s2}/\texttt{B\_s3}---contain \emph{zero} strict proofs yet nonzero variance in declaration-level partial credit (mean $\approx 0.045$). Because GRPO divides each group's advantage by its within-group standard deviation, $O(0.04)$ partial-credit fluctuations on non-proving files receive the same unit-variance $O(1)$ gradient weight as genuine kernel-verified proofs, inflating \texttt{trained\_seqs} to $109$--$123 / 128$.
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: `165–190 / 256` groups (`64.5%–74.2%`)
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: `165–211 / 256` (`64.5%–82.4%`)
+\item \emph{Active optimization of non-proving failures.} In \texttt{B\_s0} and \texttt{B\_s1} (which escaped early), strictly mixed groups grew rapidly ($53{\to}115$ and $47{\to}128$ per 256-group block), shrinking all-fail smooth-only groups ($178{\to}86$ and $186{\to}68$). In \texttt{B\_s2} and \texttt{B\_s3}, all-fail smooth-only groups stayed locked at $195$--$211/256$ ($76\%$--$82\%$) throughout \texttt{u17--48} while conditional smooth reward on \emph{zero-strict failures} more than doubled: \texttt{B\_s2} rose from $0.0459 \to 0.0934$ ($+103\%$) with the highest late gradient norm of any run ($0.4323$ vs.\ $0.135$--$0.245$ in Arm~A), and \texttt{B\_s3} initially improved in updates 9--16 ($6.15\% \to 15.82\%$ strict) before \emph{regressing to $4.98\%$} in updates 17--32 as all-fail smooth-only groups jumped $165 \to 204/256$ and $\E[\text{smooth} \mid \text{strict}{=}0]$ surged $0.0490 \to 0.1142$ ($+133\%$).
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: (`B_s2`: `0.0459 → 0.0934`, `+103%`; `B_s3`: `0.0490 → 0.1142`, `+133%`)
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: highest late-stage gradient norm of all seven runs (`0.4323` in `u33–48`
+\end{enumerate}
+For environment-utility theory, this exposes a crucial distinction: denser partial credit inflates apparent active-group count without increasing \emph{kernel-verified usable signal density} $\rho$, and under scale-invariant GRPO normalization it creates a bistable trap.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Run & Val u48 & Trained seqs/up & Strict-mix & Smooth-only & $\E[\text{sm}\mid\text{st}{=}0]$ \\
+    & pass@1  & (u1--8$\to$33--48) & (u1--16$\to$33--48) & (strict$=0$) & (u1--16$\to$33--48) \\
+\midrule
+\texttt{A\_s0} & 37.34\% & 37$\to$59 & 77$\to$117 & 0$\to$0 & 0.000$\to$0.000 \\
+\texttt{A\_s1} & 54.26\% & 17$\to$57 & 43$\to$113 & 0$\to$0 & 0.000$\to$0.000 \\
+\texttt{A\_s2} & 61.06\% & 26$\to$58 & 60$\to$116 & 0$\to$0 & 0.000$\to$0.000 \\
+\midrule
+\texttt{B\_s0} & 49.86\% & 113$\to$101 & 53$\to$115 & 178$\to$86 & 0.045$\to$0.086 \\
+\texttt{B\_s1} & 50.23\% & 110$\to$99  & 47$\to$128 & 186$\to$68 & 0.043$\to$0.066 \\
+\texttt{B\_s2} & \textbf{3.82\%} & 111$\to$116 & 31$\to$32 & \textbf{190$\to$195} & \textbf{0.046$\to$0.093} \\
+\texttt{B\_s3} & \textbf{15.65\%} & 109$\to$121 & 63$\to$42 & \textbf{165$\to$198} & \textbf{0.049$\to$0.114} \\
+\bottomrule
+\end{tabular}}
+\caption{Exp~25 rollout-level signal separation (256 groups per 16-update block across all 7 runs). Failing smooth runs (\texttt{B\_s2}, \texttt{B\_s3}) remain dominated by all-fail smooth-only groups while doubling non-proving smooth credit.}
+\label{tab:exp25_audit}
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: | `B_s2` | `3.82%` |
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: | `B_s3` | `15.65%` |
+\end{table}

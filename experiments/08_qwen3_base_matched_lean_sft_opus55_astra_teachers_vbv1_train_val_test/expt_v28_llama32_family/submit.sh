@@ -4,9 +4,10 @@
 # usage: cd $SCRATCH/rl4cv_sherlock/expt_v28 && bash submit.sh smoke    # first; read the smoke logs
 #        cd $SCRATCH/rl4cv_sherlock/expt_v28 && bash submit.sh full     # after the smoke passed and prepare_receipt.json exists
 #        cd $SCRATCH/rl4cv_sherlock/expt_v28_gemma_smoke && bash submit.sh gemma-smoke   # Gemma-3 smoke only, in its own copy of this folder
+#        cd $SCRATCH/rl4cv_sherlock/expt_v28_gemma_full && bash submit.sh gemma-full     # Gemma-3 full 3-seed replicate, in its own directory
 set -euo pipefail
 cd "$(dirname "$0")"
-MODE=${1:?smoke or full}
+MODE=${1:?smoke, full, gemma-smoke, or gemma-full}
 mkdir -p logs
 MAIL=(--mail-type=BEGIN,END,FAIL --mail-user=brandojazz@gmail.com,brando.science@gmail.com)
 DEP=(--kill-on-invalid-dep=yes)
@@ -59,6 +60,7 @@ if [ "$MODE" = gemma-full ]; then
   # Must run in its own isolated directory ($SCRATCH/rl4cv_sherlock/expt_v28_gemma_full) with verified prepare_receipt.json.
   T=jobs_v28_gemma_full.tsv
   test -f prepare_receipt.json || { echo "prepare_receipt.json missing" >&2; exit 2; }
+  test -f token_manifest_gemma3.jsonl && test -f data/tokens_gemma3.pt || { echo "Gemma-3 prepared data missing (wrong directory?)" >&2; exit 2; }
   test ! -e "$T" || { echo "Existing submission receipt $T: inspect before another launch." >&2; exit 2; }
   export V28_MAX_SEQ=17408 V28_ARMS=gemma1b,gemma4b V28_ATTN=sdpa V28_CHUNKED_LOSS=auto
   export V28_JOBS_TSV="$T" V28_SACCT_TXT="sacct_v28_gemma_full.txt"

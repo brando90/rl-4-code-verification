@@ -1,0 +1,59 @@
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Anonymized double-blind ICML 2027 submission build.
+\usepackage{icml2027}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\newif\ifanonymized
+\anonymizedtrue
+
+\newcommand{\PH}[1]{\textcolor{red}{\textbf{[E26:\,#1]}}}
+\newcommand{\Uhat}{\hat{U}}
+\newcommand{\E}{\mathbb{E}}
+\IfFileExists{generated/e26_numbers.tex}{\input{generated/e26_numbers.tex}}{\input{e26_placeholders.tex}}
+
+\icmltitlerunning{Where Do RL Environment-Utility Laws Break? Lean 4 Code Verification}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{Where Do RL Environment-Utility Laws Break?\texorpdfstring{\\}{ }
+Pre-Registered Empirical Boundaries in Lean~4 Code Verification}
+
+\icmlsetsymbol{equal}{*}
+
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Author(s)}{anon}
+\end{icmlauthorlist}
+
+\icmlaffiliation{anon}{Anonymous Institution}
+\icmlcorrespondingauthor{Anonymous Author}{anon@example.org}
+
+\icmlkeywords{reinforcement learning, scaling laws, environment selection, Lean 4, formal verification, GRPO, reward shaping}
+
+\vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\input{body}
+
+\bibliography{refs_anon}
+\bibliographystyle{icml2027}
+
+\newpage
+\appendix
+\onecolumn
+\input{sections/A_appendix}
+
+\end{document}

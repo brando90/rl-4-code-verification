@@ -1,0 +1,32 @@
+\begin{abstract}
+Choosing which prompt distribution and reward channel to train on moves post-training reinforcement learning (RL) outcomes by tens of percentage points, yet exhaustive RL sweeps over environments are prohibitively expensive.
+Prior work on math RL argues that held-out environment utility can be forecast before RL from two starting-policy statistics---usable signal density $\rho$ and effective coverage $H$---achieving 2.29-point RMSE at 14B, while reward-shaping practice often assumes denser partial credit cures sparse binary verifiers.
+We test both assumptions under strictly pre-registered, SHA-256-frozen forecasts in Lean~4 verified code generation (\texttt{veribench@1.3}, 896 tasks; frozen task-group split: train 539 / validation 135 / sealed test 222) and adjacent verifiable domains, finding sharp operational and predictive boundaries.
+Specifically, we audit: (1) cross-domain transfer across 16 Reasoning Gym RL environments (48 runs), synthetic Markov decision processes, and a 4-scale Lean supervised fine-tuning (SFT) ladder; (2) log-probability mismatch numerics between vLLM and trainer in colocated GRPO; (3) strict kernel-binary versus smooth declaration-level partial-credit GRPO (7 runs, 43{,}008 rollouts); and (4) a pre-registered policy-relative $2{\times}2$ Lean GRPO test at Qwen3-1.7B with an overnight Qwen3-4B multi-scale probe.
+Across domains, frozen math Eq.~7 coefficients fail to beat random selection on Reasoning Gym (Spearman $+0.482$ $[-0.04, +0.80]$, top-1 regret $0.209$ vs.\ $0.197$ random, whereas $H$ alone reaches $+0.544$ $[+0.09, +0.83]$ and regret $0.081$), rank negatively on synthetic MDPs ($-0.10, -0.21$), and worsen Lean SFT forecast error ($1.790$ vs.\ $1.372$ pp).
+% SRC: experiments/18_reasoning_gym_generated_env_prerl_scoring_qwen3/expt_18c/results_18c.md :: Spearman **+0.482** (95% CI [-0.04, +0.80]
+% SRC: experiments/18_reasoning_gym_generated_env_prerl_scoring_qwen3/expt_18c/results_18c.md :: top-1 regret **0.209** vs 0.197 expected for a random pick
+% SRC: experiments/18_reasoning_gym_generated_env_prerl_scoring_qwen3/expt_18c/results_18c.md :: Only H_only beats random by the CI rule (+0.544 [+0.09, +0.83], regret 0.081)
+% SRC: experiments/17_heldout_prediction_of_unseen_experiments_agentic_rl_and_rsi_scaling_law/results.md :: Adding usable signal density and coverage makes the error worse (1.790)
+In Lean GRPO, standard \texttt{bf16} fails the 1\% mismatch gate ($2.62\%$), whereas \texttt{fp16} with \texttt{fp32} master weights holds mismatch $\le 0.14\%$ on all strict runs ($\le 0.384\%$ across all 7 runs, well below the $1\%$ limit) and lifts strict pass@1 from $4.26\%$ to $37.34\%$--$61.06\%$; however, dense partial credit underperforms ($-21.00$ pp pooled across 3 strict vs.\ 4 smooth seeds; run-level $p=0.286$) because \emph{GRPO group-normalized partial-credit hijacking} amplifies $O(0.04)$ variance across $64.5\%$--$74.2\%$ early ($64.5\%$--$82.4\%$ in failing runs) all-fail groups to unit-variance gradients, doubling conditional non-proving smooth reward ($+103\%$ to $+133\%$) while held-out strict pass@1 stalls (\texttt{B\_s2}: $3.82\%$, $165/4{,}320$) or in-loop training strict rate regresses (\texttt{B\_s3}: $15.8\% \to 5.0\%$, ending at $15.65\%$ held-out val).
+% SRC: experiments/20_irt_ability_matched_prompt_selection_grpo_strict_vs_smooth_qwen3_1p7b_sft_vbv1_d013/results.md :: Update 2 has **22,654/864,717 = 2.61982%** mismatched token positions
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: is -21.00 points, task-only 95% interval [-24.29, -17.73]
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: `165–190 / 256` groups (`64.5%–74.2%`)
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: all 7 runs `<= 0.384%`, well under the `1%` limit
+In our pre-registered Lean $2{\times}2$ test (Exp~26, post-probe amended A12 after natural \texttt{LH}/\texttt{LL} quadrants hit $\rho{=}0$ at 1.7B), live training telemetry shows the math-favored \texttt{LL} cell ($\Uhat{=}+10.70$~pp) starving at $1$ active group over $19.29$M tokens while \texttt{HH}/\texttt{LH} ($\Uhat{=}-7.51, -6.31$~pp) climb to $73\%$--$79\%$ train strict; held-out validation verdict: \EVerdict\ (multi-scale L2 cross-scale transfer remains untested pending Exp~28 at 4B).
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/TELEMETRY_AUDIT_12-23-2026.md :: exhausted its entire `18.39M`-token budget in 18 updates with only **1 active group (8 trained sequences total)**
+Together, these results map concrete prerequisites---coverage-focused pre-RL diagnostics, mismatch-gated \texttt{fp16} training, and scale-aware advantage normalization---for reliable RL environment selection in formal verification.
+\end{abstract}
+
+\input{sections/01_intro}
+\input{sections/02_method}
+\input{sections/03_cross_domain}
+\input{sections/04_reward_collapse}
+\input{sections/05_lean_2x2}
+\input{sections/06_related_limits}
+
+\section*{Impact Statement}
+This work investigates when pre-RL scaling laws and dense partial-credit rewards succeed or fail in formally verified code generation with Lean~4. Identifying failure modes---such as blind cross-domain coefficient transfer, log-probability precision mismatch, and GRPO partial-credit hijacking---helps practitioners avoid wasted compute and fragile reward shaping when training theorem-proving and verification agents. Improved formally verified code synthesis could increase software reliability in safety-critical domains, though theorem-dropping behaviors (Section~\ref{sec:reward}) show that kernel-checked compilation alone does not guarantee faithful specification coverage without independent specification auditing.
+
+\section*{AI Disclosure Statement}
+AI coding and writing assistants were used to help scaffold experiment scripts, run deterministic log-aggregation audits, draft LaTeX prose and figures, and perform structured quality-assurance reviews. All experimental protocols, SHA-256-frozen forecasts, statistical checks, Lean~4 kernel verifications, automated source-to-text traceability checks (\texttt{scripts/check\_sources.py}), and scientific claims were audited and verified by the authors, who take full responsibility for the paper.

@@ -16,6 +16,12 @@
 
 ## Slurm job IDs (Sherlock `$SCRATCH/rl4cv_sherlock/expt_28_qwen4b_probe/jobs_e28.tsv`)
 
-Populated immediately upon submission below.
+| Phase | Job ID |
+|---|---|
+| `gen_gate_val` / `score_gate_val[0-7]` | `56805662` / `56805663` |
+| `gen_probe1` / `score_probe1[0-7]` | `56805664` / `56805665` |
+| `gen_probe2` / `score_probe2[0-7]` | `56805666` / `56805667` |
+| `gen_probe3` / `score_probe3[0-7]` | `56805668` / `56805669` |
+| `collect` (`afterany`) | `56805670` |
 
-**TLDR-end:** [rl-4-code-verification: exp28 4B rho-H probe] Locked protocol and frozen prospective forecast for Qwen3-4B SFT 3×G=8 Lean `ρ–H` probe (Phase 0 of L2 multi-scale test); submitting overnight Sherlock chain (`$0` API spend, `no DT`).
+**TLDR-end:** [rl-4-code-verification: exp28 4B rho-H probe] Locked protocol (`fc29bd3f`), froze prospective forecast (`af88b429...`), and submitted 37-job Qwen3-4B SFT 3×G=8 Lean `ρ–H` probe on Sherlock (`56805662`–`56805670`, `$0` API spend, `no DT`).

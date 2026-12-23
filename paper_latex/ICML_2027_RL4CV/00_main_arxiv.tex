@@ -1,0 +1,59 @@
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Non-anonymous preprint build (mirrors 00_main_icml2027.tex content).
+\usepackage[preprint]{icml2027}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\newif\ifanonymized
+\anonymizedfalse
+
+\newcommand{\PH}[1]{\textcolor{red}{\textbf{[E26:\,#1]}}}
+\newcommand{\Uhat}{\hat{U}}
+\newcommand{\E}{\mathbb{E}}
+\IfFileExists{generated/e26_numbers.tex}{\input{generated/e26_numbers.tex}}{\input{e26_placeholders.tex}}
+
+\icmltitlerunning{Where Do RL Environment-Utility Laws Break? Lean 4 Code Verification}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{Where Do RL Environment-Utility Laws Break?\texorpdfstring{\\}{ }
+Pre-Registered Empirical Boundaries in Lean~4 Code Verification}
+
+\icmlsetsymbol{equal}{*}
+
+\begin{icmlauthorlist}
+\icmlauthor{Brando Miranda}{stanford}
+\end{icmlauthorlist}
+
+\icmlaffiliation{stanford}{Department of Computer Science, Stanford University, Stanford, CA, USA (coauthor list to be finalized before camera-ready/preprint release)}
+\icmlcorrespondingauthor{Brando Miranda}{brando9@stanford.edu}
+
+\icmlkeywords{reinforcement learning, scaling laws, environment selection, Lean 4, formal verification, GRPO, reward shaping}
+
+\vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\input{body}
+
+\bibliography{refs_arxiv}
+\bibliographystyle{icml2027}
+
+\newpage
+\appendix
+\onecolumn
+\input{sections/A_appendix}
+
+\end{document}

@@ -17,7 +17,7 @@ SIF=$SCRATCH/rl4cv_sherlock/containers/vllm-openai_$TAG.sif
 MODEL=$SCRATCH/rl4cv_sherlock/expt_v26/runs/4b_s20260830/hf
 if [ "$SPLIT" = "train" ]; then
   PACK=$SCRATCH/rl4cv_sherlock/e20/phase0/train_pack
-  IDS=$G/experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v1/results/split/vbv1_train_task_ids.txt
+  IDS=$EXP/vbv1_train_task_ids.txt
   EXPECT_TASKS=539
 else
   PACK=$B/run/validation_pack

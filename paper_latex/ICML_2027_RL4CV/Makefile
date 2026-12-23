@@ -1,0 +1,52 @@
+REPO_ROOT := ../..
+EXP26_DIR := $(REPO_ROOT)/experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013
+EXP27_DIR := $(REPO_ROOT)/experiments/27_tech_report_draft
+PYTHON    ?= python3
+PDFLATEX  := pdflatex -interaction=nonstopmode -halt-on-error
+
+E26_DATA := $(EXP26_DIR)/forecasts/e26_forecast.json $(wildcard $(EXP26_DIR)/analysis/out/results_e26.json)
+FIGS := figures/fig_cross_family_and_rg.pdf figures/fig_exp25_collapse.pdf figures/fig_exp26_overview.pdf
+
+.PHONY: all macros figures icml arxiv check clean
+
+all: macros figures icml arxiv check
+
+macros: generated/e26_numbers.tex
+
+generated/e26_numbers.tex: $(EXP27_DIR)/scripts/fill_e26_numbers.py $(E26_DATA)
+	$(PYTHON) $(EXP27_DIR)/scripts/fill_e26_numbers.py $(EXP26_DIR)
+	mkdir -p generated
+	cp $(EXP27_DIR)/generated/e26_numbers.tex generated/e26_numbers.tex
+
+figures: $(FIGS)
+
+$(FIGS): scripts/make_paper_figures.py $(E26_DATA)
+	$(PYTHON) scripts/make_paper_figures.py $(REPO_ROOT)
+
+icml: 00_main_icml2027.pdf
+
+arxiv: 00_main_arxiv.pdf
+
+00_main_icml2027.pdf: 00_main_icml2027.tex body.tex refs_anon.bib $(wildcard sections/*.tex) $(FIGS) generated/e26_numbers.tex
+	$(PDFLATEX) 00_main_icml2027.tex
+	bibtex 00_main_icml2027
+	$(PDFLATEX) 00_main_icml2027.tex
+	$(PDFLATEX) 00_main_icml2027.tex
+	$(PDFLATEX) 00_main_icml2027.tex
+	grep -iE "Overfull|Undefined|Warning:" 00_main_icml2027.log || true
+	rm -f 00_main_icml2027.aux 00_main_icml2027.bbl 00_main_icml2027.blg 00_main_icml2027.log 00_main_icml2027.out
+
+00_main_arxiv.pdf: 00_main_arxiv.tex body.tex refs_arxiv.bib $(wildcard sections/*.tex) $(FIGS) generated/e26_numbers.tex
+	$(PDFLATEX) 00_main_arxiv.tex
+	bibtex 00_main_arxiv
+	$(PDFLATEX) 00_main_arxiv.tex
+	$(PDFLATEX) 00_main_arxiv.tex
+	$(PDFLATEX) 00_main_arxiv.tex
+	grep -iE "Overfull|Undefined|Warning:" 00_main_arxiv.log || true
+	rm -f 00_main_arxiv.aux 00_main_arxiv.bbl 00_main_arxiv.blg 00_main_arxiv.log 00_main_arxiv.out
+
+check:
+	$(PYTHON) scripts/check_sources.py $(REPO_ROOT)
+
+clean:
+	rm -f *.aux *.bbl *.blg *.log *.out *.fls *.fdb_latexmk *.synctex.gz

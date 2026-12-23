@@ -3,6 +3,7 @@
 set -uo pipefail
 . "$(dirname "$0")/common.sh"
 log "finalize start"
+[ -s "${GROUPS_CSV:-}" ] || log "WARNING: GROUPS_CSV missing at '${GROUPS_CSV:-}' (analyze_e26.py would fall back to task-level clusters)"
 $VENV/bin/python $X/analysis/analyze_e26.py $X $W/evals ${GROUPS_CSV:-} >> $LOG 2>&1 || log "analysis failed"
 python3 - <<PY >> $X/STATUS.md
 import json,pathlib
@@ -24,8 +25,7 @@ fi
 if [ -d "$ICML" ] && [ -f "$P27/generated/e26_numbers.tex" ]; then
   mkdir -p "$ICML/generated" "$ICML/figures"
   cp "$P27/generated/e26_numbers.tex" "$ICML/generated/e26_numbers.tex"
-  cp "$P27/figures/"*.pdf "$ICML/figures/" 2>/dev/null || true
-  (cd "$ICML" && make all) >> $LOG 2>&1 || log "ICML paper rebuild failed"
+  (cd "$ICML" && make PYTHON="$VENV/bin/python" -B figures && make PYTHON="$VENV/bin/python" all) >> $LOG 2>&1 || log "ICML paper rebuild failed"
 fi
 touch $W/markers/finalized
 (cd $REPO && git add -A "$X" "$P27" "$ICML" 2>/dev/null; git commit -qm "Exp 26: automatic analysis output at end condition (PRE-QA, not yet a result)" || true; git pull -q --rebase && git push -q && git log --oneline -1 | tee -a $LOG)

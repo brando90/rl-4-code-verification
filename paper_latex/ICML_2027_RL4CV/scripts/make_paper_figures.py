@@ -1,0 +1,193 @@
+"""TLDR: Generate publication-grade ICML 2027 PDF figures from verified repository JSON/Markdown artifacts."""
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+plt.rcParams.update({
+    "font.family": "serif",
+    "font.size": 8.5,
+    "axes.labelsize": 8.5,
+    "axes.titlesize": 9.0,
+    "xtick.labelsize": 7.5,
+    "ytick.labelsize": 7.5,
+    "legend.fontsize": 7.2,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "pdf.fonttype": 42,
+})
+
+here = Path(__file__).resolve().parent.parent
+repo = Path(sys.argv[1]).resolve()
+fig_dir = here / "figures"
+fig_dir.mkdir(parents=True, exist_ok=True)
+
+exp26_dir = repo / "experiments" / "26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013"
+fc_path = exp26_dir / "forecasts" / "e26_forecast.json"
+an_path = exp26_dir / "analysis" / "out" / "results_e26.json"
+fc = json.loads(fc_path.read_text()) if fc_path.exists() else None
+an = json.loads(an_path.read_text()).get("BUDGET", {}) if an_path.exists() else {}
+
+# 1. Figure 1: Exp 26 (log rho, H) plane + Frozen Eq. 7 Ranking vs Live Telemetry Contrast
+if fc:
+    envs = ["HH", "LH", "UNI", "HL", "LL"]
+    colors = {"HH": "#1f77b4", "LH": "#2ca02c", "UNI": "#7f7f7f", "HL": "#ff7f0e", "LL": "#d62728"}
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.55), gridspec_kw={"width_ratios": [1.05, 1.0]})
+
+    # Left: (log rho, H) plane
+    for e in envs:
+        rho = fc["measurements"][e]["rho"]
+        H = fc["measurements"][e]["H"]
+        uh = fc["paper_frozen_14b_U_hat"][e]
+        uhat_pp = uh * 100 if abs(uh) <= 1.5 else uh
+        ax1.scatter(math.log(rho), H, color=colors[e], s=55, zorder=4, edgecolor="white", linewidth=0.6)
+        if e == "HH":
+            dx, dy = (-42, -14)
+        elif e == "LH":
+            dx, dy = (6, 4)
+        elif e == "UNI":
+            dx, dy = (7, -14)
+        elif e == "HL":
+            dx, dy = (7, 10)
+        elif e == "LL":
+            dx, dy = (0, 12)
+        ax1.annotate(f"{e}\n($\\hat{{U}}={uhat_pp:+.1f}$)", (math.log(rho), H),
+                     xytext=(dx, dy), textcoords="offset points", fontsize=6.7, color=colors[e], fontweight="bold")
+    ax1.axvline(0.0, color="#cccccc", linestyle="--", linewidth=0.7)
+    ax1.set_xlim(-2.2, 4.7)
+    ax1.set_ylim(-0.04, 0.47)
+    ax1.set_xlabel(r"$\log \rho$ (probe mean, admitted mass / 1M tok)")
+    ax1.set_ylabel(r"Effective coverage $H$ (probe mean)")
+    ax1.set_title("(a) Exp 26 Lean cells (A12, $n_{\\mathrm{cell}}{=}104$)")
+    ax1.grid(True, alpha=0.22, linewidth=0.5)
+
+    # Right: Frozen Eq. 7 U_hat vs observed U (if finalized) OR live in-loop training active-group contrast
+    U_obs = an.get("U")
+    if U_obs:
+        xs = [fc["paper_frozen_14b_U_hat"][e] * (100 if abs(fc["paper_frozen_14b_U_hat"][e]) <= 1.5 else 1) for e in envs]
+        ys = [100 * U_obs[e] for e in envs]
+        for e, x, y in zip(envs, xs, ys):
+            ax2.scatter(x, y, color=colors[e], s=55, edgecolor="white", linewidth=0.6)
+            ax2.annotate(e, (x, y), xytext=(5, 3), textcoords="offset points", fontsize=7.5, fontweight="bold")
+        acc = an.get("L3", {}).get("pairwise_acc_10")
+        ax2.set_xlabel(r"Frozen math Eq. 7 $\hat{U}$ (pp)")
+        ax2.set_ylabel("Observed held-out $U$ at $C$ (pp)")
+        ax2.set_title(f"(b) Frozen forecast vs. observed (acc={acc:.2f})" if acc is not None else "(b) Forecast vs. observed")
+        ax2.grid(True, alpha=0.22, linewidth=0.5)
+    else:
+        # In-loop training telemetry contrast from TELEMETRY_AUDIT_12-23-2026.md (explicitly labeled pre-eval)
+        runs = ["HH_s1\n(u44, 43% C)", "LH_s0\n(u42, 79% C)", "UNI_s0\n(u5, 20% C)", "LL_s0\n(u18, 105% C)"]
+        first5 = [26.56, 7.81, 4.84, 0.00]
+        last5 = [78.59, 73.12, 4.84, 0.00]
+        uhats = [-7.51, -6.31, -4.71, +10.70]
+        x = np.arange(len(runs))
+        w = 0.34
+        ax2.bar(x - w/2, first5, width=w, color="#aec7e8", edgecolor="#1f77b4", linewidth=0.6, label="First-5 updates")
+        ax2.bar(x + w/2, last5, width=w, color=["#1f77b4", "#2ca02c", "#7f7f7f", "#d62728"], edgecolor="black", linewidth=0.5, label="Last-5 updates")
+        for i, (val, uh) in enumerate(zip(last5, uhats)):
+            ax2.text(i + w/2, val + 2.0, f"{val:.1f}%", ha="center", va="bottom", fontsize=6.5, fontweight="bold")
+            ax2.text(i, 101, f"$\\hat{{U}}={uh:+.1f}$", ha="center", va="top", fontsize=6.4, color="#444444")
+        ax2.set_xticks(x)
+        ax2.set_xticklabels(runs, fontsize=6.5)
+        ax2.set_ylim(0, 106)
+        ax2.set_ylabel("In-loop train strict pass rate (%)")
+        ax2.set_title("(b) Live Exp 26 telemetry (eval pending)")
+        ax2.legend(frameon=False, loc="center right")
+        ax2.grid(True, axis="y", alpha=0.22, linewidth=0.5)
+
+    fig.tight_layout(w_pad=1.6)
+    fig.savefig(fig_dir / "fig_exp26_overview.pdf")
+    plt.close(fig)
+
+# 2. Figure 2: Exp 25 Reward-Channel Collapse Mechanism (2-panel, from RESULTS_rollout_collapse_audit_12-23-2026.md)
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.55), gridspec_kw={"width_ratios": [1.0, 1.15]})
+
+# Panel (a): Held-out u48 strict pass@1 across all 7 runs
+labels = ["A_s0", "A_s1", "A_s2", "B_s0", "B_s1", "B_s2", "B_s3"]
+val_p1 = [37.34, 54.26, 61.06, 49.86, 50.23, 3.82, 15.65]
+bar_cols = ["#1f77b4", "#1f77b4", "#1f77b4", "#2ca02c", "#2ca02c", "#d62728", "#d62728"]
+x = np.arange(len(labels))
+bars = ax1.bar(x, val_p1, color=bar_cols, edgecolor="black", linewidth=0.5, width=0.64)
+ax1.axhline(4.26, color="#666666", linestyle="--", linewidth=0.8, label="Start (u0: 4.26%)")
+for i, v in enumerate(val_p1):
+    ax1.text(i, v + 1.5, f"{v:.1f}", ha="center", va="bottom", fontsize=6.5, fontweight="bold")
+ax1.set_xticks(x)
+ax1.set_xticklabels(labels, fontsize=7.0)
+ax1.set_ylim(0, 72)
+ax1.set_ylabel("Held-out val strict pass@1 (%)")
+ax1.set_title("(a) Exp 25 u48 outcomes (3A vs. 4B)")
+ax1.legend(frameon=False, loc="upper right")
+ax1.grid(True, axis="y", alpha=0.22, linewidth=0.5)
+
+# Panel (b): GRPO Partial-Credit Hijacking (mean_smooth | strict=0 across 16-update blocks)
+blocks = ["u1–16", "u17–32", "u33–48"]
+bx = np.arange(len(blocks))
+ax2.plot(bx, [0.0446, 0.0611, 0.0855], "o--", color="#2ca02c", linewidth=1.3, markersize=4.5, label="B_s0 (val 49.9%)")
+ax2.plot(bx, [0.0426, 0.0652, 0.0658], "s--", color="#98df8a", linewidth=1.3, markersize=4.5, label="B_s1 (val 50.2%)")
+ax2.plot(bx, [0.0459, 0.0594, 0.0934], "^-", color="#d62728", linewidth=1.8, markersize=5.5, label="B_s2 stall (val 3.8%, +103%)")
+ax2.plot(bx, [0.0490, 0.0970, 0.1142], "D-", color="#8c1515", linewidth=1.8, markersize=5.0, label="B_s3 collapse (val 15.7%, +133%)")
+ax2.axhline(0.0, color="#1f77b4", linestyle=":", linewidth=1.1, label="Arm A (strict: 0 all-fail grad)")
+ax2.set_xticks(bx)
+ax2.set_xticklabels(blocks)
+ax2.set_ylim(-0.006, 0.168)
+ax2.set_ylabel(r"Mean smooth reward $\mid \mathrm{strict}=0$")
+ax2.set_title("(b) Partial-credit inflation on zero-strict failures")
+ax2.legend(frameon=False, loc="upper left", fontsize=6.3, ncol=1)
+ax2.grid(True, alpha=0.22, linewidth=0.5)
+
+fig.tight_layout(w_pad=1.8)
+fig.savefig(fig_dir / "fig_exp25_collapse.pdf")
+plt.close(fig)
+
+# 3. Figure 3: Cross-Family Matched Lean SFT Scaling (Exp 08 v26/v28) & Cross-Domain Ranking Summary (Exp 16/18c)
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.45), gridspec_kw={"width_ratios": [1.0, 1.15]})
+
+# Panel (a): Cross-family SFT pass@1 with 95% CIs (Exp 08 v26 + v28 results.md)
+fam_labels = ["Llama-3.2\n1B (3s)", "Qwen3\n1.7B (3s)", "Llama-3.2\n3B (3s)", "Qwen3\n4B (2s)"]
+means = [2.96, 5.03, 7.35, 8.84]
+lo = [2.96 - 1.45, 5.03 - 2.87, 7.35 - 4.44, 8.84 - 5.69]
+hi = [4.85 - 2.96, 7.56 - 5.03, 10.68 - 7.35, 12.45 - 8.84]
+cols = ["#ff7f0e", "#1f77b4", "#d95f02", "#08519c"]
+fx = np.arange(len(fam_labels))
+ax1.bar(fx, means, yerr=[lo, hi], capsize=3.0, color=cols, edgecolor="black", linewidth=0.5, width=0.58,
+        error_kw={"elinewidth": 1.0, "ecolor": "#333333"})
+for i, v in enumerate(means):
+    ax1.text(i, means[i] + hi[i] + 0.4, f"{v:.2f}%", ha="center", va="bottom", fontsize=6.6, fontweight="bold")
+ax1.set_xticks(fx)
+ax1.set_xticklabels(fam_labels, fontsize=6.8)
+ax1.set_ylim(0, 14.5)
+ax1.set_ylabel("Val strict pass@1 (no DT, %)")
+ax1.set_title("(a) Cross-family Lean SFT (Exp 08)")
+ax1.grid(True, axis="y", alpha=0.22, linewidth=0.5)
+
+# Panel (b): Exp 18c (16 Reasoning Gym RL envs, 48 runs) Spearman rank correlation with 95% CI
+methods = ["Eq. 7\n(frozen law)", "$H$ only\n(coverage)", "Mean tok.\nlength"]
+sp = [0.482, 0.544, 0.476]
+sp_lo = [0.482 - (-0.04), 0.544 - 0.09, 0.476 - (-0.07)]
+sp_hi = [0.80 - 0.482, 0.83 - 0.544, 0.83 - 0.476]
+mx = np.arange(len(methods))
+ax2.errorbar(mx, sp, yerr=[sp_lo, sp_hi], fmt="o", color="#1f77b4", ecolor="#333333",
+             elinewidth=1.2, capsize=4, markersize=6)
+ax2.axhline(0.0, color="#d62728", linestyle="--", linewidth=0.8)
+for i, v in enumerate(sp):
+    ax2.text(i + 0.08, v, f"{v:+.3f}", va="center", fontsize=7.0, fontweight="bold")
+ax2.set_xticks(mx)
+ax2.set_xticklabels(methods, fontsize=7.0)
+ax2.set_xlim(-0.5, 2.7)
+ax2.set_ylim(-0.22, 1.0)
+ax2.set_ylabel("Spearman rank correlation (95% CI)")
+ax2.set_title("(b) Reasoning Gym RL (Exp 18c, 16 envs)")
+ax2.grid(True, axis="y", alpha=0.22, linewidth=0.5)
+
+fig.tight_layout(w_pad=2.0)
+fig.savefig(fig_dir / "fig_cross_family_and_rg.pdf")
+plt.close(fig)
+
+print("Generated ICML figures:", sorted(p.name for p in fig_dir.glob("*.pdf")))

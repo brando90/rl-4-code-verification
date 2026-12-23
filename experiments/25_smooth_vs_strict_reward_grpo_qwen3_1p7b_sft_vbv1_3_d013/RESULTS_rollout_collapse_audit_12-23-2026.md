@@ -1,0 +1,30 @@
+# Experiment 25 CPU rollout-collapse audit (12-23-2026): GRPO group-normalized partial-credit hijacking in Arm B
+
+**Doc link:** <https://github.com/brando90/rl-4-code-verification/blob/main/experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md>
+
+**Date:** 12-23-2026 | **Basis:** CPU-only forensic audit of saved training `log.jsonl` and `rollouts.jsonl` across all 7 completed Experiment 25 runs (`A_s0..s2`, `B_s0..s3`; `skampere1` `/lfs/skampere1/0/brando9/at1788`, `/dfs/scratch1/brando9/at2925`, `/dfs/scratch1/brando9/at3558`; `$0` spend, `no DT`, test split unopened).
+
+## Bottom line
+
+Previously ([`results.md`](results.md)), why Arm B (smooth declaration-level partial credit) stalled in seed 2 (`3.82%` held-out validation strict pass@1) and regressed in seed 3 (`15.65%`) while all three Arm A strict-reward seeds succeeded (`37.34%, 54.26%, 61.06%`) was marked "cause not identified." Inspecting all `48` updates (`768` groups, `6,144` deduplicated rollouts per run) reveals a sharp mechanism: **GRPO group-normalized partial-credit hijacking**.
+
+Under group-relative z-score advantage normalization, every all-fail group (`strict = 0` on all 8 rollouts) whose declaration-level partial credit varies by even `~0.04` receives unit-variance `O(1)` advantages identical in scale to groups containing genuine kernel-verified proofs. In Arm A, `0 / 256` all-fail groups receive gradient (`100%` of trained sequences come from strictly mixed groups). In Arm B, **`165–190 / 256` groups (`64.5%–74.2%`)** in early training (`u1–16`) across all 4 seeds—and **`165–211 / 256` (`64.5%–82.4%`)** across all blocks of failing runs `B_s2`/`B_s3` (`195–211 / 256` in `u17–48`)—are all-fail groups with nonzero smooth variance, inflating `trained_seqs` from `17–58 / 128` (Arm A) to **`109–123 / 128`** (Arm B; `98.5–100.5` late in escaping `B_s0`/`B_s1`). In the two failing seeds (`B_s2`, `B_s3`), strict-mixed groups stayed suppressed (`23–42 / 256`) while conditional partial credit on **zero-strict failures** (`mean_smooth | strict = 0`) **more than doubled** (`B_s2`: `0.0459 → 0.0934`, `+103%`; `B_s3`: `0.0490 → 0.1142`, `+133%`) and `P(smooth > 0 | strict = 0)` climbed to `67.0%–70.4%`. Most tellingly, `B_s3` initially improved in updates 9–16 (`mean_strict: 6.15% → 15.82%`), then **regressed to `4.98%`** in updates 17–32 as all-fail smooth-only groups rose from `165` to `204 / 256` (`79.7%`) and `mean_smooth | strict = 0` jumped from `0.0490` to `0.0970`.
+
+## Per-run training dynamics and rollout signal separation (all 7 runs, 256 groups per 16-update block)
+
+| Run | Val u48 strict pass@1 | `u1–8` strict / smooth | `u9–16` strict / smooth | `u17–32` strict / smooth | `u33–48` strict / smooth | `trained_seqs` (`u1–8` → `u33–48`) | `strict_mix_g` (`u1–16` → `u17–32` → `u33–48`) | `smooth_mix_only_g` (`strict=0`) (`u1–16` → `u17–32` → `u33–48`) | `mean_smooth \| strict=0` (`u1–16` → `u17–32` → `u33–48`) | `P(smooth>0 \| strict=0)` (`u1–16` → `u33–48`) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `A_s0` | `37.34%` | `12.50%` / — | `13.18%` / — | `19.38%` / — | `30.81%` / — | `37.0 → 58.5` | `77 → 80 → 117` | `0 → 0 → 0` | `0.0000 → 0.0000 → 0.0000` | `0.0% → 0.0%` |
+| `A_s1` | `54.26%` | `5.08%` / — | `6.15%` / — | `10.74%` / — | `37.60%` / — | `17.0 → 56.5` | `43 → 65 → 113` | `0 → 0 → 0` | `0.0000 → 0.0000 → 0.0000` | `0.0% → 0.0%` |
+| `A_s2` | `61.06%` | `7.32%` / — | `10.25%` / — | `21.53%` / — | `49.66%` / — | `26.0 → 58.0` | `60 → 106 → 116` | `0 → 0 → 0` | `0.0000 → 0.0000 → 0.0000` | `0.0% → 0.0%` |
+| `B_s0` | `49.86%` | `6.84%` / `0.1044` | `10.74%` / `0.1528` | `16.11%` / `0.2123` | `42.38%` / `0.4731` | `113.0 → 100.5` | `53 → 78 → 115` | `178 → 155 → 86` | `0.0446 → 0.0611 → 0.0855` | `62.7% → 49.7%` |
+| `B_s1` | `50.23%` | `5.86%` / `0.0917` | `7.71%` / `0.1234` | `27.73%` / `0.3244` | `48.78%` / `0.5215` | `110.0 → 98.5` | `47 → 115 → 128` | `186 → 118 → 68` | `0.0426 → 0.0652 → 0.0658` | `61.0% → 40.2%` |
+| `B_s2` | `3.82%` | `5.37%` / `0.0971` | `5.86%` / `0.1018` | `3.37%` / `0.0911` | `5.03%` / `0.1390` | `111.0 → 115.5` | `31 → 23 → 32` | `190 → 211 → 195` | `0.0459 → 0.0594 → 0.0934` | `48.8% → 67.0%` |
+| `B_s3` | `15.65%` | `6.15%` / `0.1008` | `15.82%` / `0.2061` | `4.98%` / `0.1420` | `9.13%` / `0.1951` | `109.0 → 120.5` | `63 → 36 → 42` | `165 → 204 → 198` | `0.0490 → 0.0970 → 0.1142` | `56.3% → 70.4%` |
+
+## Secondary diagnostics
+
+- **Gradient norm & mismatch-gate audit across all 7 runs:** Per-run maximum `train_gate_share` (abort limit `1.00%`) stayed `<= 0.14%` across all three Arm A strict runs (`A_s0` `0.1381%`, `A_s1` `0.1313%`, `A_s2` `0.1357%`) and the two escaping Arm B runs (`B_s0` `0.1166%`, `B_s1` `0.1322%`), while rising to `0.1635%` in regressing `B_s3` and `0.3837%` in stalled `B_s2` (all 7 runs `<= 0.384%`, well under the `1%` limit). `B_s2` also reached the highest late-stage gradient norm of all seven runs (`0.4323` in `u33–48`, vs `0.1354–0.2454` across all three Arm A runs), confirming active optimization of non-proving partial credit rather than optimization freeze.
+- **Implication for `ρ–H` reward-channel design:** Dense partial credit increases raw non-zero advantage groups (`trained_seqs: ~30 → ~115`) without increasing kernel-verified usable signal density `ρ`. Under GRPO z-score normalization, mixing `O(0.04)` all-fail partial-credit variance with `O(1.0)` strict-proof variance creates a bistable regime (2/4 seeds escape to `~50%`, 2/4 seeds get trapped optimizing sub-strict partial credit). Any future smooth-reward GRPO should gate or downweight advantage normalization by group reward scale (e.g., removing per-group std division or gating smooth updates to non-zero strict or bounded weight).
+
+**TLDR-end:** [rl-4-code-verification: exp25 rollout collapse audit] Forensic audit of all 7 Experiment 25 runs identifies GRPO group-normalized partial-credit hijacking as the cause of Arm B's `B_s2`/`B_s3` collapse (`mean_smooth | strict=0` rose +103% to +133% across 195–211/256 all-fail groups while strict proofs stalled or regressed).

@@ -1,0 +1,75 @@
+\section{Experimental Protocols, Amendments, and Verification Receipts}\label{app:details}
+
+\subsection{Experiment 24 Numerics Verification (\texttt{fp16} vs.\ \texttt{bf16} Mismatch Gate)}\label{app:fp16}
+
+In Exp~20, \texttt{bf16} colocated vLLM + PyTorch GRPO failed the $\le 1\%$ truncated-support log-probability mismatch gate on update~2 ($22{,}654/864{,}717 = 2.61982\%$, including $195$ unsupported actions).
+Switching both inference and trainer forward passes to \texttt{fp16} with \texttt{fp32} CPU master weights, CPU AdamW, and static loss scale $16{,}384$ (Exp~24, 8 updates on A100-80GB) kept truncated-support mismatch flat at $0.0593\%$--$0.0783\%$ ($12.8{\times}$ below the $1\%$ limit), with zero non-finite gradients or parameters (\cref{tab:app_e24}).
+% SRC: experiments/24_exp20_smoke_8update_fp16_qwen3_1p7b_sft/README.md :: | 1 | 857,536 | 18 | 538 | 0.0648% | 0.00053 | 0.230 | pass |
+% SRC: experiments/24_exp20_smoke_8update_fp16_qwen3_1p7b_sft/README.md :: | 8 | 685,342 | 22 | 488 | 0.0744% | 0.00060 | 0.260 | pass |
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Update & Tokens & Outside supp. & $|\Delta|>0.05$ & Gate share & Status \\
+\midrule
+1 & 857{,}536 & 18 & 538 & 0.0648\% & PASS \\
+2 & 828{,}568 & 23 & 468 & 0.0593\% & PASS \\
+3 & 682{,}108 & 20 & 503 & 0.0767\% & PASS \\
+4 & 640{,}624 & 26 & 468 & 0.0771\% & PASS \\
+5 & 626{,}872 & 21 & 454 & 0.0758\% & PASS \\
+6 & 776{,}095 & 22 & 586 & 0.0783\% & PASS \\
+7 & 621{,}883 & 17 & 448 & 0.0748\% & PASS \\
+8 & 685{,}342 & 22 & 488 & 0.0744\% & PASS \\
+\bottomrule
+\end{tabular}
+\caption{Exp~24 \texttt{fp16} mismatch gate over 8 updates (Qwen3-1.7B SFT, $T{=}0.6$, top-$p{=}0.95$, top-$k{=}20$, max $12{,}288$ tokens; limit $\le 1\%$).}
+\label{tab:app_e24}
+\end{table}
+
+\subsection{Experiment 25 Full Per-Block Rollout Audit}\label{app:e25}
+
+\cref{tab:app_e25_full} expands \cref{tab:exp25_audit} across all four training blocks (\texttt{u1--8}, \texttt{u9--16}, \texttt{u17--32}, \texttt{u33--48}) and three rollout-signal blocks (\texttt{u1--16}, \texttt{u17--32}, \texttt{u33--48}, $256$ groups each) for all 7 completed runs (\texttt{A\_s0..s2}, \texttt{B\_s0..s3}).
+Notably, \texttt{B\_s3} rose from $6.15\%$ (\texttt{u1--8}) to $15.82\%$ (\texttt{u9--16}) in training strict pass rate before collapsing to $4.98\%$ (\texttt{u17--32}) precisely as all-fail smooth-only groups rose from $165$ to $204/256$ and conditional smooth credit on strict-$0$ failures doubled from $0.0490$ to $0.0970$ (and $0.1142$ in \texttt{u33--48}).
+% SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: | `B_s3` | `15.65%` | `6.15%` / `0.1008` | `15.82%` / `0.2061` | `4.98%` / `0.1420` | `9.13%` / `0.1951` |
+
+\begin{table}[h]
+\centering
+\scriptsize
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Run & Val u48 & \texttt{u1--8} st/sm & \texttt{u9--16} st/sm & \texttt{u17--32} st/sm & \texttt{u33--48} st/sm & $P(\text{sm}{>}0\mid\text{st}{=}0)$ (\texttt{u1--16}$\to$\texttt{33--48}) & \texttt{u33--48} grad norm \\
+\midrule
+\texttt{A\_s0} & 37.34\% & 12.50\% / --- & 13.18\% / --- & 19.38\% / --- & 30.81\% / --- & 0.0\% $\to$ 0.0\% & 0.1354 \\
+\texttt{A\_s1} & 54.26\% & 5.08\% / ---  & 6.15\% / ---  & 10.74\% / --- & 37.60\% / --- & 0.0\% $\to$ 0.0\% & 0.2159 \\
+\texttt{A\_s2} & 61.06\% & 7.32\% / ---  & 10.25\% / --- & 21.53\% / --- & 49.66\% / --- & 0.0\% $\to$ 0.0\% & 0.2454 \\
+\texttt{B\_s0} & 49.86\% & 6.84\% / .104 & 10.74\% / .153 & 16.11\% / .212 & 42.38\% / .473 & 62.7\% $\to$ 49.7\% & 0.2959 \\
+\texttt{B\_s1} & 50.23\% & 5.86\% / .092 & 7.71\% / .123  & 27.73\% / .324 & 48.78\% / .522 & 61.0\% $\to$ 40.2\% & 0.3636 \\
+\texttt{B\_s2} & 3.82\%  & 5.37\% / .097 & 5.86\% / .102  & 3.37\% / .091  & 5.03\% / .139  & 48.8\% $\to$ 67.0\% & 0.4323 \\
+\texttt{B\_s3} & 15.65\% & 6.15\% / .101 & 15.82\% / .206 & 4.98\% / .142  & 9.13\% / .195  & 56.3\% $\to$ 70.4\% & 0.3007 \\
+\bottomrule
+\end{tabular}
+\caption{Detailed Exp~25 per-block training strict (st) / smooth (sm) means, conditional positive-smooth failure rates, and late-stage gradient norms across all 7 runs.}
+\label{tab:app_e25_full}
+\end{table}
+
+\subsection{Experiment 26 Dated Amendment Summary (A1--A15) and Telemetry}\label{app:e26}
+
+Every operational or design change after locking Exp~26's protocol on December~13, 2026 was dated and recorded before outcome observation:
+\textbf{A1--A8} (12-13): mirrored grading tree, Exp~25 training recipe (\texttt{fp16}, lr $5{\times}10^{-6}$), overshoot tolerance $\le 5\%$, probe seeds $2601$--$2603$, eval seed $91$.
+\textbf{A9} (12-13): fixed hard-coded \texttt{lake} wrapper path from port; re-scoring identical $1{,}080$ gate rollouts yielded $48/1{,}080 = 4.44\%$ (PASS).
+\textbf{A10} (12-14): logged transient cluster outage before any training.
+\textbf{A11} (12-14): halted before freezing after probes revealed only $93/539$ mixed tasks and $\rho = 0$ in natural \texttt{LH}/\texttt{LL} quadrants.
+\textbf{A12} (12-20): owner-approved post-probe padded mixed-support cells ($n_{\text{cell}}=104$; \texttt{HH} 44, \texttt{LH} 45, \texttt{HL} 2, \texttt{LL} 2 mixed; \texttt{UNI} 20 mixed), forecast frozen (\texttt{sha256: 0611a3c4...}), hard stop extended to 12-31-2026.
+\textbf{A13} (12-21): duplicate-task-safe scoring job sharding after permutation wrap at update~7 (\texttt{HH\_s0}).
+\textbf{A14--A15b} (12-22--12-23): fixed checkpoint path lookup (\texttt{runs/<job>/A\_s<seed>/}), rescued finished \texttt{LL\_s0} ($19.29$M tokens, $1$ active group) and partial \texttt{LH\_s0} (\texttt{u40}, $14.23$M tokens) / \texttt{HH\_s1} (\texttt{u40}, $7.49$M tokens), reaped 43 orphaned \texttt{lean} subprocesses, right-sized B200 vLLM memory utilization (\texttt{0.22} train / \texttt{0.30} eval, $75$ GiB guard) for shared co-tenancy, and hardened lane-independent retries, checkpoint-prune safety, and paired \texttt{group\_id} manifest wiring (\texttt{GROUPS\_CSV}) without altering model weights, sampler, budget, or scoring.
+
+\subsection{Queued Overnight Extensions: Gemma-3 SFT (Exp~08 v28) and Qwen3-4B Probe (Exp~28)}\label{app:gemma}
+
+\begin{itemize}
+\item \textbf{Exp~08 v28 Gemma-3 full replicate (frozen forecast \texttt{cccb143b}, 61 Slurm jobs):} Extends matched Lean SFT to a third model family (\texttt{unsloth/gemma-3-1b-pt} and \texttt{unsloth/gemma-3-4b-pt}, 3 seeds each, all 1{,}315 examples retained at \texttt{V28\_MAX\_SEQ=17408}, SDPA + chunked vocabulary loss + \texttt{HostAdamW} with 160 GB host RAM for 4B). Prospective predictions: 1B pass@1 $\in [0.2\%, 3.5\%]$, 4B pass@1 $\in [2.0\%, 9.0\%]$, $4\text{B} - 1\text{B} > 0$ (CI $>0$), seed SD $< 1.2$ pp.
+% SRC: experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v28_llama32_family/PROTOCOL.md :: `gemma-3-1b-pt` pooled validation pass@1 (no DT): `[0.2%, 3.5%]`
+\item \textbf{Exp~28 Phase~0 Qwen3-4B Lean $\rho$--$H$ probe (frozen forecast \texttt{af88b429}, 37 Slurm jobs):} Probes the trained Qwen3-4B SFT checkpoint (single seed \texttt{s20260830}, $8.98\%$ val pass@1, $97/1{,}080$, no DT) with $3{\times}G{=}8$ rollouts across all $539$ train tasks (seeds $2801$--$2803$) plus validation gate (seed $91$). Prospective predictions: validation gate $\in [6.98\%, 10.98\%]$, mixed train tasks $\in [135, 260]/539$, $\ge 3/4$ (target $4/4$) natural fallback quadrants with $\rho > 0$, and $\rho_{\text{UNI,4B}} > 9.99$, $H_{\text{UNI,4B}} > 0.135$.
+% SRC: experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/PROTOCOL.md :: Uniform-pool `ρ_4B > ρ_1.7B` (`> 9.99`) and `H_4B > H_1.7B` (`> 0.135`).
+\end{itemize}

@@ -16,6 +16,8 @@ export EVAL_UTIL=${EVAL_UTIL:-0.30}
 export TRAIN_GUARD_GIB=${TRAIN_GUARD_GIB:-75}
 export EVAL_GUARD_GIB=${EVAL_GUARD_GIB:-75}
 export GUARD_SLEEP=${GUARD_SLEEP:-300}
+# A15b (12-23-2026): pass frozen D-013 task_id->group_id manifest to analyze_e26.py for paired group_id cluster bootstrap
+export GROUPS_CSV=${GROUPS_CSV:-$REPO/experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v1/results/split/vbv1_split_manifest.csv}
 # AFS-free environment: tmux sessions lose the AFS token when the launching ssh session ends (12-13-2026)
 export HOME=$W/home GH_CONFIG_DIR=/lfs/skampere3/0/brando9/.config/gh GIT_CONFIG_GLOBAL=$W/gitconfig
 export PATH=/lfs/skampere3/0/brando9/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH
@@ -31,3 +33,12 @@ log(){ echo "[$(ts)] $*" | tee -a $LOG; }
 manifest(){ # manifest <stage> <event> [json-extra]
   printf '{"ts":"%s","host":"%s","stage":"%s","event":"%s"%s}\n' "$(date -Iseconds)" "$(hostname -s)" "$1" "$2" "${3:+,$3}" >> $X/manifest_runs.jsonl; }
 past_deadline(){ [ "$(date +%s)" -ge "$DEADLINE" ]; }
+all_jobs_done(){
+  local s e
+  for s in 0 1 2; do
+    for e in LL LH HH HL UNI; do
+      [ -f "$W/markers/job_${e}_s${s}.done" ] || return 1
+    done
+  done
+  return 0
+}

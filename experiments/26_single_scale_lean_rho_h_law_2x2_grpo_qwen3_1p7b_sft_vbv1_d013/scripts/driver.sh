@@ -49,22 +49,29 @@ if ! pgrep -u "$(id -un)" -f "train_e26\.py|gen_score\.sh" >/dev/null 2>&1; then
   rm -rf $W/claims/*
 fi
 
-# Training: seed-major queue (LL/LH first inside each wave so already-trained LL_s0 and 77%-done LH_s0 finish first), two lanes, atomic mkdir claims
+# Training: seed-major queue (LL/LH first inside each wave so already-trained LL_s0 and 77%-done LH_s0 finish first), two independent lanes, atomic mkdir claims
+# A15b (12-23-2026): multi-pass retry loop runs independently inside each lane so an occupied sibling GPU never blocks retries or finalization;
+# skip already-claimed jobs before gpu_guard and exit cleanly as soon as all 15 job_*.done markers exist.
 JOBS=(); for s in 0 1 2; do for e in LL LH HH HL UNI; do JOBS+=("$e:$s"); done; done
-lane(){ local g=$1
-  for j in "${JOBS[@]}"; do e=${j%:*}; s=${j#*:}
-    [ -f $W/markers/job_${e}_s$s.done ] && continue
-    bash $SD/gpu_guard.sh $g ${TRAIN_GUARD_GIB:-75} || break
-    mkdir $W/claims/${e}_s$s 2>/dev/null || continue
-    past_deadline && { rmdir $W/claims/${e}_s$s; break; }
-    bash $SD/run_one.sh $e $s $g || { log "job ${e}_s$s failed on GPU $g; releasing claim for retry"; rmdir $W/claims/${e}_s$s; sleep 180; }
+lane(){ local g=$1 pass
+  for pass in 1 2 3 4 5; do
+    all_jobs_done && break
+    past_deadline && break
+    for j in "${JOBS[@]}"; do e=${j%:*}; s=${j#*:}
+      all_jobs_done && break 2
+      [ -f "$W/markers/job_${e}_s$s.done" ] && continue
+      [ -d "$W/claims/${e}_s$s" ] && continue
+      bash "$SD/gpu_guard.sh" "$g" "${TRAIN_GUARD_GIB:-75}" || break 2
+      all_jobs_done && break 2
+      [ -f "$W/markers/job_${e}_s$s.done" ] && continue
+      mkdir "$W/claims/${e}_s$s" 2>/dev/null || continue
+      past_deadline && { rmdir "$W/claims/${e}_s$s" 2>/dev/null || true; break 2; }
+      bash "$SD/run_one.sh" "$e" "$s" "$g" || { log "job ${e}_s$s failed on GPU $g (pass $pass); releasing claim for retry"; rmdir "$W/claims/${e}_s$s" 2>/dev/null || true; sleep 180; }
+    done
   done; }
 # deadline watchdog: at the hard stop, kill only our own trainer processes (pidfiles we wrote)
 ( while ! past_deadline; do sleep 300; done; for f in $W/runs/*/train.pid; do kill $(cat $f) 2>/dev/null; done; log "hard stop reached: killed our trainers" ) & WD=$!
-for pass in 1 2 3 4 5; do  # multi-pass retries jobs whose claims were released after a transient co-tenant OOM
-  lane ${GPUS[0]} & L0=$!; sleep 60; lane ${GPUS[1]} & L1=$!; wait $L0 $L1
-  past_deadline && break
-done
+lane ${GPUS[0]} & L0=$!; sleep 60; lane ${GPUS[1]} & L1=$!; wait $L0 $L1
 kill $WD 2>/dev/null
 log "lanes finished"; manifest lanes end
 bash $SD/finalize.sh

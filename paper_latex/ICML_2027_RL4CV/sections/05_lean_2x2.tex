@@ -1,0 +1,71 @@
+\section{Pre-Registered Lean $2{\times}2$ Test (Exp~26) and Multi-Scale Path (Exp~28)}\label{sec:lean2x2}
+
+Experiment~26 is our pre-registered test of \textbf{L1 (existence)} and \textbf{L3 (math-to-Lean coefficient transfer)} at Qwen3-1.7B SFT (\texttt{step\_658}, strict \texttt{kernel\_binary} reward, locked protocol December~13, 2026, before any probe or training outcome).
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: **Locked:** 12-13-2026 (Sun 13 Dec 2026), v2 after design QA
+
+\paragraph{Finding 1 (pre-training): sparse-signal boundary collapses natural $2{\times}2$ cells (A11/A12).}
+After passing the update-0 reproduction gate at $\EGate$ (inside the pre-registered $37$--$69/1{,}080$ band; a scorer-path bug on initial port was caught and logged as Amendment~A9 before probes ran), we collected three independent $G{=}8$ probes across all $539$ train tasks ($12{,}936$ rollouts).
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/STATUS.md :: **48/1,080 = 4.44% strict pass@1**, inside the pre-registered 37-69 band
+Across all 24 samples per prompt, only \textbf{$93/539$ ($17.3\%$)} train tasks were ever mixed ($446$ tasks had $0/24$ strict passes, $0$ had $24/24$).
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/AMENDMENTS.md :: Over the 3 probes only 93 of 539 train tasks (17.3%) are ever mixed
+Consequently, both the primary band rule and the fallback median-split quadrants left \texttt{LH} and \texttt{LL} with $0$ mixed tasks ($\rho = 0$, making $\log\rho$ undefined; Amendment~A11).
+Halting before freezing, we adopted a pre-training post-probe amendment (\textbf{A12}, padded mixed-support cells): splitting the $89$ high-admission and $4$ low-admission mixed tasks across high/low signal halves and padding each disjoint cell to $n_{\text{cell}} = \ENcell$ with hash-ranked zero-signal tasks from the same admission half, leaving \texttt{UNI} unchanged.
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/AMENDMENTS.md :: Result: HH 44, LH 45, HL 2, LL 2 mixed tasks.
+All results carry the explicit label \emph{post-probe amended (A12)}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig_exp26_overview.pdf}
+\caption{\textbf{Exp~26 pre-registered Lean $2{\times}2$ cells and live signal contrast.} \textbf{(a)} Frozen A12 cell coordinates in $(\log\rho, H)$ with frozen math Eq.~7 forecasts $\Uhat$ (pp). Because math Eq.~7 has $b_\rho < 0$, it ranks \texttt{LL} first ($+10.70$ pp) and \texttt{HH} last ($-7.51$ pp). \textbf{(b)} Live in-loop training strict pass rate (pre-evaluation diagnostic; held-out validation evals pending): \texttt{LL\_s0} starves at $0.0\%$ ($1$ active group across $19.29$M tokens), while \texttt{HH\_s1} and \texttt{LH\_s0} surge to $73\%$--$79\%$.}
+\label{fig:e26}
+\end{figure*}
+
+\paragraph{Frozen forecasts and live training telemetry.}
+The matched token budget was frozen at $C = \EC$M generated tokens ($18{,}391{,}040$) with $3$ seed waves ($15$ runs), evaluated on the $135$ validation tasks $\times 16$ samples at $C/2$ and $C$.
+\cref{tab:e26} reports the frozen probe measurements, frozen math Eq.~7 predictions $\Uhat$, live in-loop training telemetry (12-23-2026), and macro-wired held-out validation outcomes.
+Because math-fit Eq.~7 has $b_\rho = -0.0767 < 0$ and $b_H = +0.0933 > 0$, it extrapolates $\log\rho \to -\infty$ upward and ranks the five Lean cells \textbf{\texttt{LL} ($+10.70$) $>$ \texttt{HL} ($+4.60$) $>$ \texttt{UNI} ($-4.71$) $>$ \texttt{LH} ($-6.31$) $>$ \texttt{HH} ($-7.51$ pp)} (\cref{fig:e26}a).
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/AMENDMENTS.md :: Eq. 7 frozen 14B Û ranking: LL > HL > UNI > LH > HH
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Quantity & HH & HL & LH & LL & UNI \\
+\midrule
+Mixed tasks / \ENcell & 44 & 2 & 45 & 2 & 20 \\
+$\rho$ (probe mean) & \ERhoHH & \ERhoHL & \ERhoLH & \ERhoLL & \ERhoUNI \\
+$H$ (probe mean) & \EHHH & \EHHL & \EHLH & \EHLL & \EHUNI \\
+Frozen math $\Uhat$ (pp) & $\EUhatHH$ & $\EUhatHL$ & $\EUhatLH$ & $\EUhatLL$ & $\EUhatUNI$ \\
+\midrule
+Live train strict (last 5)\textsuperscript{\dag} & 78.6\% & --- & 73.1\% & 0.0\% & 4.8\% \\
+Live active groups\textsuperscript{\dag} & 308 & --- & 345 & 1 & 8 \\
+\midrule
+Held-out val $U$ at $C$ (pp) & \EUHH & \EUHL & \EULH & \EULL & \EUUNI \\
+\bottomrule
+\end{tabular}}
+\caption{Experiment~26 (Qwen3-1.7B, A12 post-probe amended, $C{=}\EC$M tokens, gate $\EGate$). \textsuperscript{\dag}In-loop training telemetry across started runs (\texttt{HH\_s1} u44, \texttt{LH\_s0} u42, \texttt{LL\_s0} u18 complete, \texttt{UNI\_s0} u5; plus \texttt{HH\_s0}, which crashed at u7 pre-A13 after 6 updates, 48 active groups, 29.1\% train strict, included in the 115-update gate total) is diagnostic only; held-out validation rows populate automatically upon completion (\texttt{finalize.sh}; seeds: \ESeeds).}
+\label{tab:e26}
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/TELEMETRY_AUDIT_12-23-2026.md :: | `LL_s0` | `+10.70 pp` (#1) | `18` | `19,286,539` (`104.9%`) | `1` (`17 / 18`) |
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/TELEMETRY_AUDIT_12-23-2026.md :: | `LH_s0` | `-6.31 pp` (#4) | `42` | `14,549,457` (`79.1%`) | `345` (`0 / 42`) |
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/TELEMETRY_AUDIT_12-23-2026.md :: | `HH_s1` | `-7.51 pp` (#5) | `44` | `7,942,872` (`43.2%`) | `308` (`0 / 44`) |
+\end{table}
+
+Live in-loop training telemetry across all $115$ completed updates (all passing the \texttt{fp16} mismatch gate at $\le 0.000945$) already exposes a striking inversion (\cref{fig:e26}b):
+\texttt{LL\_s0} reached $100\%$ of budget $C$ ($19.29$M tokens in $18$ updates) with \textbf{$17/18$ zero-active updates} ($1$ active group, $8/2{,}304 = 0.35\%$ trained sequences, $45.8\%$ truncation, $0.0\%$ train strict), whereas \texttt{HH\_s1} ($44$ updates, $43.2\%$ of $C$) and \texttt{LH\_s0} ($42$ updates, $79.1\%$ of $C$) maintained $0$ zero-active updates, $>2{,}460$ trained sequences each, $0.0\%$ late truncation, and rose to $78.6\%$ and $73.1\%$ train strict pass rates.
+This points to a structural flaw in extrapolating $b_\rho < 0$ outside math's dense-signal regime: when $\rho \ll 1$, penalizing $\log\rho$ rewards \emph{signal starvation}.
+We emphasize, however, that in-loop training rates are \textbf{not} held-out validation verdicts.
+
+\paragraph{Pre-registered held-out verdict (automatically populated).}
+Following the locked analysis script (\texttt{analyze\_e26.py}; paired \texttt{group\_id} cluster bootstrap crossed with seed resampling, $10{,}000$ draws):
+\textbf{L1:} spread \ELoneSpread\ pp (95\% CI \ELoneCI), permutation $p =$ \ELoneP\ $\Rightarrow$ \ELoneLabel.
+\textbf{L3:} pairwise rank accuracy \ELthreeAcc\ over 10 pairs (95\% CI \ELthreeCI; $2{\times}2$ 6 pairs: \ELthreeAccSix, CI \ELthreeCISix) $\Rightarrow$ \ELthreeLabel; Pearson \EPearson, Spearman \ESpearman, Kendall \EKendall; top-1 regret Eq.~7 \ERegretEqSeven\ vs.\ random \ERegretRandom\ pp.
+\textbf{Overall single-scale verdict (post-probe amended A12; L2 untested):} \EVerdict.
+
+\paragraph{Multi-scale extension toward L2 (Exp~28, launched).}
+Because Exp~26 is restricted to 1.7B, \textbf{L2 (cross-scale form transfer)} requires a second scale.
+We locked and launched \textbf{Experiment~28 Phase~0} (37 Slurm jobs, frozen forecast SHA-256 \texttt{af88b429}), running the identical $3{\times}G{=}8$ train probe ($12{,}936$ rollouts) plus validation gate ($1{,}080$ rollouts) on our existing \textbf{Qwen3-4B SFT} checkpoint (single seed \texttt{s20260830}, $8.98\%$ val pass@1, $97/1{,}080$, no DT, $2{\times}$ stronger than 1.7B).
+Exp~28 prospectively tests whether scaling 1.7B $\to$ 4B lifts mixed train tasks from $93/539$ ($17.3\%$) into $[135, 260]/539$ ($25\%$--$48\%$) and restores $\rho > 0$ across natural $2{\times}2$ quadrants without A12 padding, unlocking prospectively frozen 4B GRPO for L2.
+% SRC: experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/PROTOCOL.md :: increase from `93/539` (`17.3%`, Exp 26 at 1.7B) to `[135, 260] / 539` (`25%–48%`) at 4B.

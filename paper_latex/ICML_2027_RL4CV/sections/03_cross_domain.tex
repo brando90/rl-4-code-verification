@@ -1,0 +1,65 @@
+\section{Cross-Domain Boundaries and Warm-Start Scaling}\label{sec:crossdomain}
+
+Before testing Lean RL environment selection directly, we stress-tested the $\rho$--$H$ law across four adjacent settings and audited the SFT/IRT foundations required to reach mixed-group signal in Lean (\cref{tab:context} and \cref{fig:crossfam}).
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}p{2.0cm}p{2.5cm}p{6.9cm}p{4.0cm}@{}}
+\toprule
+Experiment & Domain & Pre-registered / verified empirical result & Implication for $\rho$--$H$ law \\
+\midrule
+Exp~16 (math 14B) & Math (parent 14B panel, 12 pts, 18 pairs) & Eq.~7 picks \texttt{HL} (rank acc.\ $0.778$, regret $0.287$ pp); highest-$H$ ($0.611$) and fixed-\texttt{HL} ($0.694$) match regret $0.287$; highest-$\rho$ regret $4.423$; uniform $2.717$. & Math decision advantage is matched by simpler pre-RL rules. \\
+Exp~16 toy & Synthetic GINC-HMM \& known MDP & Night~2: tie with baselines ($224/384$ positive); Night~3 MDP: law regret $10.78$ $[9.53, 12.28]$ vs.\ random $4.42$ $[4.21, 4.93]$; Nights~4--5: law beats random on regret ($0.93$ vs.\ $2.22$--$2.23$) but ranks negatively (Spearman $-0.10, -0.21$); next-smaller-scale rule wins ($0.12, 0.14$). & No ranking skill on synthetic MDPs; simpler baseline wins. \\
+Exp~17 (SFT) & Lean SFT data ladder (1.7B--14B) & Budget+scale curve predicts 100\% rung at RMSE $1.372$ pp vs.\ $3.468$ carry-forward ($-60.43\%$); adding $(\rho,H)$ worsens RMSE to $1.790$ pp. & $(\rho,H)$ hurts rather than helps on SFT scaling. \\
+Exp~18c (RG RL) & Reasoning Gym, Qwen3-1.7B, 16 envs $\times$ 3 seeds & Frozen Eq.~7 Spearman $+0.482$ $[-0.04, +0.80]$, top-1 regret $0.209$ vs.\ $0.197$ random; $H$-only reaches $+0.544$ $[+0.09, +0.83]$ (regret $0.081$); length confound $+0.476$ $[-0.07, +0.83]$. & Positive trend but CI includes $0$; no selection skill; $H$-only dominates. \\
+Exp~20 (Phase 0) & Lean 539 train tasks (400 groups, 4{,}312 cells) & Explanatory 2PL IRT passes G0 active-group ranking ($\text{AUC}=0.9313$ $[0.9093, 0.9519]$, $p=0.0001$, log-loss gain $+0.1768$), but overpredicts active share ($24.85\%$ vs.\ $13.73\%$, $\text{ECE}=0.1122$). & Strong pre-RL active-group ranking is feasible, though miscalibrated. \\
+\bottomrule
+\end{tabular}
+\caption{Summary of completed cross-domain stress tests and pre-RL diagnostics preceding Lean RL environment selection (Exp~26).}
+\label{tab:context}
+% SRC: experiments/16_heldout_14b_rho_h_forecast_vs_prerl_rules_openr1_math/results.md :: | Equation 7, frozen ρ–H model | HL at all three budgets | 0.778 (14/18) | 0.287 |
+% SRC: experiments/16_heldout_14b_rho_h_forecast_vs_prerl_rules_openr1_math/results.md :: | Highest ρ | HH at all three budgets | 0.444 | 4.423 |
+% SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/expt_v3/results/mdp_v2/analysis_mdp_v2.md :: | rho-H law | 10.78 | [9.53, 12.28] | - | - |
+% SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: the law's own predictions rank it at −0.21, law+alpha at 0.46 (Night 4: 0.63 / −0.10 / 0.45)
+% SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: | P3 best-on-n3 lowest point regret | 0.12 | 0.14 (m02 again) | yes |
+% SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: **224/384 (58.33% [56.51, 60.16], p-val=n/a)** have strictly positive observed joint target utility
+% SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: | ρ–H law (Eq. 7) | e08, e08, e08 | 0.93 | [0.53, 1.66] |
+% SRC: experiments/17_heldout_prediction_of_unseen_experiments_agentic_rl_and_rsi_scaling_law/results.md :: predicts the 100% validation pass-rate gain at 1.7B, 4B, 8B, and 14B with root mean squared error 1.372 percentage points
+% SRC: experiments/20_irt_ability_matched_prompt_selection_grpo_strict_vs_smooth_qwen3_1p7b_sft_vbv1_d013/results.md :: AUC **0.9313 [0.9093, 0.9519], p-val=0.0001**
+% SRC: experiments/20_irt_ability_matched_prompt_selection_grpo_strict_vs_smooth_qwen3_1p7b_sft_vbv1_d013/results.md :: Expected calibration error (ECE, ten equal-width bins) is **0.1122 [0.0978, 0.1375]
+\end{table*}
+
+\paragraph{Simpler rules match Eq.~7 in math and beat it across domains.}
+Re-scoring the parent paper's 14B math panel (Exp~16; 4 environments $\times$ 3 budgets, 18 pairs) shows that while Eq.~7 attains $0.778$ rank accuracy and $0.287$ pp regret, both \emph{highest-$H$} (rank accuracy $0.611$) and the trivial \emph{fixed-\texttt{HL}} label ($0.694$) pick the exact same cell with identical $0.287$ pp regret, whereas \emph{highest-$\rho$} incurs $4.423$ pp regret.
+% SRC: experiments/16_heldout_14b_rho_h_forecast_vs_prerl_rules_openr1_math/results.md :: | Highest H | HL at all three budgets | 0.611 | 0.287 |
+% SRC: experiments/16_heldout_14b_rho_h_forecast_vs_prerl_rules_openr1_math/results.md :: | Fixed label HL | HL at all three budgets | 0.694 | 0.287 |
+Outside math, the gap widens sharply.
+In our pre-registered \textbf{Reasoning Gym RL study (Exp~18c)} \citep{stojanovski2025reasoninggym}---16 procedurally generated reasoning environments $\times 3$ seeds ($48$ Qwen3-1.7B runs, thinking off, every run within $2.00$M--$2.17$M tokens, 3-seed reliability $+0.663$)---frozen Eq.~7 achieves Spearman $+0.482$ (95\% CI $[-0.04, +0.80]$, crossing zero) and top-1 regret $0.209$ (pass-rate units), slightly \emph{worse} than random selection ($0.197$).
+% SRC: experiments/18_reasoning_gym_generated_env_prerl_scoring_qwen3/expt_18c/results_18c.md :: All 48 runs finished on budget (every run 2,000,111 to 2,170,979 response tokens
+% SRC: experiments/18_reasoning_gym_generated_env_prerl_scoring_qwen3/expt_18c/results_18c.md :: 3-seed reliability +0.663
+By contrast, \textbf{coverage $H$ alone} is the only rule beating random under the pre-registered CI criterion: Spearman $+0.544$ $[+0.09, +0.83]$ and top-1 regret $0.081$ ($2.6{\times}$ lower than Eq.~7 and $2.4{\times}$ lower than random).
+Even there, a token-length confound persists: mean response length alone correlates $+0.476$ $[-0.07, +0.83]$ with gain (\cref{fig:crossfam}b).
+% SRC: experiments/18_reasoning_gym_generated_env_prerl_scoring_qwen3/expt_18c/results_18c.md :: mean response length per rollout vs gain is **+0.476** [-0.07, +0.83]
+
+On synthetic environments (Exp~16 toy), Eq.~7 fails to rank utility across both GINC-HMM \citep{xie2022ginc} and known-MDP families (Spearman $-0.10$ and $-0.21$ in Nights~4--5, with regret $10.78$ vs.\ random $4.42$ in Night~3), while picking the best environment on the next-smaller scale achieves the lowest regret ($0.12$--$0.14$).
+% SRC: experiments/16_toy_env_generation_ginc_hmm_rho_h_law/results.md :: | P1 law+alpha interval below random's | 1.08 [0.55, 1.82] vs 2.22 [2.03, 2.63] | 0.96 [0.56, 1.73] vs 2.23 [2.08, 2.72] | yes |
+And on our 4-scale Lean SFT data ladder (Exp~17; predicting the held-out 100\% rung from 12.5\%--50\% rungs across 1.7B--14B), a plain budget-and-scale curve cuts RMSE by $60.43\%$ over carry-forward ($1.372$ vs.\ $3.468$ pp), whereas adding $(\rho, H)$ degrades RMSE to $1.790$ pp.
+% SRC: experiments/17_heldout_prediction_of_unseen_experiments_agentic_rl_and_rsi_scaling_law/results.md :: Carrying the 50% measurement forward has error 3.468 percentage points, so the curve cuts that error by 60.43%.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig_cross_family_and_rg.pdf}
+\caption{\textbf{(a)} Cross-family matched Lean SFT scaling on VeriBench validation (135 tasks $\times 8$, no DT, 95\% task bootstrap CIs; Exp~08 v26/v28; Gemma-3 1B/4B queued). \textbf{(b)} Pre-registered Reasoning Gym RL ranking across 16 environments (48 runs, Exp~18c): frozen Eq.~7 crosses zero, while $H$-only is the sole predictor excluding zero.}
+\label{fig:crossfam}
+\end{figure*}
+
+\paragraph{Cross-family Lean SFT scaling and IRT calibration.}
+Because base models yield near-zero RL signal in Lean, we verified whether matched Lean SFT (1{,}315 train-only examples, 658 updates, identical recipe across families; Exp~08 v26/v28) generalizes across model families (\cref{fig:crossfam}a).
+Pooled over 3 seeds each (no DT, 135 validation tasks $\times 8$), Llama-3.2-1B \citep{llama3} reaches $2.96\%$ $[1.45, 4.85]$ (seed SD $0.52$ pp) and Llama-3.2-3B reaches $7.35\%$ $[4.44, 10.68]$ (SD $0.89$ pp), a $+4.38$ pp $[2.62, 6.42]$ scale gain that mirrors Qwen3-1.7B ($5.03\%$ $[2.87, 7.56]$, SD $0.30$ pp) and Qwen3-4B ($8.84\%$ $[5.69, 12.45]$, 2 seeds, SD $0.20$ pp).
+% SRC: experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v28_llama32_family/results.md :: Llama-3.2-1B reaches 2.96% validation pass@1 (no DT, 3 seeds, SD 0.52 pts) and Llama-3.2-3B reaches 7.35% (3 seeds, SD 0.89 pts); 3B beats 1B by +4.38 pts pass@1 (CI [2.62, 6.42]).
+% SRC: experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v28_llama32_family/results.md :: | Qwen3-1.7B-Base pooled (3 seeds, V26/expt_v16) | 163 / 3240 | 5.03% [2.87, 7.56] | n/a |
+% SRC: experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v28_llama32_family/results.md :: | Qwen3-4B-Base pooled (2 seeds, V26) | 191 / 2160 | 8.84% [5.69, 12.45] | n/a |
+A third family replicate (Gemma-3 1B and 4B \citep{gemma3}, 3 seeds each, 61 Slurm jobs) passed worst-case 17{,}221-token smokes and is currently queued with a frozen prospective forecast (\cref{app:gemma}).
+Separately, Phase~0 of Exp~20 ($4{,}312$ Lean-scored train rollouts on Qwen3-1.7B SFT, $4.43\%$ strict) shows an explanatory 2PL IRT model \citep{birnbaum1968irt} strongly ranks which prompts produce active GRPO groups ($\text{AUC}=0.9313$ $[0.9093, 0.9519]$, $p=0.0001$), though it overpredicts active probability ($24.85\%$ vs.\ $13.73\%$, $\text{ECE}=0.1122$).
+% SRC: experiments/20_irt_ability_matched_prompt_selection_grpo_strict_vs_smooth_qwen3_1p7b_sft_vbv1_d013/results.md :: Predicted active share is **0.2485 [0.2273, 0.2694]**, versus observed **0.1373 [0.1068, 0.1691]**

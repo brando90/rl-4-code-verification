@@ -9,11 +9,12 @@ mkdir -p logs gen score
 MODEL=$SCRATCH/rl4cv_sherlock/expt_v26/runs/4b_s20260830/hf
 PACK_TR=$SCRATCH/rl4cv_sherlock/e20/phase0/train_pack
 PACK_VA=$SCRATCH/rl4cv_sherlock/v4_validation/run/validation_pack
-IDS_TR=$SCRATCH/rl4cv_sherlock/v4_validation/rl4cv_gen/experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v1/results/split/vbv1_train_task_ids.txt
+IDS_TR=$PWD/vbv1_train_task_ids.txt
 IDS_VA=$SCRATCH/rl4cv_sherlock/v4_validation/rl4cv_gen/experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v1/results/split/vbv1_validation_task_ids.txt
 for p in "$MODEL/config.json" "$PACK_TR" "$PACK_VA" "$IDS_TR" "$IDS_VA"; do
   test -e "$p" || { echo "MISSING preflight input: $p" >&2; exit 3; }
 done
+test "$(wc -l < "$IDS_TR")" -eq 539 || { echo "Expected 539 train IDs in $IDS_TR" >&2; exit 3; }
 MAIL=(--mail-type=END,FAIL --mail-user=brando.science@gmail.com)
 DEP=(--kill-on-invalid-dep=yes)
 sb() { sbatch --parsable --account=sanmi -D "$PWD" "${MAIL[@]}" "$@"; }

@@ -45,8 +45,14 @@ for H in HALF BUDGET; do
   { [ -s $W/evals/${J}_${H}/summary_e26_${J}_${H}.json ] && [ -s $W/evals/${J}_${H}/rows.jsonl ]; } || { log "job $J: eval ${H} produced no summary/rows; will retry"; exit 6; }
 done
 # prune: keep HALF and BUDGET checkpoints, drop the rest (optimizer state kept until the job is fully evaluated)
-KEEP="$(python3 -c "import json;print(json.load(open('$TR/HALF_DONE.json'))['ckpt'], json.load(open('$TR/BUDGET_DONE.json'))['ckpt'])")"
-[ -n "$KEEP" ] || { log "job $J: could not read checkpoint names; skipping prune"; KEEP="__none__"; }
-for d in $TR/ckpt_u*; do case " $KEEP " in *" $(basename $d) "*) ;; *) rm -rf "$d";; esac; done
+KEEP="$(python3 -c "import json;print(json.load(open('$TR/HALF_DONE.json'))['ckpt'], json.load(open('$TR/BUDGET_DONE.json'))['ckpt'])" 2>/dev/null || true)"
+if [ -n "$KEEP" ]; then
+  for d in "$TR"/ckpt_u*; do
+    [ -e "$d" ] || continue
+    case " $KEEP " in *" $(basename "$d") "*) ;; *) rm -rf "$d" ;; esac
+  done
+else
+  log "job $J: could not read checkpoint names; skipping prune"
+fi
 rm -rf $TR/state_latest/optimizer.pt
 touch $W/markers/job_$J.done; log "job $J done"

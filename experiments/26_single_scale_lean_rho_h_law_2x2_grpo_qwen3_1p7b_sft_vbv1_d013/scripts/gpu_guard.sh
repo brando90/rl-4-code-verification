@@ -3,6 +3,7 @@
 G=$1; NEED=${2:-60}
 . "$(dirname "$0")/common.sh"
 while :; do
+  all_jobs_done && exit 0
   F=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits -i $G | tr -d ' ')
   [ -n "$F" ] && [ "$F" -ge $((NEED*1024)) ] && exit 0
   past_deadline && exit 9
