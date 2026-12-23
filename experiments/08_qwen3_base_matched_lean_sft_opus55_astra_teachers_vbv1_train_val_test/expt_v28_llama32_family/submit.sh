@@ -54,6 +54,40 @@ if [ "$MODE" = gemma-smoke ]; then
   cat $T; squeue -u "$USER" -o '%.10i %.34j %.9P %.8T %.20R' | grep -E 'JOBID|rl4cv-v28g' || true
   exit 0
 fi
+if [ "$MODE" = gemma-full ]; then
+  # Full 3-seed Gemma-3 1B + 4B replicate (PROTOCOL.md Gemma-3 full-chain lock addendum 12-23-2026).
+  # Must run in its own isolated directory ($SCRATCH/rl4cv_sherlock/expt_v28_gemma_full) with verified prepare_receipt.json.
+  T=jobs_v28_gemma_full.tsv
+  test -f prepare_receipt.json || { echo "prepare_receipt.json missing" >&2; exit 2; }
+  test ! -e "$T" || { echo "Existing submission receipt $T: inspect before another launch." >&2; exit 2; }
+  export V28_MAX_SEQ=17408 V28_ARMS=gemma1b,gemma4b V28_ATTN=sdpa V28_CHUNKED_LOSS=auto
+  export V28_JOBS_TSV="$T" V28_SACCT_TXT="sacct_v28_gemma_full.txt"
+  export V28_OUT_TGZ="$SCRATCH/rl4cv_sherlock/expt_v28_gemma_full_results.tgz"
+  MAIL_G=(--mail-type=END,FAIL --mail-user=brando.science@gmail.com)
+  sbg() { sbatch --parsable --account=sanmi -D "$PWD" "${MAIL_G[@]}" "$@"; }
+  rec() { printf '%s\t%s\n' "$1" "$2" >> "$T"; }
+  printf 'phase\tjob_id\n' > "$T"
+  ALL=""
+  # arm seed train-cpus train-mem train-wall gen-wall (4B gets 160G host RAM for margin over 107G smoke RSS)
+  for spec in "gemma1b 20260830 4 64G 05:00:00 05:00:00" "gemma1b 20260831 4 64G 05:00:00 05:00:00" "gemma1b 20260832 4 64G 05:00:00 05:00:00" \
+              "gemma4b 20260830 16 160G 14:00:00 08:00:00" "gemma4b 20260831 16 160G 14:00:00 08:00:00" "gemma4b 20260832 16 160G 14:00:00 08:00:00"; do
+    read -r ARM SEED CPUS MEM TWALL GWALL <<< "$spec"
+    RUN=${ARM}_s$SEED; L=v28g_$RUN
+    TR=$(sbg -p gpu --gres=gpu:1 --constraint='GPU_MEM:80GB' -c "$CPUS" --mem="$MEM" -t "$TWALL" "${DEP[@]}" \
+      -J "rl4cv-v28gf-train-$RUN" -o "$PWD/logs/%x_%j.out" run_job.sh train "$ARM" "$SEED")
+    rec "train_$RUN" "$TR"
+    GEN=$(sbg -t "$GWALL" --dependency="afterok:$TR" "${DEP[@]}" -J "rl4cv-v28gf-gen-$RUN" -o "$PWD/logs/%x_%j.out" gen_v28.sbatch "$RUN" "$L")
+    rec "gen_$RUN" "$GEN"
+    SC=$(sbg -t 03:00:00 --dependency="afterok:$GEN" "${DEP[@]}" -J "rl4cv-v28gf-score-$RUN" -o "$PWD/logs/%x_%A_%a.out" score_v28.sbatch "$L")
+    rec "score_$RUN" "$SC"
+    ALL="$ALL:$TR:$GEN:$SC"
+  done
+  COL=$(sbg -p normal -c 1 --mem=4G -t 01:00:00 --dependency="afterany${ALL}" -J rl4cv-v28gf-collect -o "$PWD/logs/%x_%j.out" collect_v28.sh)
+  rec collect "$COL"
+  cat "$T"
+  squeue -u "$USER" -o '%.10i %.34j %.9P %.8T %.20R' | grep -E 'JOBID|rl4cv-v28gf' || true
+  exit 0
+fi
 test "$MODE" = full
 test -f prepare_receipt.json || { echo "run the smoke chain first (prepare_receipt.json missing)" >&2; exit 2; }
 test ! -e jobs_v28.tsv || { echo 'Existing submission receipt: inspect jobs_v28.tsv before another launch.' >&2; exit 2; }

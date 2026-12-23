@@ -54,6 +54,7 @@ JOBS=(); for s in 0 1 2; do for e in LL LH HH HL UNI; do JOBS+=("$e:$s"); done; 
 lane(){ local g=$1
   for j in "${JOBS[@]}"; do e=${j%:*}; s=${j#*:}
     [ -f $W/markers/job_${e}_s$s.done ] && continue
+    bash $SD/gpu_guard.sh $g ${TRAIN_GUARD_GIB:-75} || break
     mkdir $W/claims/${e}_s$s 2>/dev/null || continue
     past_deadline && { rmdir $W/claims/${e}_s$s; break; }
     bash $SD/run_one.sh $e $s $g || { log "job ${e}_s$s failed on GPU $g; releasing claim for retry"; rmdir $W/claims/${e}_s$s; sleep 180; }
