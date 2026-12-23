@@ -45,7 +45,7 @@ fi
 git -C "$REPO" log --grep="Exp 26: frozen forecast" --oneline -n 1 | grep -q . || fail "frozen forecast not on main; refusing to train"
 
 # A15: clear any stale claims left by a killed driver only when no Exp 26 training/eval process is running
-if ! pgrep -u "$USER" -f "train_e26\.py|gen_score\.sh" >/dev/null 2>&1; then
+if ! pgrep -u "$(id -un)" -f "train_e26\.py|gen_score\.sh" >/dev/null 2>&1; then
   rm -rf $W/claims/*
 fi
 
