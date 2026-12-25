@@ -1,0 +1,27 @@
+{
+  "experiment": "38_bf16_vs_fp16_downstream_rlvr_causal_impact_start_25Dec2026",
+  "locked_date": "12-25-2026",
+  "benchmark": "veribench@1.3 (539 train / 135 val, no DT, 222 test sealed)",
+  "model": "Qwen3-1.7B-Base Lean SFT step_658",
+  "matched_fp16_baseline": {
+    "A_s2_u48_val_pass1_pct": 61.06,
+    "A_s0_u48_val_pass1_pct": 37.34,
+    "A_s1_u48_val_pass1_pct": 54.26,
+    "A_pooled_u48_val_pass1_pct": 50.89,
+    "A_max_gate_share_pct": 0.14
+  },
+  "treatment": {
+    "name": "A_bf16_s2",
+    "arm": "A",
+    "reward": "kernel_binary",
+    "seed": 2,
+    "dtype": "bfloat16",
+    "gate_share_halt_threshold": 1.0,
+    "updates": 48,
+    "lr": 5e-6
+  },
+  "prospective_predictions": {
+    "H38_1_persistent_mismatch": "gate_share > 0.01 on >= 90% of updates (expected range 1.5% - 10.0%)",
+    "H38_2_degradation_vs_robustness": "Expect measurable degradation or instability relative to fp16 A_s2 (61.06%), with forecasted A_bf16_s2 u48 val pass@1 in [5%, 45%] (median 25%), and wider off-policy importance-ratio clipping / gradient norm spikes than fp16."
+  }
+}
