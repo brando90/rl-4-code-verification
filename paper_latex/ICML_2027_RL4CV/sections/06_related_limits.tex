@@ -1,18 +1,18 @@
 \section{Related Work, Limitations, and Conclusion}\label{sec:related}
 
 \paragraph{Related work.}
-Our study directly tests the cross-domain generality of the $\rho$--$H$ RL environment-utility law introduced by \citet{rhoh_parent} in math (LOSO RMSE $2.09$ pp, 14B holdout $2.29$ pp, with documented 8B and uniform-mixture failures).
+Our study directly tests the cross-domain generality of the $\rho$--$H$ RL environment-utility law introduced by \citet{rhoh_parent} in math (leave-one-scale-out [LOSO] RMSE $2.09$ pp, 14B holdout $2.29$ pp, with documented 8B and uniform-mixture failures).
 % SRC: docs/PLAN.md :: Leave-one-scale-out (LOSO) RMSE 2.09.
 Our trainer builds on GRPO \citep{shao2024deepseekmath} and DAPO's token-normalized clipped surrogate \citep{yu2025dapo}, showing that precision-matched \texttt{fp16} numerics and advantage-scale awareness are essential when combining colocated vLLM sampling with Lean kernel rewards.
 In verified code generation \citep{moura2021lean4}, we evaluate on \texttt{veribench@1.3} \citep{veribench_release}, alongside FVAPPS \citep{fvapps}, Vericoding \citep{vericoding}, VERINA \citep{verina}, FVSpec \citep{fvspec}, and CLEVER \citep{clever} (excluded from training for HumanEval overlap).
 % SRC: docs/DATASETS.md :: **Do not use.** It is derived from HumanEval, which overlaps VeriBench's `humaneval_set`.
 
 \paragraph{Limitations.}
-(1)~\textbf{L2 untested:} Exp~26 covers 1.7B only; L2 awaits Exp~28 (4B gate $10.00\%$ PASS) and 4B/8B GRPO.
-(2)~\textbf{A12 padding:} Natural 1.7B \texttt{LH}/\texttt{LL} hit $\rho{=}0$, requiring padded cells ($n_{\text{cell}}{=}104$; $2$ mixed in \texttt{HL}/\texttt{LL}).
-(3)~\textbf{Active runs:} Held-out val is final for \texttt{LL\_s0} ($-1.34$ pp); remaining Exp~26 cells and causal runs (Exps~29C, 33) are active.
-(4)~\textbf{Spec floors (L4/L5):} Despite $9{,}483/9{,}483$ ($100\%$) hidden behavioral pass across $851$ files (Exps~30B/C), \texttt{A\_s2} compresses $\ge 3$-thm pass to $0.28\%$ (Exp~30D); Exp~33 tests the causal floor.
-(5)~\textbf{Variance \& overlap:} Exp~25 showed wide 1.7B spread ($23.7$/$46.4$ pp), and RL prompts overlap SFT.
+(1)~\textbf{L2 untested:} Exp~26 covers 1.7B only; L2 awaits 4B/8B GRPO after Exp~28's $12{,}936$-cell 4B probe ($10.00\%$ gate).
+(2)~\textbf{A12 padding:} Natural 1.7B \texttt{LH}/\texttt{LL} hit $\rho{=}0$, requiring padded cells ($n_{\text{cell}}{=}104$; $2$ mixed in \texttt{HL}/\texttt{LL}) where $\rho,H$ co-order.
+(3)~\textbf{Budget \& hardware:} \texttt{UNI}/\texttt{LL}/\texttt{HL} ($100\%\,C$, B200) vs.\ mid-budget \texttt{LH\_s0\_u40} ($77.4\%$) and \texttt{HH\_s1\_u40} ($40.7\%$, RTX~A4000; same \texttt{fp16} seed-91 vLLM; \texttt{step\_658} within $0.18$ pp A100/B200); Waves~1--2 uniform-host $100\%\,C$ and \texttt{u48} causal runs (Exps~29C, 33) continue.
+(4)~\textbf{Spec floors (L4/L5):} Despite $12{,}384/12{,}384$ ($100\%$) hidden behavioral pass ($13$ conditions), \texttt{A\_s2} compresses $\ge 3$-thm pass to $0.28\%$; Exp~33 tests the causal floor.
+(5)~\textbf{Variance \& overlap:} Exp~25 showed wide 1.7B seed spread ($23.7$/$46.4$ pp), and RL prompts overlap SFT.
 
 \paragraph{Conclusion.}
-Our pre-registered audit across Reasoning Gym, synthetic MDPs, Lean SFT, and Lean~4 GRPO maps where blind scaling-law transfer breaks and how to repair it: length-controlled coverage $H$ and unfitted $S_{\mathrm{MM}}(\rho,H)=\frac{\rho}{\rho+2}H$ (optimal over $\rho_0\in[0.1,2.0]$, $2.24{\times}$ lower 2-domain Math+RG normalized regret) avoid $-b\log\rho$ starvation extrapolation (confirmed on \texttt{LL\_s0}: $-1.34$ vs.\ $+10.70$ pp); matching \texttt{fp16} cures 7-bit \texttt{bf16} mismatch across 7 models/5 families ($58.7{\times}$--$317.8{\times}$ cut, $p{=}0.0078$; $84{\times}$--$509{\times}$ closer to \texttt{fp32}); and scale-aware normalization (Dr.GRPO/strict-gated) plus theorem floors address GRPO hijacking and proof compression while Exp~28 (4B) advances toward multi-scale L2 testing.
+Across Reasoning Gym, synthetic MDPs, Lean SFT, and Lean~4 GRPO, we map where scaling-law transfer breaks and how to repair it: length-controlled $H$ and unfitted $S_{\mathrm{MM}}(\rho,H)=\frac{\rho}{\rho+2}H$ ($2.24{\times}$ lower Math+RG regret) avoid $-b\log\rho$ starvation---confirmed on all 5 Exp~26 Lean cells ($+50.46$ pp L1, $+45.93$ pp $\sim C/2$; Eq.~7 inverted $2/10$ / $1/10$ vs.\ $S_{\mathrm{MM}}$ $8/10$ / $9/10$, $+44.44$ pp hidden); matched \texttt{fp16} cures 7-bit \texttt{bf16} mismatch on 7 models/5 families ($58.7{\times}$--$317.8{\times}$ cut, $p{=}0.0078$; $84{\times}$--$509{\times}$ closer to \texttt{fp32}, $152.9{\times}$--$253.8{\times}$ on up to $1{,}024$-tok Lean proofs); and scale-aware normalization (Dr.GRPO/strict-gated) plus theorem floors address hijacking and compression as Exp~28 advances L2.

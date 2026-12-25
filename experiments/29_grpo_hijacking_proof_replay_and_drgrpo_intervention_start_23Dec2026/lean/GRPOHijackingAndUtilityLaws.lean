@@ -2,28 +2,32 @@
 # Formal Lean 4 Proofs: GRPO Partial-Credit Hijacking & Utility-Law Starvation
 
 Machine-checked proofs in pure Lean 4 Core (zero `sorry`, zero external dependencies,
-standard axioms only) supporting Experiment 29 of `rl-4-code-verification` (ICML 2027).
+standard axioms only) supporting the ICML 2027 submission (Experiments 29A & 36).
 
-All theorems are proved generically over ANY linearly ordered field `F` (hence holding over
-both `ℝ` and `ℚ` simultaneously):
+All 10 theorems (1A–5B) are proved generically over ANY partially ordered field `F`
+(hence holding over both `ℝ` and `ℚ` simultaneously):
 
-1. `grpo_adv_l2_sq_eq_G` & `grpo_hijacking_scale_invariance`:
+1. `grpo_adv_l2_sq_eq_G` & `grpo_hijacking_scale_invariance` (1A–1B):
    For any group size `G > 0` and ANY non-constant reward vector `r` scaled by ANY `ε ≠ 0`,
    the variance-normalized squared L2 norm of standard GRPO advantages is identically `G`,
    matching any mixed binary proof group `b ∈ {0, 1}^G` exactly regardless of how small `ε` is.
-2. `drgrpo_bounded_nuisance_l2_sq` (Popoviciu's inequality):
+2. `drgrpo_bounded_nuisance_l2_sq` (2, Popoviciu's inequality):
    Under unnormalized (Dr.GRPO / RLOO) group-centered advantages `A_i = r_i - μ`, any all-fail
    nuisance vector bounded in `[0, ε]` satisfies `∑_i (r_i - μ)^2 ≤ G · ε^2 / 4`, attenuating
    nuisance advantage energy strictly as `O(ε^2)`.
-3. `strict_gated_all_fail_zero`:
-   Under strict-gated smooth rewards (`0 · r_i` on all-fail groups), every all-fail group has
-   identically zero centered advantage and zero L2 energy.
-4. `linear_neg_slope_unbounded_starvation` & `michaelis_menten_bounds` &
-   `michaelis_menten_starvation_limit`:
+3. `strict_gated_all_fail_zero` & `strict_gated_mixed_preserves_smooth` (3A–3B):
+   Over the explicit boolean indicator `strictGateIndicator s` (`𝟙[∃ i, s i = true]`),
+   every all-fail group (`∀ i, s i = false`) yields identically zero advantage and zero L2 energy,
+   while every strict-passing group (`∃ i, s i = true`) preserves `r_smooth` identically.
+4. `linear_neg_slope_unbounded_starvation`, `michaelis_menten_bounds`, &
+   `michaelis_menten_starvation_limit` (4A–4C):
    Any negative-slope linear-in-`log ρ` law `c₀ - b·t` (`b > 0`) diverges above every bound `M`
    in the starvation limit (`t = log ρ → -∞`), whereas the Michaelis-Menten saturating factor
    `ρ / (ρ + ρ₀)` (`ρ ≥ 0, ρ₀ > 0`) stays strictly in `[0, 1)` and vanishes below any `δ > 0`
    as `ρ → 0⁺`.
+5. `eps_grpo_l2_sq_eq` & `eps_grpo_hijacking_lower_bound` (5A–5B):
+   Additive `ε`-stabilized GRPO yields exact squared L2 energy `G · (σ / (σ + ε))^2`,
+   retaining at least `G / (1 + c)^2` whenever `0 ≤ ε ≤ c · σ`.
 -/
 
 namespace RL4CV.Theory
@@ -452,7 +456,9 @@ theorem sq_dist_midpoint_le {x eps : F} (hx0 : 𝟎 ≼ x) (hxe : x ≼ eps) :
     Under unnormalized (Dr.GRPO / RLOO) group-centered advantages `drgrpoAdv`, any all-fail
     group bounded in `[0, ε]` satisfies `∑_i (r_i - μ)^2 ≤ G · (ε^2 / 4)`.
     Contrast with Theorem 1: Std-GRPO holds squared L2 norm at `G` regardless of `ε`, whereas
-    Dr.GRPO shrinks all-fail gradient energy by at least `4 / ε^2` (over `1,500×` at `ε = 0.05`). -/
+    Dr.GRPO shrinks absolute all-fail squared norm by at least `4 / ε^2` (`1,600×` at `ε = 0.05`)
+    and relative nuisance-to-signal energy ratio by `4 σ_mix^2 / ε^2` (`≤ 400×` for binary `{0,1}`
+    rewards where `σ_mix^2 ≤ 1/4`). -/
 theorem drgrpo_bounded_nuisance_l2_sq {G : Nat} (hG : (ofNat G : F) ≠ 𝟎)
     (r : Fin G → F) (eps : F)
     (hlo : ∀ i : Fin G, 𝟎 ≼ r i) (hhi : ∀ i : Fin G, r i ≼ eps) :
@@ -464,25 +470,86 @@ theorem drgrpo_bounded_nuisance_l2_sq {G : Nat} (hG : (ofNat G : F) ≠ 𝟎)
   rw [sumFin_const] at h2
   exact OF.le_trans h1 h2
 
-/-- **Theorem 3 (Strict-Gated Smooth Zero-Hijack Guarantee):**
-    If smooth partial credit is multiplied by `0` on all-fail groups, the gated reward vector
+/-- Boolean existence predicate over `Fin G` representing `∃ i, strict_i = true`. -/
+def anyStrict : (G : Nat) → (Fin G → Bool) → Bool
+  | 0, _ => false
+  | n + 1, s => anyStrict n (fun i => s i.castSucc) || s ⟨n, Nat.lt_succ_self n⟩
+
+theorem anyStrict_eq_false_of_forall {G : Nat} (s : Fin G → Bool)
+    (hfail : ∀ i : Fin G, s i = false) : anyStrict G s = false := by
+  induction G with
+  | zero => rfl
+  | succ k ih =>
+    simp only [anyStrict]
+    rw [ih (fun i => s i.castSucc) (fun i => hfail i.castSucc), hfail ⟨k, Nat.lt_succ_self k⟩]
+    rfl
+
+theorem anyStrict_eq_true_of_exists {G : Nat} (s : Fin G → Bool)
+    (hpass : ∃ i : Fin G, s i = true) : anyStrict G s = true := by
+  induction G with
+  | zero =>
+    rcases hpass with ⟨i, _⟩
+    exact Fin.elim0 i
+  | succ k ih =>
+    rcases hpass with ⟨⟨idx, hlt⟩, htrue⟩
+    simp only [anyStrict]
+    by_cases heq : idx = k
+    · subst heq
+      rw [htrue, Bool.or_true]
+    · have hlt' : idx < k := Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hlt) heq
+      have hex : ∃ j : Fin k, s j.castSucc = true := ⟨⟨idx, hlt'⟩, htrue⟩
+      rw [ih (fun i => s i.castSucc) hex, Bool.true_or]
+
+/-- Indicator `𝟙[∃ i, strict_i = 1] ∈ {0, 1}` over `F`. -/
+def strictGateIndicator {G : Nat} (s : Fin G → Bool) : F :=
+  if anyStrict G s then 𝟏 else 𝟎
+
+/-- Strict-gated smooth reward vector `r_gated_i = 𝟙[∃ j, strict_j = 1] · r_smooth_i`. -/
+def strictGatedReward {G : Nat} (s : Fin G → Bool) (r_smooth : Fin G → F) (i : Fin G) : F :=
+  strictGateIndicator s ⊠ r_smooth i
+
+/-- **Theorem 3A (Strict-Gated Smooth Zero-Hijack Guarantee):**
+    When every rollout in a group fails the strict verifier (`∀ i, s i = false`),
+    the indicator `𝟙[∃ j, strict_j = 1]` evaluates to `0`, and `strictGatedReward s r_smooth`
     has identically zero centered advantage and zero squared L2 energy. -/
-theorem strict_gated_all_fail_zero {G : Nat} (r_smooth : Fin G → F) :
-    let r_gated : Fin G → F := fun i => 𝟎 ⊠ r_smooth i
-    (∀ i : Fin G, drgrpoAdv r_gated i = 𝟎) ∧ ssCentered r_gated = 𝟎 := by
-  intro r_gated
-  have hz : ∀ i : Fin G, r_gated i = 𝟎 := fun i => zero_mul (r_smooth i)
-  have hsum : sumFin G r_gated = 𝟎 := by
-    have hfn : r_gated = (fun _ => 𝟎) := by funext i; exact hz i
+theorem strict_gated_all_fail_zero {G : Nat} (s : Fin G → Bool) (r_smooth : Fin G → F)
+    (hfail : ∀ i : Fin G, s i = false) :
+    (∀ i : Fin G, drgrpoAdv (strictGatedReward s r_smooth) i = 𝟎) ∧
+      ssCentered (strictGatedReward s r_smooth) = 𝟎 := by
+  have hind : (strictGateIndicator s : F) = 𝟎 := by
+    unfold strictGateIndicator
+    rw [anyStrict_eq_false_of_forall s hfail]
+    rfl
+  have hz : ∀ i : Fin G, strictGatedReward s r_smooth i = 𝟎 := by
+    intro i; unfold strictGatedReward; rw [hind, zero_mul]
+  have hsum : sumFin G (strictGatedReward s r_smooth) = 𝟎 := by
+    have hfn : strictGatedReward s r_smooth = (fun _ => 𝟎) := by funext i; exact hz i
     rw [hfn, sumFin_const, mul_zero]
-  have hmu : groupMean r_gated = 𝟎 := by unfold groupMean; rw [hsum, zero_fdiv]
-  have hadv : ∀ i : Fin G, drgrpoAdv r_gated i = 𝟎 := by
+  have hmu : groupMean (strictGatedReward s r_smooth) = 𝟎 := by
+    unfold groupMean; rw [hsum, zero_fdiv]
+  have hadv : ∀ i : Fin G, drgrpoAdv (strictGatedReward s r_smooth) i = 𝟎 := by
     intro i; unfold drgrpoAdv; rw [hz i, hmu, fsub_self]
   refine ⟨hadv, ?_⟩
   unfold ssCentered
-  have hfn2 : (fun i => drgrpoAdv r_gated i ⊠ drgrpoAdv r_gated i) = (fun _ => 𝟎) := by
+  have hfn2 : (fun i => drgrpoAdv (strictGatedReward s r_smooth) i ⊠
+      drgrpoAdv (strictGatedReward s r_smooth) i) = (fun _ => 𝟎) := by
     funext i; rw [hadv i, zero_mul]
   rw [hfn2, sumFin_const, mul_zero]
+
+/-- **Theorem 3B (Strict-Gated Smooth Signal Preservation):**
+    Whenever at least one rollout passes the strict verifier (`∃ i, s i = true`),
+    `strictGatedReward s r_smooth` equals `r_smooth` identically, preserving both Dr.GRPO
+    and Std-GRPO advantages without attenuation. -/
+theorem strict_gated_mixed_preserves_smooth {G : Nat} (s : Fin G → Bool) (r_smooth : Fin G → F)
+    (hpass : ∃ i : Fin G, s i = true) :
+    strictGatedReward s r_smooth = r_smooth := by
+  have hind : (strictGateIndicator s : F) = 𝟏 := by
+    unfold strictGateIndicator
+    rw [anyStrict_eq_true_of_exists s hpass]
+    rfl
+  funext i
+  unfold strictGatedReward
+  rw [hind, OF.one_mul]
 
 /-- **Theorem 4A (Eq. 7 Unbounded Starvation Pathology):**
     Whenever `b_ρ < 0` (written `c₀ - b·t` with `b > 0`, `t = log ρ`), for ANY target
@@ -630,6 +697,7 @@ end RL4CV.Theory
 #print axioms RL4CV.Theory.grpo_hijacking_scale_invariance
 #print axioms RL4CV.Theory.drgrpo_bounded_nuisance_l2_sq
 #print axioms RL4CV.Theory.strict_gated_all_fail_zero
+#print axioms RL4CV.Theory.strict_gated_mixed_preserves_smooth
 #print axioms RL4CV.Theory.linear_neg_slope_unbounded_starvation
 #print axioms RL4CV.Theory.michaelis_menten_bounds
 #print axioms RL4CV.Theory.michaelis_menten_starvation_limit

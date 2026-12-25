@@ -14,7 +14,10 @@ from run_e30b_hidden_tests import FastRuntimeV2, LAKE_DIR, LAKE_BIN  # noqa: E40
 
 BASE = Path("/dfs/scratch0/brando9/rl4cv_e26_m2eval")
 WORK = Path("/lfs/skampere1/0/brando9/rl4cv_e30_work")
-CKPTS = ["LH_s0_HALF_u16", "HH_s1_u40", "LH_s0_u40"]
+DEFAULT_CKPTS = [
+    "HH_s1_u40", "LH_s0_u40", "UNI_s0_BUDGET", "HL_s0_BUDGET", "LL_s0_BUDGET",
+    "LH_s0_HALF_u16", "HH_s0_u24",
+]
 
 THM_BLOCK_RE = re.compile(
     r"(?m)^[ \t]*(?:private\s+|protected\s+)?(?:theorem|lemma)\s+([^\s:({\[\n]+)(.*?)(?=\n[ \t]*(?:theorem|lemma|def|abbrev|example|structure|inductive|namespace|end|section|#)|\Z)",
@@ -47,29 +50,43 @@ def audit_file_theorems(lean_src: str):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ckpts", nargs="*", default=None)
+    args = ap.parse_args()
+    ckpts = args.ckpts or DEFAULT_CKPTS
+
     manifest = json.loads((WORK / "e12/expt_v1/results/hidden_tests_manifest.json").read_text())
     suites = {t["task_id"]: t for t in manifest["tasks"]}
     rt = FastRuntimeV2(WORK / "rt_e26_m2", LAKE_DIR, LAKE_BIN, timeout=120)
     cache_dir = WORK / "cache_e26_m2"
     cache_dir.mkdir(parents=True, exist_ok=True)
 
-    out = {"date": "2026-12-23", "subset": "k in {0, 1} (270 cells/ckpt)", "checkpoints": {}}
-    for name in CKPTS:
+    out = {"date": "2026-12-25", "subset": "k in {0, 1} (270 cells/ckpt)", "checkpoints": {}}
+    for name in ckpts:
         t0 = time.monotonic()
         odir = BASE / "evals" / name
+        raw_p = odir / "raw.jsonl"
+        rows_p = odir / "rows.jsonl"
+        if not raw_p.exists() and name == "LL_s0_BUDGET":
+            raw_p = Path("/dfs/scratch0/brando9/rl4cv_e30c/LL_s0_BUDGET_raw.jsonl")
+            rows_p = Path("/dfs/scratch0/brando9/rl4cv_e30c/LL_s0_BUDGET_rows.jsonl")
+        if not raw_p.exists() or not rows_p.exists():
+            print(f"[E26-HIDDEN] SKIP {name} (missing raw/rows)", flush=True)
+            continue
         raws = {}
-        for line in (odir / "raw.jsonl").read_text().splitlines():
+        for line in raw_p.read_text().splitlines():
             if not line.strip():
                 continue
             r = json.loads(line)
             raws[(r["task_id"], int(r["sample_idx"]))] = r
 
-        rows = [json.loads(l) for l in (odir / "rows.jsonl").read_text().splitlines() if l.strip()]
+        rows = [json.loads(l) for l in rows_p.read_text().splitlines() if l.strip()]
         # Full-split theorem substance audit across ALL 2,160 cells
         full_strict = 0
         tot_thms = tot_refs_nh = tot_quant = tot_triv = 0
         for r in rows:
-            if r["reward"] == 1:
+            if int(round(float(r["reward"]))) == 1:
                 full_strict += 1
                 lean = raws[(r["task_id"], int(r["k"]))].get("lean", "") or ""
                 nt, rn, q, tr = audit_file_theorems(lean)
@@ -83,7 +100,7 @@ def main():
         strict_cells = []
         unique_jobs = {}
         for r in sub_rows:
-            if r["reward"] != 1:
+            if int(round(float(r["reward"]))) != 1:
                 continue
             tid, k = r["task_id"], int(r["k"])
             lean = raws[(tid, k)].get("lean", "") or ""

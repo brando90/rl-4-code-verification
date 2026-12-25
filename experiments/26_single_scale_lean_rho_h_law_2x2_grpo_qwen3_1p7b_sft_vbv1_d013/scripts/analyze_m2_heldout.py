@@ -127,6 +127,10 @@ def load_gate_per_task():
     per_task = {}
     for k in range(8):
         csvs = glob.glob(str(GATE_SCORES / f"eval_gate_u0_s{k}" / "*_per_task.csv"))
+        if not csvs:
+            csvs = glob.glob(str(GATE_SCORES / f"*_s{k}_*_per_task.csv"))
+        if not csvs:
+            raise RuntimeError(f"Missing gate_u0 CSV for s{k} under {GATE_SCORES}")
         per = read_scorer_per_task(csvs[0])
         for tid, row in per.items():
             sr = scored_response(row, raw_by[(tid, k)])

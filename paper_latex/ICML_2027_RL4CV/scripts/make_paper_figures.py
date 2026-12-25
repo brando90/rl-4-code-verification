@@ -64,47 +64,48 @@ if fc:
     ax1.set_xlim(-2.2, 4.7)
     ax1.set_ylim(-0.04, 0.47)
     ax1.set_xlabel(r"$\log \rho$ (probe mean, admitted mass / 1M tok)")
-    ax1.set_ylabel(r"Effective coverage $H$ (probe mean)")
+    ax1.set_ylabel(r"Effective coverage $H$")
     ax1.set_title("(a) Exp 26 Lean cells (A12, $n_{\\mathrm{cell}}{=}104$)")
     ax1.grid(True, alpha=0.22, linewidth=0.5)
 
-    # Right: Frozen Eq. 7 U_hat vs observed U (if finalized) OR live in-loop training active-group contrast
-    U_obs = an.get("U")
-    if U_obs:
-        xs = [fc["paper_frozen_14b_U_hat"][e] * (100 if abs(fc["paper_frozen_14b_U_hat"][e]) <= 1.5 else 1) for e in envs]
-        ys = [100 * U_obs[e] for e in envs]
-        for e, x, y in zip(envs, xs, ys):
-            ax2.scatter(x, y, color=colors[e], s=55, edgecolor="white", linewidth=0.6)
-            ax2.annotate(e, (x, y), xytext=(5, 3), textcoords="offset points", fontsize=7.5, fontweight="bold")
-        acc = an.get("L3", {}).get("pairwise_acc_10")
-        ax2.set_xlabel(r"Frozen math Eq. 7 $\hat{U}$ (pp)")
-        ax2.set_ylabel("Observed held-out $U$ at $C$ (pp)")
-        ax2.set_title(f"(b) Frozen forecast vs. observed (acc={acc:.2f})" if acc is not None else "(b) Forecast vs. observed")
-        ax2.grid(True, alpha=0.22, linewidth=0.5)
-    else:
-        # In-loop training telemetry contrast + completed LL_s0 held-out readout
-        runs = ["HH_s1\n(u44, 43% C)", "LH_s0\n(u42, 79% C)", "UNI_s0\n(u5, 20% C)", "LL_s0\n(u18, 105% C)"]
-        first5 = [26.56, 7.81, 4.84, 0.00]
-        last5 = [78.59, 73.12, 4.84, 0.00]
-        uhats = [-7.51, -6.31, -4.71, +10.70]
-        x = np.arange(len(runs))
-        w = 0.34
-        ax2.bar(x - w/2, first5, width=w, color="#aec7e8", edgecolor="#1f77b4", linewidth=0.6, label="First-5 train")
-        ax2.bar(x + w/2, last5, width=w, color=["#1f77b4", "#2ca02c", "#7f7f7f", "#d62728"], edgecolor="black", linewidth=0.5, label="Last-5 train")
-        for i, (val, uh) in enumerate(zip(last5, uhats)):
-            lbl = f"{val:.1f}%" if i < 3 else "0.0%\n(val:-1.34pp)"
-            ax2.text(i + w/2, val + 2.0, lbl, ha="center", va="bottom", fontsize=6.1, fontweight="bold")
-            ax2.text(i, 102, f"$\\hat{{U}}={uh:+.1f}$", ha="center", va="top", fontsize=6.4, color="#444444")
+    # Right: 5-cell Held-Out Validation Gain U (pp) vs Frozen Math Eq. 7 U_hat (12-25-2026, 10,800 cells, no DT)
+    an5_path = exp26_dir / "results" / "e26_5cell_analysis_12-25-2026.json"
+    if an5_path.exists():
+        an5 = json.loads(an5_path.read_text())
+        suite = an5["suite_latest_5cell"]
+        ckpts = an5["checkpoints"]
+        order = ["LH", "HH", "UNI", "LL", "HL"]
+        xlabels = ["LH\n(77% C)", "HH\n(41% C)", "UNI\n(100% C)", "LL\n(100% C)", "HL\n(100% C)"]
+        obs_d = [suite["observed_delta_vs_gate_pp"][e] for e in order]
+        eq7_d = [ckpts[suite["picked_checkpoints"][e]]["eq7_uhat_pp"] for e in order]
+        ci_lo = [obs_d[i] - ckpts[suite["picked_checkpoints"][e]]["vs_gate_u0"]["ci95_pp"][0] for i, e in enumerate(order)]
+        ci_hi = [ckpts[suite["picked_checkpoints"][e]]["vs_gate_u0"]["ci95_pp"][1] - obs_d[i] for i, e in enumerate(order)]
+        x = np.arange(len(order))
+        w = 0.36
+        ax2.bar(x - w/2, eq7_d, width=w, color="#dddddd", edgecolor="#444444", hatch="///", linewidth=0.6,
+                label=r"Frozen Eq. 7 $\hat{U}$ (2/10)")
+        ax2.bar(x + w/2, obs_d, width=w, yerr=[ci_lo, ci_hi], capsize=2.5,
+                color=[colors[e] for e in order], edgecolor="black", linewidth=0.5,
+                error_kw={"elinewidth": 0.9, "ecolor": "#222222"},
+                label=r"Observed val $U$ ($S_{\mathrm{MM}}$ 8/10)")
+        ax2.axhline(0.0, color="#333333", linewidth=0.7)
+        for i, (ov, ev, hi) in enumerate(zip(obs_d, eq7_d, ci_hi)):
+            if ov >= 0:
+                ax2.text(i + w/2, ov + hi + 1.5, f"{ov:+.1f}", ha="center", va="bottom", fontsize=6.2, fontweight="bold")
+            else:
+                ax2.text(i + w/2, ov - ci_lo[i] - 1.5, f"{ov:+.1f}", ha="center", va="top", fontsize=6.2, fontweight="bold")
         ax2.set_xticks(x)
-        ax2.set_xticklabels(runs, fontsize=6.4)
-        ax2.set_ylim(0, 108)
-        ax2.set_ylabel("In-loop train strict pass rate (%)")
-        ax2.set_title("(b) Exp 26 telemetry & LL_s0 val readout")
-        ax2.legend(frameon=False, loc="center right")
+        ax2.set_xticklabels(xlabels, fontsize=6.4)
+        ax2.set_ylim(-14, 65)
+        ax2.set_ylabel(r"Val $\Delta$pass@1 vs gate (pp)")
+        ax2.set_title(r"(b) 5-cell val $U$ (+50.5 pp) vs. Eq. 7")
+        ax2.legend(frameon=False, loc="upper right", fontsize=6.1)
         ax2.grid(True, axis="y", alpha=0.22, linewidth=0.5)
+    else:
+        raise FileNotFoundError(f"Missing 5-cell analysis artifact: {an5_path}")
 
     fig.tight_layout(w_pad=1.6)
-    fig.savefig(fig_dir / "fig_exp26_overview.pdf")
+    fig.savefig(fig_dir / "fig_exp26_overview.pdf", bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
 
 # 2. Figure 2: Exp 25 Reward-Channel Collapse Mechanism (2-panel, from RESULTS_rollout_collapse_audit_12-23-2026.md)
@@ -144,7 +145,7 @@ ax2.legend(frameon=False, loc="upper left", fontsize=6.3, ncol=1)
 ax2.grid(True, alpha=0.22, linewidth=0.5)
 
 fig.tight_layout(w_pad=1.8)
-fig.savefig(fig_dir / "fig_exp25_collapse.pdf")
+fig.savefig(fig_dir / "fig_exp25_collapse.pdf", bbox_inches="tight", pad_inches=0.04)
 plt.close(fig)
 
 # 3. Figure 3: Cross-Family Matched Lean SFT Scaling (Exp 08 v26/v28) & Cross-Domain Ranking Summary (Exp 16/18c)
@@ -190,13 +191,13 @@ ax2.set_xticks(mx)
 ax2.set_xticklabels(methods, fontsize=7.0)
 ax2.set_xlim(-0.62, 2.68)
 ax2.set_ylim(-0.82, 1.08)
-ax2.set_ylabel("Spearman rank correlation (95% CI)")
-ax2.set_title("(b) RG length-confound audit (Exps 18c, 31)")
+ax2.set_ylabel("Spearman corr. (95% CI)")
+ax2.set_title("(b) RG length-confound audit (Exps 18c, 31, 34)")
 ax2.legend(frameon=False, loc="lower left", fontsize=6.3)
 ax2.grid(True, axis="y", alpha=0.22, linewidth=0.5)
 
 fig.tight_layout(w_pad=2.0)
-fig.savefig(fig_dir / "fig_cross_family_and_rg.pdf")
+fig.savefig(fig_dir / "fig_cross_family_and_rg.pdf", bbox_inches="tight", pad_inches=0.04)
 plt.close(fig)
 
 print("Generated ICML figures:", sorted(p.name for p in fig_dir.glob("*.pdf")))

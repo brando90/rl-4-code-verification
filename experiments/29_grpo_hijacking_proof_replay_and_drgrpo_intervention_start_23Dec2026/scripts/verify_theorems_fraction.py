@@ -68,12 +68,19 @@ def main():
     tight = [Fraction(0)] * 4 + [eps] * 4
     assert drgrpo_l2_sq(tight) == Fraction(8) * eps * eps / Fraction(4)
 
-    # Theorem 4: Strict-gated smooth == 0 identically when all strict == 0
+    # Theorem 3A & 3B: Strict-gated smooth == 0 when all strict == 0, == r_smooth when any strict == 1
     for _ in range(200):
         G = rng.choice([2, 4, 8, 16])
         raw_smooth = [Fraction(rng.randint(0, 100), 100) for _ in range(G)]
-        gated = [Fraction(0) * s for s in raw_smooth]
-        assert drgrpo_l2_sq(gated) == Fraction(0)
+        s_fail = [False] * G
+        ind_fail = Fraction(1) if any(s_fail) else Fraction(0)
+        gated_fail = [ind_fail * s for s in raw_smooth]
+        assert drgrpo_l2_sq(gated_fail) == Fraction(0)
+        s_pass = [False] * G
+        s_pass[rng.randrange(G)] = True
+        ind_pass = Fraction(1) if any(s_pass) else Fraction(0)
+        gated_pass = [ind_pass * s for s in raw_smooth]
+        assert gated_pass == raw_smooth
         checks["thm4_strict_gated_all_fail_zero"] += 1
 
     # Theorem 5: Linear negative-slope law c0 - b*log(rho) exceeds any M as rho -> 0+

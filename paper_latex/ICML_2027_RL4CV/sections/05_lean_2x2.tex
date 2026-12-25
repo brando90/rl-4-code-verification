@@ -3,70 +3,67 @@
 Experiment~26 is our pre-registered test of \textbf{L1 (existence)} and \textbf{L3 (math-to-Lean coefficient transfer)} at Qwen3-1.7B SFT (\texttt{step\_658}, strict \texttt{kernel\_binary} reward, locked protocol December~13, 2026, before any probe or training outcome).
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: **Locked:** 12-13-2026 (Sun 13 Dec 2026), v2 after design QA
 
-\paragraph{Finding 1 (pre-training): sparse-signal boundary collapses natural $2{\times}2$ cells (A11/A12).}
-After passing the update-0 reproduction gate at $\EGate$ (inside the pre-registered $37$--$69/1{,}080$ band; a scorer-path bug on initial port was caught and logged as Amendment~A9 before probes ran), we collected three independent $G{=}8$ probes across all $539$ train tasks ($12{,}936$ rollouts).
+\paragraph{Finding 1 (pre-training): sparse signal collapses natural $2{\times}2$ cells (A11/A12).}
+After passing the u0 gate at $\EGate$ (inside $37$--$69/1{,}080$; a port scorer-path bug was logged as A9 pre-probe), three $G{=}8$ probes over $539$ train tasks ($12{,}936$ rollouts) found only \textbf{$93/539$ ($17.3\%$)} ever mixed ($446$ at $0/24$, $0$ at $24/24$).
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/STATUS.md :: **48/1,080 = 4.44% strict pass@1**, inside the pre-registered 37-69 band
-Across all 24 samples per prompt, only \textbf{$93/539$ ($17.3\%$)} train tasks were ever mixed ($446$ tasks had $0/24$ strict passes, $0$ had $24/24$).
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/AMENDMENTS.md :: Over the 3 probes only 93 of 539 train tasks (17.3%) are ever mixed
-Consequently, both the primary band rule and the fallback median-split quadrants left \texttt{LH} and \texttt{LL} with $0$ mixed tasks ($\rho = 0$, making $\log\rho$ undefined; Amendment~A11).
-Halting before freezing, we adopted a pre-training post-probe amendment (\textbf{A12}, padded mixed-support cells): splitting the $89$ high-admission and $4$ low-admission mixed tasks across high/low signal halves and padding each disjoint cell to $n_{\text{cell}} = \ENcell$ with hash-ranked zero-signal tasks from the same admission half, leaving \texttt{UNI} unchanged.
-% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/AMENDMENTS.md :: Result: HH 44, LH 45, HL 2, LL 2 mixed tasks.
-All results carry the explicit label \emph{post-probe amended (A12)}.
+Both the primary rule and median quadrants left \texttt{LH}/\texttt{LL} at $\rho{=}0$ ($\log\rho$ undefined; A11).
+Halting before freezing, we adopted pre-training amendment \textbf{A12}: splitting the $89$ high- and $4$ low-admission mixed tasks across high/low signal halves and padding each disjoint cell to $n_{\text{cell}} = \ENcell$ with hash-ranked zero-signal tasks (\texttt{UNI} unchanged). All results carry the \emph{post-probe amended (A12)} label.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.84\textwidth]{figures/fig_exp26_overview.pdf}
-\caption{\textbf{Exp~26 pre-registered Lean $2{\times}2$ cells, live telemetry, and \texttt{LL\_s0} held-out readout.} \textbf{(a)} Frozen A12 cell coordinates in $(\log\rho, H)$ with frozen math Eq.~7 forecasts $\Uhat$ (pp). Because math Eq.~7 has $b_\rho < 0$, it ranks \texttt{LL} first ($+10.70$ pp) and \texttt{HH} last ($-7.51$ pp). \textbf{(b)} In-loop training strict pass rate across active cells alongside \texttt{LL\_s0}'s completed held-out validation readout ($-1.34$ pp vs.\ $+10.70$ pp forecast): \texttt{LL\_s0} starves at $0.0\%$ ($1$ active group over $19.29$M tokens), while \texttt{HH\_s1} and \texttt{LH\_s0} surge to $73\%$--$79\%$.}
+\includegraphics[width=0.73\textwidth]{figures/fig_exp26_overview.pdf}
+\caption{\textbf{Exp~26 5-cell Lean $2{\times}2$ held-out validation ($10{,}800$ cells, $0$ unscored, no DT, A12).} \textbf{(a)} Frozen A12 coordinates in $(\log\rho, H)$ with frozen math Eq.~7 $\Uhat$ (pp; $b_\rho < 0$ ranks \texttt{LL} $\#1$ and \texttt{HH} $\#5$). \textbf{(b)} Observed held-out $\Delta$pass@1 vs.\ gate ($4.44\%$, 95\% 100-\texttt{group\_id} cluster CIs) vs.\ Eq.~7: \texttt{LH} ($+47.1$) and \texttt{HH} ($+42.5$ pp) surge despite lower budget ($77\%/41\%$ $C$), whereas \texttt{LL} ($-1.3$) and \texttt{HL} ($-3.3$ pp) regress ($+50.46$ pp L1 spread; Eq.~7 inverted $2/10, \tau{=}{-}0.60$ vs.\ frozen $S_{\mathrm{MM}}$ $8/10, \tau{=}{+}0.60$).}
 \label{fig:e26}
 \end{figure*}
 
-\paragraph{Frozen forecasts and live training telemetry.}
-The matched token budget was frozen at $C = \EC$M generated tokens ($18{,}391{,}040$) with $3$ seed waves ($15$ runs), evaluated on the $135$ validation tasks $\times 16$ samples at $C/2$ and $C$.
-\cref{tab:e26} reports the frozen probe measurements, frozen math Eq.~7 predictions $\Uhat$, live in-loop training telemetry (12-23-2026), and completed held-out validation outcomes.
-Because math-fit Eq.~7 has $b_\rho = -0.0767 < 0$ and $b_H = +0.0933 > 0$, it extrapolates $\log\rho \to -\infty$ upward and ranks the five Lean cells \textbf{\texttt{LL} ($+10.70$) $>$ \texttt{HL} ($+4.60$) $>$ \texttt{UNI} ($-4.71$) $>$ \texttt{LH} ($-6.31$) $>$ \texttt{HH} ($-7.51$ pp)} (\cref{fig:e26}a).
+\paragraph{Five-cell validation: L1 $+50.46$ pp; Eq.~7 inverted ($2/10$ / $1/10$ vs.\ $S_{\mathrm{MM}}$ $8/10$ / $9/10$).}
+Budget was frozen at $C = \EC$M generated tokens ($18{,}391{,}040$) across $3$ waves ($15$ runs), evaluated on $135{\times}16 = 2{,}160$ val cells at $C/2$ and $C$.
+With $b_\rho = -0.0767 < 0$ and $b_H = +0.0933 > 0$, math Eq.~7 extrapolates $\log\rho{\to}-\infty$ upward and ranks \textbf{\texttt{LL} ($+10.70$) $>$ \texttt{HL} ($+4.60$) $>$ \texttt{UNI} ($-4.71$) $>$ \texttt{LH} ($-6.31$) $>$ \texttt{HH} ($-7.51$ pp)} (\cref{fig:e26}a).
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/AMENDMENTS.md :: Eq. 7 frozen 14B Û ranking: LL > HL > UNI > LH > HH
+\cref{tab:e26} gives the Wave-0 5-cell matrix ($10{,}800$ cells/matrix, $0$ unscored, no DT): \texttt{UNI\_s0}/\texttt{LL\_s0}/\texttt{HL\_s0} are $100\%\,C$ (and $50\%\,C$) checkpoints on B200, while \texttt{LH\_s0\_u40} ($77.4\%\,C$), \texttt{LH\_s0\_HALF\_u16} ($50.0\%\,C$), and \texttt{HH\_s1\_u40} ($40.7\%\,C$) use RTX~A4000 under the identical \texttt{fp16} seed-91 vLLM sampler (\texttt{step\_658} within $0.18$ pp A100 $4.26\%$ vs.\ B200 $4.44\%$; Exp~35C \texttt{vLLM(fp16)} within $0.0110\%$ of \texttt{fp32} on A4000; \texttt{HH\_s0} tripped the $1\%$ gate at u26, $1.084\%$).
 
 \begin{table}[t]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{2.2pt}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-Quantity & HH & HL & LH & LL & UNI \\
+Quantity & HH & LH & UNI & LL & HL \\
 \midrule
-Mixed tasks / \ENcell & 44 & 2 & 45 & 2 & 20 \\
-$\rho$ (probe mean) & \ERhoHH & \ERhoHL & \ERhoLH & \ERhoLL & \ERhoUNI \\
-$H$ (probe mean) & \EHHH & \EHHL & \EHLH & \EHLL & \EHUNI \\
-Frozen math $\Uhat$ (pp) & $\EUhatHH$ & $\EUhatHL$ & $\EUhatLH$ & $\EUhatLL$ & $\EUhatUNI$ \\
+Mixed / \ENcell; $(\rho, H)$ & 44; 55.9, .40 & 45; 20.4, .22 & 20; 10.0, .14 & 2; 0.18, .006 & 2; 0.74, .016 \\
+Frozen Eq.~7 $\Uhat$ (rank) & $-7.51$ (\#5) & $-6.31$ (\#4) & $-4.71$ (\#3) & $+10.70$ (\#1) & $+4.60$ (\#2) \\
+Frozen $S_{\mathrm{MM}}$ (rank) & $0.387$ (\#1) & $0.202$ (\#2) & $0.113$ (\#3) & $0.0005$ (\#5) & $0.0043$ (\#4) \\
 \midrule
-Live train strict (last 5)\textsuperscript{\dag} & 78.6\% & --- & 73.1\% & 0.0\% & 4.8\% \\
-Live active groups\textsuperscript{\dag} & 308 & --- & 345 & 1 & 8 \\
-\midrule
-Held-out val $U$ at $C$ (pp) & --- & --- & --- & $-1.34$\textsuperscript{$\star$} & --- \\
+Checkpoint (\% of $C$) & u40 (40.7\%) & u40 (77.4\%) & u32 (100\%) & u18 (100\%) & u19 (100\%) \\
+\textbf{Val strict pass@1} & \textbf{46.94\%} & \textbf{51.57\%} & 5.65\% & 3.10\% & \textbf{1.11\%} \\
+Matched $\sim C/2$ (41--50\%) & \textbf{46.94\%} & \textbf{18.15\%} & 5.32\% & 2.78\% & \textbf{1.02\%} \\
+$\Delta$ vs.\ gate (latest, pp) & \textbf{+42.50}\textsuperscript{$\star$} & \textbf{+47.13}\textsuperscript{$\star$} & +1.20 & $-1.34$ & \textbf{$-3.33$}\textsuperscript{$\star$} \\
+Pass@16 tasks (/135) & \textbf{96} & \textbf{97} & 24 & 20 & 16 \\
+Hidden beh.\ ($k{\in}\{0,1\}$) & \textbf{32.96\%} & \textbf{44.81\%} & 6.30\% & 1.85\% & \textbf{0.37\%} \\
 \bottomrule
 \end{tabular}}
-\caption{Experiment~26 (Qwen3-1.7B, A12 post-probe amended, $C{=}\EC$M tokens, gate $\EGate$). \textsuperscript{\dag}In-loop training telemetry across started runs (\texttt{HH\_s1} u44, \texttt{LH\_s0} u42, \texttt{LL\_s0} u18 complete, \texttt{UNI\_s0} u5; plus pre-A13 \texttt{HH\_s0} u6) is diagnostic only. \textsuperscript{$\star$}\texttt{LL\_s0} is the first completed held-out validation cell ($67/2{,}160 = 3.10\%$, paired $\Delta = -1.34$ pp $[-2.81, +0.00]$ vs.\ gate; $C/2$: $60/2{,}160 = 2.78\%$, $-1.67$ pp $[-3.26, -0.18]$); `---' denotes cells still training/evaluating across Waves 0--2.}
+\caption{Exp~26 5-cell Wave-0 held-out validation (Qwen3-1.7B, A12, $C{=}\EC$M tok, gate $\EGate$, $2{,}160$ cells/env, $0$ unscored, no DT; RTX~A4000 for \texttt{HH}/\texttt{LH} vs.\ B200 for \texttt{UNI}/\texttt{LL}/\texttt{HL}, same \texttt{fp16} seed-91 vLLM). \textsuperscript{$\star$}100-\texttt{group\_id} perm $p{<}0.001$ vs.\ gate. Matched $\sim C/2$ gives \texttt{HH}$>$\texttt{LH}$>$\texttt{UNI}$>$\texttt{LL}$>$\texttt{HL} ($S_{\mathrm{MM}}$ $9/10$ vs.\ Eq.~7 $1/10$); hidden tests pass $2{,}977/2{,}977$ ($+44.44$ pp spread).}
 \label{tab:e26}
-% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/TELEMETRY_AUDIT_12-23-2026.md :: | `LL_s0` | `+10.70 pp` (#1) | `18` | `19,286,539` (`104.9%`) | `1` (`17 / 18`) |
-% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/TELEMETRY_AUDIT_12-23-2026.md :: | `LH_s0` | `-6.31 pp` (#4) | `42` | `14,549,457` (`79.1%`) | `345` (`0 / 42`) |
-% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/TELEMETRY_AUDIT_12-23-2026.md :: | `HH_s1` | `-7.51 pp` (#5) | `44` | `7,942,872` (`43.2%`) | `308` (`0 / 44`) |
-% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/STATUS.md :: **`LL_s0_HALF` (`ckpt_u009`, `C/2`):** `60 / 2,160 = 2.78%`
-% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/STATUS.md :: **`LL_s0_BUDGET` (`ckpt_u018`, `C = 19.29M` tok):** `67 / 2,160 = 3.10%`
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-25-2026.md :: | **`LH`** (`LH_s0_u40`) | `(20.44, 0.222)` | `-6.31 pp` (**`#4`**) | `0.2023` (**`#2`**) | `u40` (`77.4% C`, `m2` `fp16`) | **`51.57%`** (`1,114/2,160`) | **`+47.13 pp` `[+39.65, +54.27]`** (`p=0.0001`) | **`+53.44 pp`** | **`97 / 135`** | `1,544.0` |
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-25-2026.md :: | **`HH`** (`HH_s1_u40`) | `(55.91, 0.401)` | `-7.51 pp` (**`#5`**) | `0.3872` (**`#1`**) | `u40` (`40.7% C`, `m2` `fp16`) | **`46.94%`** (`1,014/2,160`) | **`+42.50 pp` `[+35.26, +49.85]`** (`p=0.0001`) | **`+50.01 pp`** | **`96 / 135`** | `1,124.7` |
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-25-2026.md :: | **`UNI`** (`UNI_s0_BUDGET`) | `(9.99, 0.135)` | `-4.71 pp` (**`#3`**) | `0.1126` (**`#3`**) | `u32` (`100% C`, `sk3` `fp16`) | **`5.65%`** (`122/2,160`) | **`+1.20 pp` `[-0.45, +2.94]`** (`p=0.198`) | `+5.91 pp` | `24 / 135` | `3,859.2` |
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-25-2026.md :: | **`LL`** (`LL_s0_BUDGET`) | `(0.18, 0.006)` | `+10.70 pp` (**`#1`**) | `0.0005` (**`#5`**) | `u18` (`100% C`, `sk3` `fp16`) | **`3.10%`** (`67/2,160`) | **`-1.34 pp` `[-2.80, -0.04]`** (`p=0.072`) | **`-12.04 pp`** | `20 / 135` | `6,208.9` |
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-25-2026.md :: | **`HL`** (`HL_s0_BUDGET`) | `(0.74, 0.016)` | `+4.60 pp` (**`#2`**) | `0.0043` (**`#4`**) | `u19` (`100% C`, `sk3` `fp16`) | **`1.11%`** (`24/2,160`) | **`-3.33 pp` `[-5.42, -1.46]`** (`p=0.0007`) | **`-7.93 pp`** | `16 / 135` | `5,736.1` |
 \end{table}
 
-\paragraph{First held-out Exp~26 readout (\texttt{LL\_s0}) refutes Eq.~7's $\#1$ point calibration.}
-Live in-loop training telemetry across $115$ updates (all passing \texttt{fp16} mismatch $\le 0.000945$) already exposed a stark inversion (\cref{fig:e26}b): \texttt{LL\_s0} exhausted $100\%$ of budget $C$ ($19.29$M tokens, $18$ updates) with \textbf{$17/18$ zero-active updates} ($1$ active group, $8/2{,}304 = 0.35\%$ trained sequences, $45.8\%$ truncation, $0.0\%$ train strict), whereas \texttt{HH\_s1} ($44$ updates, $43.2\%$ of $C$) and \texttt{LH\_s0} ($42$ updates, $79.1\%$ of $C$) maintained $0$ zero-active updates, $>2{,}460$ trained sequences each, $0.0\%$ late truncation, and climbed to $78.6\%$ and $73.1\%$ train strict.
-Held-out validation evaluation of \texttt{LL\_s0} ($135$ val tasks $\times 16 = 2{,}160$ cells each, $0$ unscored, no DT) now refutes Eq.~7's $\#1$ point-calibration forecast ($+10.70$ pp): \texttt{LL\_s0} \emph{regresses} from gate $4.44\%$ ($48/1{,}080$) to \textbf{$2.78\%$ ($60/2{,}160$, paired 100-\texttt{group\_id} cluster $\Delta = -1.67$ pp $[-3.26, -0.18]$)} at $C/2$ and \textbf{$3.10\%$ ($67/2{,}160$, $\Delta = -1.34$ pp $[-2.81, +0.00]$)} at $C$---an error of \textbf{$-12.04$ pp} as truncation climbs $18.43\% \to 24.26\%$.
-This single-seed readout empirically confirms starvation breakdown (item~(v), \cref{sec:reward}): when $\rho \ll 1$, extrapolating $b_\rho < 0$ rewards \emph{signal starvation}.
-In contrast, our prospectively frozen unfitted selector $S_{\mathrm{MM}}(\rho, H; \rho_0{=}2)$ (\cref{eq:mm_gate}, SHA-256 \texttt{6db04ab2}) ranks \texttt{LL} last and predicts \texttt{HH} $>$ \texttt{LH} $>$ \texttt{UNI} $>$ \texttt{HL} $>$ \texttt{LL}.
-Full L1 spread and L3 10-pair rank accuracy await the remaining Wave 0--2 cells (evaluated via locked 100-\texttt{group\_id} cluster $\times$ seed bootstrap, $10{,}000$ draws; power audit in \cref{app:e37}).
-% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/STATUS.md :: **`-1.67 pp [-3.26, -0.18]`**
-% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/STATUS.md :: **`-1.34 pp [-2.81, +0.00]`**, missing frozen math Eq. 7's `#1` forecast (`+10.70 pp`) by **`-12.04 pp`**.
+Three findings emerge decisively from this 5-cell Wave-0 matrix (\cref{fig:e26}b):
+\textbf{(1)~L1 confirmed (latest and matched $\sim C/2$):} environment choice drives a \textbf{$+50.46$ pp spread} (\texttt{LH} $51.57\%$ vs.\ \texttt{HL} $1.11\%$; 100-\texttt{group\_id} CI $[+42.23, +58.43], p{=}0.0001$)---and \textbf{$+45.93$ pp} ($[+37.82, +54.00], p{=}0.0001$) across all 5 matched-$\sim C/2$ checkpoints (\texttt{HH} $46.94\%$ $>$ \texttt{LH} $18.15\%$ $>$ \texttt{UNI} $5.32\%$ $>$ \texttt{LL} $2.78\%$ $>$ \texttt{HL} $1.02\%$, where \texttt{HH} beats \texttt{LH} by \textbf{$+28.80$ pp} $[+22.81, +34.95], p{=}0.0001$ even at lower budget $40.7\%$ vs.\ $50.0\%\,C$), while \texttt{UNI} beats \texttt{HL} ($+4.54$ pp, $p{=}0.0001$) and \texttt{LL} ($+2.55$ pp, $p{=}0.0014$).
+\textbf{(2)~Eq.~7 inverted; $S_{\mathrm{MM}}$ validated:} Eq.~7's top two picks both regress below gate (\texttt{LL} $-1.34$ pp, err $-12.04$; \texttt{HL} $-3.33$ pp $[-5.42, -1.46], p{=}0.0007$, err $-7.93$), giving frozen Eq.~7 \textbf{$2/10$ ($\tau{=}-0.60, \rho_s{=}-0.80, r{=}-0.743$)} latest and \textbf{$1/10$ ($10\%, \tau{=}-0.80, \rho_s{=}-0.90$)} at matched $\sim C/2$---confirming starvation divergence (item~(v), \cref{sec:reward}).
+Prospectively frozen $S_{\mathrm{MM}}(\rho,H;\rho_0{=}2)$ (\cref{eq:mm_gate}, \texttt{6db04ab2}) hits \textbf{$8/10$ ($\tau{=}+0.60, r{=}+0.856$)} latest and \textbf{$9/10$ ($90\%, \tau{=}+0.80, \rho_s{=}+0.90, r{=}+0.970$)} at matched $\sim C/2$ (its sole latest swap \texttt{HH}$<$\texttt{LH} was a budget-stage difference; empirically, \texttt{H\_only} matches $S_{\mathrm{MM}}$ across Math~14B, RG, and A12 Lean where $\rho,H$ co-order, while $\rho/(\rho+2)$ provides a theoretically grounded starvation safeguard [Props.~4B--4C] when high $H$ co-occurs with $\rho{\to}0$).
+\textbf{(3)~Genuine verified synthesis:} auditing $7{,}883$ theorems and $2{,}977$ unseen hidden gold-reference behavioral tests across all 5 cells yields \textbf{$2{,}977/2{,}977$ ($100.0\%$, $0$ fail)} and $0$ trivial \texttt{: True}, keeping $100\%$ $\ge 3$-thm pass on \texttt{HH}/\texttt{LH} (target-def $15.5\%{\to}33.5\%$) and replicating the exact ordering on functional correctness ($+44.44$ pp hidden spread: \texttt{LH} $44.81\%$, \texttt{HH} $32.96\%$ vs.\ \texttt{HL} $0.37\%$). Waves~1--2 continue (\texttt{LL\_s1} \texttt{u1--2} replicates $0$ active groups).
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-25-2026.md :: **`2,977 / 2,977` (`100.0%`, `0` fail)**
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-25-2026.md :: **L1 Hidden Spread: `+44.44 pp` (`LH` vs `HL`)!**
 
-\paragraph{Multi-scale extension toward L2 (Exp~28: 4B gate PASSED at $10.00\%$).}
-Because Exp~26 is restricted to 1.7B, \textbf{L2 (cross-scale form transfer)} requires a second scale.
-We locked and launched \textbf{Experiment~28 Phase~0} (37 cluster jobs, frozen forecast SHA-256 \texttt{af88b429}), running the identical $3{\times}G{=}8$ train probe ($12{,}936$ rollouts) plus validation gate ($1{,}080$ rollouts) on our existing \textbf{Qwen3-4B SFT} checkpoint ($8.98\%$ prior val pass@1, no DT).
-Exp~28's update-0 validation gate has now \textbf{passed cleanly at $108/1{,}080 = \mathbf{10.00\%}$ strict pass@1} ($31/135$ pass@8 tasks, $0$ unscored, no DT), squarely inside the SHA-256-frozen $[6.98\%, 10.98\%]$ band and \textbf{$2.25{\times}$ stronger than 1.7B's $4.44\%$}, with train probes actively running to test whether 4B lifts mixed tasks from $93/539$ ($17.3\%$) into $[135, 260]/539$ and restores $\rho > 0$ across natural $2{\times}2$ quadrants for L2.
-% SRC: experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/PROTOCOL.md :: increase from `93/539` (`17.3%`, Exp 26 at 1.7B) to `[135, 260] / 539` (`25%–48%`) at 4B.
+\paragraph{Multi-scale extension toward L2 (Exp~28: 4B gate + $12{,}936$ probes).}
+Because Exp~26 tests 1.7B only, \textbf{L2} requires a second scale: in \textbf{Exp~28 Phase~0} (37 cluster jobs, \texttt{af88b429}), Qwen3-4B SFT's gate \textbf{passed at $108/1{,}080 = \mathbf{10.00\%}$} ($31/135$ pass@8, $0$ unscored, no DT; $2.25{\times}$ over 1.7B), and all $3{\times}539{\times}8$ train probes (\textbf{$12{,}936/12{,}936$}, $0$ unscored; $9.51\%, 9.93\%, 10.04\%$, combined $9.83\%$) are scored; $3/8$ gate and $15/24$ probe tasks logged Lean \texttt{oom\_kill} events (gate invariant at $108/1{,}080$ across $16$G/$32$G; victim-process audit underway before L2 cells).
 % SRC: experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/results.md :: **`108 / 1,080 = 10.00%` strict pass@1** (`31 / 135` pass@8 tasks, `no DT`, `veribench@1.3`), cleanly inside frozen forecast `[6.98%, 10.98%]` (`2.25×` stronger than Qwen3-1.7B's `4.44%`)
+% SRC: experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/results.md :: `410 / 4,312 = 9.51%`
+% SRC: experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/results.md :: `428 / 4,312 = 9.93%`
+% SRC: experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/results.md :: `433 / 4,312 = 10.04%`

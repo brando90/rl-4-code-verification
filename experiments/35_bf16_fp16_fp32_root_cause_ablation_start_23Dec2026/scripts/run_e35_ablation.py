@@ -200,22 +200,31 @@ def main():
         seqs, gen_s = sample_vllm(args.model, prompts, dt, eager, args.samples, args.max_tokens, args.gpu_util, 20261223)
         vllm_lps = [np.asarray(s[2], dtype=np.float64) for s in seqs]
 
-        # Rescore in matching dtype (sdpa + eager) and exact fp32 (eager)
+        # Rescore in matching dtype (sdpa + eager), cross-dtype (sdpa + eager), and exact fp32 (eager)
+        # so bf16 and fp16 engines are compared on IDENTICAL trajectories with zero sequence-set confound!
+        other_dt = "float16" if dt == "bfloat16" else "bfloat16"
         pt_sdpa_lps, pt_sdpa_in, s_sdpa = score_torch(args.model, seqs, dt, "sdpa")
         pt_eager_lps, pt_eager_in, s_eager = score_torch(args.model, seqs, dt, "eager")
+        other_sdpa_lps, other_sdpa_in, s_osdpa = score_torch(args.model, seqs, other_dt, "sdpa")
+        other_eager_lps, other_eager_in, s_oeager = score_torch(args.model, seqs, other_dt, "eager")
         fp32_lps, fp32_in, s_fp32 = score_torch(args.model, seqs, "float32", "eager")
 
         res["conditions"][cname] = {
             "dtype": dt,
+            "other_dtype": other_dt,
             "vllm_enforce_eager": eager,
             "gen_seconds": gen_s,
-            "eval_seconds": {"sdpa": s_sdpa, "eager": s_eager, "fp32": s_fp32},
+            "eval_seconds": {"sdpa": s_sdpa, "eager": s_eager, "other_sdpa": s_osdpa, "other_eager": s_oeager, "fp32": s_fp32},
             "vllm_vs_torch_sdpa": compare_pair(vllm_lps, pt_sdpa_lps, pt_sdpa_in),
             "vllm_vs_torch_eager": compare_pair(vllm_lps, pt_eager_lps, pt_eager_in),
             "torch_sdpa_vs_torch_eager": compare_pair(pt_eager_lps, pt_sdpa_lps, pt_sdpa_in, pt_eager_in),
             "vllm_vs_fp32_truth": compare_pair(fp32_lps, vllm_lps, fp32_in),
             "torch_sdpa_vs_fp32_truth": compare_pair(fp32_lps, pt_sdpa_lps, pt_sdpa_in, fp32_in),
             "torch_eager_vs_fp32_truth": compare_pair(fp32_lps, pt_eager_lps, pt_eager_in, fp32_in),
+            "other_torch_sdpa_vs_other_torch_eager": compare_pair(other_eager_lps, other_sdpa_lps, other_sdpa_in, other_eager_in),
+            "other_torch_sdpa_vs_fp32_truth": compare_pair(fp32_lps, other_sdpa_lps, other_sdpa_in, fp32_in),
+            "other_torch_eager_vs_fp32_truth": compare_pair(fp32_lps, other_eager_lps, other_eager_in, fp32_in),
+            "matched_vs_other_sdpa": compare_pair(other_sdpa_lps, pt_sdpa_lps, pt_sdpa_in, other_sdpa_in),
         }
         print(f"[{args.name}] DONE {cname}: vllm_vs_sdpa={res['conditions'][cname]['vllm_vs_torch_sdpa']['gate_share_pct']}% "
               f"vllm_vs_eager={res['conditions'][cname]['vllm_vs_torch_eager']['gate_share_pct']}% "
