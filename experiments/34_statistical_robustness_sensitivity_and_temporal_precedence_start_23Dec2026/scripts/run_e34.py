@@ -87,23 +87,48 @@ def boot_and_perm(xs, ys, n_boot=10000, n_perm=10000, seed=20261223):
     return round(obs, 4), ci, round((ge + 1) / (n_perm + 1), 5)
 
 
-def partial_spearman_perm(x, y, Z, n_perm=10000, seed=20261223):
+def partial_spearman_reproj(x, y, Z, n_perm=10000, n_boot=10000, seed=20261223):
+    """Rank-residualized partial Spearman with Freedman-Lane re-projected permutation
+    and bootstrap 95% CI (re-projects permuted residuals onto orthogonal complement of Z)."""
     rng = np.random.default_rng(seed)
-    rx = rankdata(np.asarray(x, dtype=float))
-    ry = rankdata(np.asarray(y, dtype=float))
-    rZ = np.column_stack([rankdata(np.asarray(z, dtype=float)) for z in Z])
-    X = np.column_stack([np.ones(len(rx)), rZ])
-    ex = rx - X @ np.linalg.lstsq(X, rx, rcond=None)[0]
-    ey = ry - X @ np.linalg.lstsq(X, ry, rcond=None)[0]
-    denom = float(np.linalg.norm(ex) * np.linalg.norm(ey))
-    obs = float(np.dot(ex, ey) / denom) if denom > 1e-12 else 0.0
+    x_arr = np.asarray(x, dtype=float)
+    y_arr = np.asarray(y, dtype=float)
+    Z_arrs = [np.asarray(z, dtype=float) for z in Z]
+    n = len(x_arr)
+
+    def _calc(xv, yv, zvs):
+        rx = rankdata(xv)
+        ry = rankdata(yv)
+        rZ = np.column_stack([rankdata(z) for z in zvs])
+        X = np.column_stack([np.ones(len(rx)), rZ])
+        Q, _ = np.linalg.qr(X)
+        ex = rx - Q @ (Q.T @ rx)
+        ey = ry - Q @ (Q.T @ ry)
+        denom = float(np.linalg.norm(ex) * np.linalg.norm(ey))
+        return (float(np.dot(ex, ey) / denom) if denom > 1e-12 else 0.0), ex, ey, Q
+
+    obs, ex, ey, Q = _calc(x_arr, y_arr, Z_arrs)
+    ex_norm = float(np.linalg.norm(ex))
     ge = 0
     for _ in range(n_perm):
         ep = rng.permutation(ey)
-        r = float(np.dot(ex, ep) / denom) if denom > 1e-12 else 0.0
+        # Re-project permuted residual onto orthogonal complement of nuisance space Q
+        ep_orth = ep - Q @ (Q.T @ ep)
+        d = ex_norm * float(np.linalg.norm(ep_orth))
+        r = float(np.dot(ex, ep_orth) / d) if d > 1e-12 else 0.0
         if abs(r) >= abs(obs) - 1e-12:
             ge += 1
-    return round(obs, 4), round((ge + 1) / (n_perm + 1), 5)
+    p_perm = round((ge + 1) / (n_perm + 1), 5)
+
+    boots = []
+    for _ in range(n_boot):
+        idx = rng.integers(0, n, size=n)
+        if np.std(x_arr[idx]) < 1e-12 or np.std(y_arr[idx]) < 1e-12:
+            continue
+        rb, _, _, _ = _calc(x_arr[idx], y_arr[idx], [z[idx] for z in Z_arrs])
+        boots.append(rb)
+    ci = [round(float(np.percentile(boots, 2.5)), 4), round(float(np.percentile(boots, 97.5)), 4)]
+    return round(obs, 4), ci, p_perm
 
 
 def holm_bonferroni(pvals: dict[str, float]) -> dict[str, float]:
@@ -133,7 +158,7 @@ def main():
     gains18 = {e: float(r18c["env_gain"][e]) for e in envs18}
     m14 = paper_frozen_14b_model()
 
-    raw_rho18, raw_H18, qmix18, p1_18, bvar18, env_len18, env_tok18 = {}, {}, {}, {}, {}, {}, {}
+    raw_rho18, raw_H18, qmix18, p1_18, bvar18, pre_len18, env_len18, env_tok18 = {}, {}, {}, {}, {}, {}, {}, {}
     for e in envs18:
         if e in coords18:
             c = coords18[e]
@@ -143,12 +168,14 @@ def main():
             p = float(c.get("mean_reward", c.get("pass_at_1", 0.0)))
             p1_18[e] = p
             bvar18[e] = p * (1.0 - p)
+            pre_len18[e] = float(c["mean_generated_tokens"])
         else:
             raw_rho18[e] = float(math.exp(float(f18c["forecasts"]["rho_only"][e]) * m14.logrho_sd + m14.logrho_mean))
             raw_H18[e] = float(max(0.0, min(1.0, float(f18c["forecasts"]["H_only"][e]) * m14.H_sd + m14.H_mean)))
             qmix18[e] = float(f18c["forecasts"]["difficulty"][e])
             p1_18[e] = 0.0
             bvar18[e] = 0.0
+            pre_len18[e] = float("nan")
         lens = [rv["train"]["len_per_rollout"] for rk, rv in r18c["runs"].items() if rk.startswith(e + "|")]
         toks = [rv["train"]["tokens"] for rk, rv in r18c["runs"].items() if rk.startswith(e + "|")]
         env_len18[e] = float(np.mean(lens))
@@ -234,27 +261,44 @@ def main():
     for sname in shootout:
         shootout[sname]["p_holm"] = holm[sname]
 
-    # Exact 9-way Holm-Bonferroni on length-controlled partial Spearman (all 9 non-length selectors)
+    # Primary collider-free pre-RL probe length control + re-projected permutation (Freedman-Lane)
+    # Also retain post-RL len/tok strictly as a labeled post-treatment diagnostic.
+    pre_len_vec = [pre_len18[e] for e in envs18]
     len_vec = [env_len18[e] for e in envs18]
     tok_vec = [env_tok18[e] for e in envs18]
-    part_len_p, part_lentok_p = {}, {}
+    part_prelen_p, part_len_p, part_lentok_p = {}, {}, {}
     for sname, smap in selectors.items():
         if sname == "mean_len_confound":
             continue
         x_vec = [smap[e] for e in envs18]
-        r_l, p_l = partial_spearman_perm(x_vec, y_vec, [len_vec], n_perm=10000)
-        r_lt, p_lt = partial_spearman_perm(x_vec, y_vec, [len_vec, tok_vec], n_perm=10000)
-        shootout[sname]["partial_r_ctrl_len"] = r_l
-        shootout[sname]["partial_p_ctrl_len"] = p_l
-        shootout[sname]["partial_r_ctrl_len_tok"] = r_lt
-        shootout[sname]["partial_p_ctrl_len_tok"] = p_lt
+        r_pre, ci_pre, p_pre = partial_spearman_reproj(x_vec, y_vec, [pre_len_vec], n_perm=10000, n_boot=10000)
+        r_l, ci_l, p_l = partial_spearman_reproj(x_vec, y_vec, [len_vec], n_perm=10000, n_boot=10000)
+        r_lt, ci_lt, p_lt = partial_spearman_reproj(x_vec, y_vec, [len_vec, tok_vec], n_perm=10000, n_boot=10000)
+        shootout[sname]["corr_with_pre_rl_len"] = round(float(spearmanr(x_vec, pre_len_vec).statistic), 4)
+        shootout[sname]["partial_r_ctrl_pre_rl_len"] = r_pre
+        shootout[sname]["partial_ci95_ctrl_pre_rl_len"] = ci_pre
+        shootout[sname]["partial_p_ctrl_pre_rl_len"] = p_pre
+        shootout[sname]["post_rl_diag_partial_r_ctrl_len"] = r_l
+        shootout[sname]["post_rl_diag_partial_ci95_ctrl_len"] = ci_l
+        shootout[sname]["post_rl_diag_partial_p_ctrl_len"] = p_l
+        shootout[sname]["post_rl_diag_partial_r_ctrl_len_tok"] = r_lt
+        shootout[sname]["post_rl_diag_partial_ci95_ctrl_len_tok"] = ci_lt
+        shootout[sname]["post_rl_diag_partial_p_ctrl_len_tok"] = p_lt
+        part_prelen_p[sname] = p_pre
         part_len_p[sname] = p_l
         part_lentok_p[sname] = p_lt
-    holm_len = holm_bonferroni(part_len_p)
-    holm_lentok = holm_bonferroni(part_lentok_p)
-    for sname in part_len_p:
-        shootout[sname]["partial_p_holm_9way_ctrl_len"] = holm_len[sname]
-        shootout[sname]["partial_p_holm_9way_ctrl_len_tok"] = holm_lentok[sname]
+    # Deduplicated 8-way Holm (S_MM_rho0_2 and H_only have identical ranks across all 16 RG envs) + full 9-way Holm
+    dedup_prelen_p = {k: v for k, v in part_prelen_p.items() if k != "H_only"}
+    holm_prelen_8 = holm_bonferroni(dedup_prelen_p)
+    holm_prelen_8["H_only"] = holm_prelen_8["S_MM_rho0_2"]
+    holm_prelen_9 = holm_bonferroni(part_prelen_p)
+    holm_len_9 = holm_bonferroni(part_len_p)
+    holm_lentok_9 = holm_bonferroni(part_lentok_p)
+    for sname in part_prelen_p:
+        shootout[sname]["partial_p_holm_8way_dedup_ctrl_pre_rl_len"] = holm_prelen_8[sname]
+        shootout[sname]["partial_p_holm_9way_ctrl_pre_rl_len"] = holm_prelen_9[sname]
+        shootout[sname]["post_rl_diag_partial_p_holm_9way_ctrl_len"] = holm_len_9[sname]
+        shootout[sname]["post_rl_diag_partial_p_holm_9way_ctrl_len_tok"] = holm_lentok_9[sname]
 
     # ------------------------------------------------------------------
     # 3. Exact Exp 32 Cross-Family Statistical Tests (7 models / 5 families)

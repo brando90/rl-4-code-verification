@@ -25,22 +25,30 @@ Across the **entire 20× parameter basin $\rho_0 \in [0.1, 2.0]$**, $S_{\mathrm{
 
 ---
 
-## 2. 10-Baseline Shootout on Reasoning Gym (`Exp 18c`, `16` Envs, `10,000` Bootstrap / Permutation Draws)
+## 2. 10-Baseline Shootout on Reasoning Gym (`Exp 18c`, `16` Envs, `10,000` Bootstrap & Re-Projected Freedman--Lane Permutation Draws)
 
-| Selector | Raw Sp. | 95% CI | Raw $p$ | 10-Way $p_{\mathrm{Holm}}$ | Pair Acc | Top-1 Regret | Partial $r$ (ctrl `len`) | **9-Way $p_{\mathrm{Holm}}$ (`len`)** | Partial $r$ (`len`+`tok`) | **9-Way $p_{\mathrm{Holm}}$ (`len`+`tok`)** |
-|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **`S_MM(rho0=2)`** | **`+0.5441`** | `[+0.0876, +0.8321]` | **`0.0326`** | `0.3260` | **`0.6833`** | **`0.0814`** | **`+0.6893`** | **`0.0392`** | **`+0.6856`** | **`0.0152`** |
-| **`H_only`** | **`+0.5441`** | `[+0.0876, +0.8321]` | **`0.0326`** | `0.3260` | **`0.6833`** | **`0.0814`** | **`+0.6893`** | **`0.0392`** | **`+0.6856`** | **`0.0152`** |
-| **`q_mixed_empirical`** | `+0.5235` | `[+0.0539, +0.8095]` | `0.0421` | `0.3368` | `0.6750` | `0.0814` | **`+0.7102`** | **`0.0297`** | **`+0.7148`** | **`0.0090`** |
-| `eq7_frozen` (Math 14B) | `+0.4824` | `[-0.0269, +0.8036]` | `0.0554` | `0.3877` | `0.6667` | `0.2087` | `+0.2202` | `0.8357` | `+0.2191` | `0.7907` |
-| `mean_len_confound` | `+0.4765` | `[-0.0537, +0.8266]` | `0.0655` | `0.3929` | `0.6833` | `0.1661` | — | — | — | — |
-| `pass_at_1_probe` | `+0.1471` | `[-0.3363, +0.5753]` | `0.5817` | `1.0000` | `0.5500` | `0.1831` | `+0.5415` | `0.1698` | `+0.6064` | `0.0370` |
-| `bernoulli_var_p1mp` | `+0.1471` | `[-0.3917, +0.6533]` | `0.5865` | `1.0000` | `0.5750` | `0.0404` | `+0.5540` | `0.1698` | `+0.6136` | `0.0370` |
-| `smaller_model_baseline` | `-0.0147` | `[-0.5186, +0.5245]` | `0.9613` | `1.0000` | `0.5000` | `0.3186` | `+0.5438` | `0.1698` | `+0.6599` | `0.0264` |
-| `difficulty_baseline` | `-0.1429` | `[-0.6765, +0.4677]` | `0.6003` | `1.0000` | `0.4542` | `0.0404` | `-0.1282` | `0.8357` | `-0.1647` | `0.7907` |
-| `rho_only` | `-0.2500` | `[-0.7474, +0.3153]` | `0.3411` | `1.0000` | `0.4083` | `0.0404` | `+0.3062` | `0.7364` | `+0.5309` | `0.1026` |
+> **12-25-2026 Mega QA Fixes Applied in [`run_e34.py`](scripts/run_e34.py) / [`e34_summary.json`](results/e34_summary.json):**
+> 1. **Collider-free pre-RL length control (primary):** Primary partial correlations condition strictly on **pre-RL probe length** (`mean_generated_tokens` from `envs_18a.jsonl`) rather than post-RL training length/tokens (which suffer post-treatment collider bias from RL length collapse in `11/48` runs).
+> 2. **Re-projected Freedman--Lane permutation:** Every permutation re-orthogonalizes permuted residuals against the nuisance covariate basis and recomputes the exact partial correlation denominator.
+> 3. **Deduplicated 8-way Holm--Bonferroni family:** `S_MM(rho0=2)` and `H_only` produce identical ranks across all 16 RG environments and are deduplicated into an 8-way unique-rank family (exact 9-way Holm also reported for full transparency).
 
-**Honest multiplicity disclosure:** Across all 10 marginal selectors on $n=16$ environments, `S_MM` / `H_only` achieve the highest rank correlation (`+0.5441`, unadjusted $p = 0.0326$) and $2.56\times$ lower regret than frozen Eq. 7 (`0.0814` vs. `0.2087`), though conservative 10-way marginal Holm gives $p_{\mathrm{Holm}} = 0.326$. Under exact computed 9-way Holm-Bonferroni correction across all 9 non-length selectors controlling for response length alone (`ctrl len`), ONLY the three coverage/mixedness selectors survive at $\alpha = 0.05$ (`q_mixed` $p_{\mathrm{Holm9}} = 0.0297$, `S_MM` & `H_only` $p_{\mathrm{Holm9}} = 0.0392$), while frozen Eq. 7 collapses to $p_{\mathrm{Holm9}} = 0.8357$ (and `rho_only` is non-significant at $+0.3062$, $p_{\mathrm{Holm9}} = 0.7364$). Controlling for both length and total tokens (`ctrl len+tok`), 6 of 9 selectors survive at $\alpha = 0.05$ (`q_mixed` $0.0090$, `S_MM`/`H_only` $0.0152$, `smaller_model` $0.0264$, `pass@1` $0.0370$, `p(1-p)` $0.0370$), whereas `rho_only` flips positive to `+0.5309` (unadjusted $p = 0.0342$, 9-way $p_{\mathrm{Holm9}} = 0.1026$ NS, 95% CI `[-0.4017, +0.8761]`) and frozen Eq. 7 remains non-significant (`+0.2191`, $p_{\mathrm{Holm9}} = 0.7907$). Note also that at $n=16$, percentile bootstrap CIs under `ctrl len+tok` (`[-0.0627, +0.9071]` for `H_only`) can cross zero even when rank-permutation tests reject.
+| Selector | Raw Sp. | 95% CI | Raw $p$ | 10-Way $p_{\mathrm{Holm}}$ | Pair Acc | Top-1 Regret | $r$ vs.\ Pre-RL Len | **Partial $r$ (ctrl Pre-RL Len)** | **95% CI (Pre-RL Len)** | **Re-Proj $p$** | **8-Way Dedup $p_{\mathrm{Holm}}$ (`9-way`)** |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| **`S_MM(rho0=2)`** *(ties `H_only`)* | **`+0.5441`** | `[+0.0876, +0.8321]` | **`0.0326`** | `0.3260` | **`0.6833`** | **`0.0814`** | `+0.0206` | **`+0.6143`** | **`[+0.1119, +0.8713]`** | **`0.0167`** | `0.1169` (`0.1336`) |
+| **`H_only`** *(identical ranks)* | **`+0.5441`** | `[+0.0876, +0.8321]` | **`0.0326`** | `0.3260` | **`0.6833`** | **`0.0814`** | `+0.0206` | **`+0.6143`** | **`[+0.1119, +0.8713]`** | **`0.0167`** | `0.1169` (`0.1336`) |
+| **`q_mixed_empirical`** | `+0.5235` | `[+0.0539, +0.8095]` | `0.0421` | `0.3368` | `0.6750` | `0.0814` | `-0.0824` | **`+0.6512`** | **`[+0.1325, +0.8870]`** | **`0.0096`** | `0.0768` (`0.0864`) |
+| `eq7_frozen` (Math 14B) | `+0.4824` | `[-0.0269, +0.8036]` | `0.0554` | `0.3877` | `0.6667` | `0.2087` | **`+0.9441`** | **`+0.0553`** | `[-0.4348, +0.6267]` | **`0.8483`** | `1.0000` (`1.0000`) |
+| `mean_len_confound` | `+0.4765` | `[-0.0537, +0.8266]` | `0.0655` | `0.3929` | `0.6833` | `0.1661` | — | — | — | — | — |
+| `pass_at_1_probe` | `+0.1471` | `[-0.3363, +0.5753]` | `0.5817` | `1.0000` | `0.5500` | `0.1831` | `-0.4853` | `+0.5089` | `[-0.0583, +0.8238]` | `0.0535` | `0.3209` (`0.3209`) |
+| `bernoulli_var_p1mp` | `+0.1471` | `[-0.3917, +0.6533]` | `0.5865` | `1.0000` | `0.5750` | `0.0404` | `-0.4441` | `+0.4705` | `[-0.1193, +0.8356]` | `0.0772` | `0.3860` (`0.3860`) |
+| `smaller_model_baseline` | `-0.0147` | `[-0.5186, +0.5245]` | `0.9613` | `1.0000` | `0.5000` | `0.3186` | `-0.6147` | `+0.4215` | `[-0.2063, +0.7705]` | `0.1197` | `0.4496` (`0.4496`) |
+| `difficulty_baseline` | `-0.1429` | `[-0.6765, +0.4677]` | `0.6003` | `1.0000` | `0.4542` | `0.0404` | `-0.3391` | `+0.0301` | `[-0.6022, +0.5547]` | `0.9169` | `1.0000` (`1.0000`) |
+| `rho_only` | `-0.2500` | `[-0.7474, +0.3153]` | `0.3411` | `1.0000` | `0.4083` | `0.0404` | **`-0.8706`** | `+0.4212` | `[-0.4597, +0.7675]` | `0.1124` | `0.4496` (`0.4496`) |
+
+**Honest multiplicity & collider-bias disclosure:**
+1. **Collider-free pre-RL length control (primary):** Frozen Math Eq. 7 correlates **`+0.9441`** with pre-RL probe length (`envs_18a.jsonl`) and **collapses completely to zero** once pre-RL length is controlled (`r = +0.0553 [-0.4348, +0.6267], p = 0.8483, p_Holm8 = 1.0000`). By contrast, coverage/mixedness rules are orthogonal to pre-RL length (`+0.0206` for `S_MM`/`H_only`, `-0.0824` for `q_mixed`) and retain strong positive partial correlations whose 95% CIs strictly exclude zero (`S_MM`/`H_only`: **`+0.6143 [+0.1119, +0.8713]`, `p_raw = 0.0167`**; `q_mixed`: **`+0.6512 [+0.1325, +0.8870]`, `p_raw = 0.0096`**). However, at $n = 16$ environments, **0 of 8 unique-rank (0 of 9 total) selectors survive Holm--Bonferroni correction at $\alpha = 0.05$** (`q_mixed` $p_{\mathrm{Holm8}} = 0.0768$, `S_MM`/`H_only` $p_{\mathrm{Holm8}} = 0.1169$), and `rho_only`'s positive point estimate (`+0.4212`) is non-significant even unadjusted (`p = 0.1124`, CI `[-0.4597, +0.7675]`).
+2. **Math 14B $\rho_0$ cliff disclosure:** Note in Section 1 that $\rho_0 = 2.0$ sits just below Math 14B's exact `HL`-vs-`HH` crossover $\rho_0^* = 2.487$; for $\rho_0 \ge 2.49$, Math 14B regret jumps `15.4×` from `0.287 pp` to `4.423 pp` (pair acc `0.4444 < 0.50`).
+3. **Post-RL diagnostic (NOT primary inference):** For complete auditability against earlier tables, `e34_summary.json` also records post-RL `len` / `len+tok` diagnostics with re-projected Freedman--Lane permutations: `S_MM`/`H_only` $+0.6893$ (`p = 0.0070, p_Holm9 = 0.0560` NS) / $+0.6856$ (`p = 0.0051, p_Holm9 = 0.0408`), `q_mixed` $+0.7102$ (`p = 0.0044, p_Holm9 = 0.0396`) / $+0.7148$ (`p = 0.0032, p_Holm9 = 0.0288`), `rho_only` $+0.3062$ (`p = 0.2631`) / $+0.5309$ (`p = 0.0584` NS, `p_Holm9 = 0.1752`), `eq7_frozen` $+0.2202$ (`p = 0.4339`) / $+0.2191$ (`p = 0.4319`). Because `11/48` RG runs collapsed to 8-token outputs during RL (inflating even noise baseline `smaller_model` from $-0.0147$ to $+0.6599$ under post-RL `len+tok`), those post-RL numbers are **not** used for headline claims.
 
 ---
 

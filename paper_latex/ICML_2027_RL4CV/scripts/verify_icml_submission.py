@@ -5,7 +5,7 @@
 3. Zero unresolved markers ([E26:, TODO, TBD, ??, Undefined) in both ICML and arXiv PDFs.
 """
 from __future__ import annotations
-import re, sys
+import re, shutil, subprocess, sys
 from pathlib import Path
 import pypdf
 
@@ -49,6 +49,10 @@ def check_pdf(pdf_path: Path, check_anon: bool, check_8pg: bool) -> list[str]:
         if len(pages) < 9:
             errs.append(f"{pdf_path.name}: expected >= 9 pages, got {len(pages)}")
         else:
+            # Verify Page-1 abstract containment: Section 1 Introduction MUST start on Page 1
+            p1 = pages[0]
+            if "1. Introduction" not in p1 and "Introduction" not in p1:
+                errs.append(f"{pdf_path.name}: '1. Introduction' not found on Page 1 (abstract overflowed onto Page 2!)")
             p8, p9 = pages[7], pages[8]
             if "Conclusion." not in p8:
                 errs.append(f"{pdf_path.name}: 'Conclusion.' not found on Page 8")
@@ -78,6 +82,12 @@ def check_pdf(pdf_path: Path, check_anon: bool, check_8pg: bool) -> list[str]:
                 m = re.search(pat, txt, flags=re.I)
                 if m:
                     errs.append(f"{pdf_path.name} p.{i}: anonymity leak {pat!r} -> {m.group(0)!r}")
+        # Verify ICML Type-1 font compliance (no Type 3 or CID TrueType fonts)
+        if shutil.which("pdffonts"):
+            out = subprocess.check_output(["pdffonts", str(pdf_path)], text=True)
+            for line in out.splitlines()[2:]:
+                if "Type 3" in line or "CID TrueType" in line or "TrueType" in line:
+                    errs.append(f"{pdf_path.name}: non-Type-1 font detected by pdffonts: {line.strip()}")
     return errs
 
 

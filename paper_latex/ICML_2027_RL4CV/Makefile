@@ -4,7 +4,8 @@ EXP27_DIR := $(REPO_ROOT)/experiments/27_tech_report_draft
 PYTHON    ?= python3
 PDFLATEX  := pdflatex -interaction=nonstopmode -halt-on-error
 
-E26_DATA := $(EXP26_DIR)/forecasts/e26_forecast.json $(wildcard $(EXP26_DIR)/analysis/out/results_e26.json)
+E34_DATA := $(REPO_ROOT)/experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results/e34_summary.json
+E26_DATA := $(EXP26_DIR)/forecasts/e26_forecast.json $(EXP26_DIR)/results/e26_5cell_analysis_12-25-2026.json $(E34_DATA) $(wildcard $(EXP26_DIR)/analysis/out/results_e26.json)
 FIGS := figures/fig_cross_family_and_rg.pdf figures/fig_exp25_collapse.pdf figures/fig_exp26_overview.pdf
 
 .PHONY: all macros figures icml arxiv check clean

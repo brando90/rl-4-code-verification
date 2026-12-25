@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Exp 35C: Real VeriBench Lean 4 (step_658) length & temperature sensitivity audit against exact fp32 ground truth.
-Tests our actual Lean RL starting policy (Qwen3-1.7B SFT step_658) on 8 real veribench@1.3 validation prompts
-(1024-token trajectories) across T in {0.2, 0.6, 1.0}, scoring IDENTICAL trajectories under bf16(sdpa/eager),
-fp16(sdpa/eager), and exact fp32(eager) with dual-support masking.
-"""
+"""Exp 35C: Real VeriBench Lean 4 (RL-trained HH_s1_u40) length & temperature-rescore audit against exact fp32 truth.
+Generates 16 sequences at T=0.6 (fp16) on 8 real veribench@1.3 validation prompts (up to 1,024 tokens, mean 568.6 tok)
+and rescores IDENTICAL trajectories at T in {0.2, 0.6, 1.0} under bf16(sdpa/eager), fp16(sdpa/eager), and fp32(eager)
+with dual-support masking."""
 import gc, json, os, sys, time
 from pathlib import Path
 import numpy as np

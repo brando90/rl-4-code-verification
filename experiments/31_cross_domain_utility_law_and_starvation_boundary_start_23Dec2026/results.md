@@ -21,27 +21,22 @@
 
 ## 2. Length-Confound Partial-Spearman Audit (`Exp 18c`, 16 Reasoning Gym Envs)
 
-All partial correlations use OLS residualization on rank-transformed covariates (`mean_len` and `total_tok`) with 10,000-permutation exact $p$-values and 2,000-bootstrap 95% confidence intervals.
+> **12-25-2026 Mega QA Methodological Update (Collider-Free Pre-RL Length Control):** The original Exp 31 partial audit conditioned on post-RL training `mean_len` and `total_tok` from `results_18c.json` (`11/48` RG runs collapsed to 8-token outputs with negative gains and small budget overshoot, making post-RL length/tokens post-treatment mediators/colliders). The unified, collider-free primary audit in [Exp 34 `run_e34.py`](../34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/scripts/run_e34.py) ([`e34_summary.json`](../34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results/e34_summary.json)) controls strictly for **pre-RL probe length** (`mean_generated_tokens` from `envs_18a.jsonl`) using re-projected Freedman--Lane rank-permutation tests (`10,000` draws) and `10,000` bootstrap draws (note: `analyze_e31.py` also ran `10,000` bootstrap draws, not `2,000`).
 
-### Raw Correlations Against Held-Out Gain $U$ and Covariate `mean_len`
+### Primary Collider-Free Pre-RL Probe Length Audit (`envs_18a.jsonl`, `10,000` Re-Projected Permutations & Bootstraps)
 
-| Predictor / Covariate | Raw Spearman with Gain $U$ | Raw Spearman with `mean_len` |
-|---|---:|---:|
-| `H_only` (binary reward entropy) | `+0.5441` | `-0.1206` (orthogonal to length) |
-| `rho_only` (non-zero-advantage density) | `-0.2500` | `-0.8353` (heavily length-confounded) |
-| `eq7_frozen` (Math 14B frozen Eq. 7) | `+0.4824` | `+0.7382` (length proxy via $-b\log\rho$) |
-| `mean_len` (mean generated tokens) | `+0.4765` | `+1.0000` |
-| `total_tok` (total rollout tokens) | `+0.6853` | — |
+| Predictor | Raw Spearman with Gain $U$ | Raw Spearman with Pre-RL Probe Length | Partial $r$ (ctrl Pre-RL Len) | 95% CI | Re-Projected Perm $p$ | 8-Way Dedup $p_{\mathrm{Holm}}$ (`9-way`) |
+|---|---:|---:|---:|---|---:|---:|
+| **`q_mixed_empirical`** | `+0.5235` | `-0.0824` | **`+0.6512`** | `[+0.1325, +0.8870]` | **`0.0096`** | `0.0768` (`0.0864`, NS) |
+| **`H_only` / `S_MM(rho0=2)`** | **`+0.5441`** | **`+0.0206`** *(orthogonal)* | **`+0.6143`** | **`[+0.1119, +0.8713]`** | **`0.0167`** | `0.1169` (`0.1336`, NS) |
+| `rho_only` | `-0.2500` | `-0.8706` *(strongly confounded)* | `+0.4212` | `[-0.4597, +0.7675]` | `0.1124` (NS) | `0.4496` (`0.4496`, NS) |
+| **`eq7_frozen`** *(Math 14B)* | `+0.4824` | **`+0.9441`** *(near-collinear length proxy!)* | **`+0.0553`** | `[-0.4348, +0.6267]` | **`0.8483`** | `1.0000` (`1.0000`, NS) |
 
-### Partial Spearman Controlling for Length and Token Budget
+**Primary Interpretation (Collider-Free):** Controlling strictly for pre-RL probe length (`mean_generated_tokens`) shows that frozen Math Eq. 7 is nearly collinear with pre-RL rollout length ($r = +0.9441$) and **collapses completely to zero** once pre-RL length is removed ($r = +0.0553$ `[-0.4348, +0.6267]`, $p = 0.8483$). By contrast, $H$ / $S_{\mathrm{MM}}$ is orthogonal to pre-RL length ($+0.0206$) and retains a positive partial association ($r = +0.6143$, 95% CI `[+0.1119, +0.8713]` excluding zero, unadjusted $p = 0.0167$), though **0 of 8 deduplicated (0 of 9 total) selectors survive Holm--Bonferroni correction at $\alpha = 0.05$** (`q_mixed` $p_{\mathrm{Holm8}} = 0.0768$, `H_only`/`S_MM` $p_{\mathrm{Holm8}} = 0.1169$), and `rho_only`'s positive point estimate ($+0.4212$) is non-significant even unadjusted ($p = 0.1124$).
 
-| Predictor | Partial $r$ (ctrl `mean_len`) | 95% CI | Perm $p$ | Partial $r$ (ctrl `mean_len` + `total_tok`) | 95% CI | Perm $p$ |
-|---|---:|---|---:|---:|---|---:|
-| **`H_only`** | **`+0.6893`** | `[+0.2113, +0.8923]` | **`0.0047`** | **`+0.6856`** | `[-0.0627, +0.9071]` | **`0.0024`** |
-| **`rho_only`** | `+0.3062` | `[-0.4215, +0.8118]` | `0.2528` | **`+0.5309`** | `[-0.4017, +0.8761]` | **`0.0326`** |
-| `eq7_frozen` | `+0.2202` | `[-0.2141, +0.6118]` | `0.4176` | `+0.2191` | `[-0.2522, +0.7190]` | `0.3990` |
+### Legacy Post-RL Diagnostic (Retained Strictly as Post-Treatment Sensitivity Check — NOT Primary Inference)
 
-**Interpretation:** Once response length and total token volume are held fixed, (i) reward entropy $H$ becomes a **strong, statistically significant predictor** ($r = +0.689, p = 0.0047$), (ii) frozen Math Eq. 7 **loses significance completely** ($r = +0.220, p = 0.418$), and (iii) the apparent negative sign on $\rho$ in Reasoning Gym **reverses to positive** ($r = +0.531, p = 0.033$), resolving the cross-domain sign paradox.
+Controlling for post-RL training `mean_len` and `total_tok` (which are affected by RL length collapse in `11/48` runs and thus subject to post-treatment collider bias — e.g., inflating the zero-signal `smaller_model` baseline from $-0.0147$ to $+0.6599$) yields `H_only` $+0.6893$ (re-projected perm $p=0.0070, p_{\mathrm{Holm9}}=0.0560$ NS) / $+0.6856$ (`len+tok`, $p=0.0051, p_{\mathrm{Holm9}}=0.0408$), `rho_only` $+0.3062$ (`p=0.2631`) / $+0.5309$ (`p=0.0584` NS), and `eq7_frozen` $+0.2202$ (`p=0.4339`) / $+0.2191$ (`p=0.4319`). These post-RL numbers are reported strictly as a diagnostic sensitivity check and are NOT used for headline inference.
 
 ---
 

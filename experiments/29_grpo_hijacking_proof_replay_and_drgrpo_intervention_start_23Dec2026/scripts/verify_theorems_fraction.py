@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact rational (fractions.Fraction) numerical companion check for all 9 Lean 4 theorems
+"""Exact rational (fractions.Fraction) numerical companion check for all 10 Lean 4 theorems
 in lean/GRPOHijackingAndUtilityLaws.lean (Exp 29A + Exp 36). Zero floating-point approximation."""
 from fractions import Fraction
 import json, random
@@ -33,10 +33,11 @@ def main():
         "thm1_grpo_adv_l2_sq_eq_G": 0,
         "thm2_grpo_hijacking_scale_invariance": 0,
         "thm3_drgrpo_popoviciu_bound": 0,
-        "thm4_strict_gated_all_fail_zero": 0,
-        "thm5_linear_neg_slope_unbounded": 0,
-        "thm6_7_michaelis_menten_bounds_and_limit": 0,
-        "thm8_9_eps_grpo_exact_and_lower_bound": 0,
+        "thm3a_strict_gated_all_fail_zero": 0,
+        "thm3b_strict_gated_any_strict_identity": 0,
+        "thm4a_linear_neg_slope_unbounded": 0,
+        "thm4b_4c_michaelis_menten_bounds_and_limit": 0,
+        "thm5a_5b_eps_grpo_exact_and_lower_bound": 0,
     }
 
     # Theorems 1 & 2: 500 non-constant rational vectors of sizes G in {2,4,8,16}
@@ -76,14 +77,15 @@ def main():
         ind_fail = Fraction(1) if any(s_fail) else Fraction(0)
         gated_fail = [ind_fail * s for s in raw_smooth]
         assert drgrpo_l2_sq(gated_fail) == Fraction(0)
+        checks["thm3a_strict_gated_all_fail_zero"] += 1
         s_pass = [False] * G
         s_pass[rng.randrange(G)] = True
         ind_pass = Fraction(1) if any(s_pass) else Fraction(0)
         gated_pass = [ind_pass * s for s in raw_smooth]
         assert gated_pass == raw_smooth
-        checks["thm4_strict_gated_all_fail_zero"] += 1
+        checks["thm3b_strict_gated_any_strict_identity"] += 1
 
-    # Theorem 5: Linear negative-slope law c0 - b*log(rho) exceeds any M as rho -> 0+
+    # Theorem 4A: Linear negative-slope law c0 - b*t exceeds any M
     for _ in range(200):
         c0 = Fraction(rng.randint(-10, 10), 1)
         b = Fraction(rng.randint(1, 10), 10)
@@ -91,9 +93,9 @@ def main():
         # Witness log_rho = (c0 - M - 1) / b gives c0 - b * log_rho = M + 1 > M
         log_rho = (c0 - M - Fraction(1)) / b
         assert c0 - b * log_rho > M
-        checks["thm5_linear_neg_slope_unbounded"] += 1
+        checks["thm4a_linear_neg_slope_unbounded"] += 1
 
-    # Theorems 6 & 7: Michaelis-Menten bounds in [0, 1) and starvation limit < delta
+    # Theorems 4B & 4C: Michaelis-Menten bounds in [0, 1) and starvation limit < delta
     for _ in range(200):
         rho0 = Fraction(rng.randint(1, 50), 10)
         rho = Fraction(rng.randint(0, 5000), 100)
@@ -102,9 +104,9 @@ def main():
         delta = Fraction(1, rng.randint(2, 1000))
         rho_small = rho0 * delta / Fraction(2)
         assert rho_small / (rho_small + rho0) < delta
-        checks["thm6_7_michaelis_menten_bounds_and_limit"] += 1
+        checks["thm4b_4c_michaelis_menten_bounds_and_limit"] += 1
 
-    # Theorems 8 & 9 (5A & 5B): Exact rational check of eps-stabilized GRPO identity and lower bound
+    # Theorems 5A & 5B: Exact rational check of eps-stabilized GRPO identity and lower bound
     # Construct rational-std vectors (half 0, half 2*sigma => exact mean=sigma, exact std=sigma!)
     for _ in range(300):
         G = rng.choice([2, 4, 8, 16])
@@ -118,10 +120,11 @@ def main():
         exact_rhs = Fraction(G) * (sigma / (sigma + eps)) ** 2
         lb = Fraction(G) / ((Fraction(1) + c) ** 2)
         assert lhs == exact_rhs and lhs >= lb
-        checks["thm8_9_eps_grpo_exact_and_lower_bound"] += 1
+        checks["thm5a_5b_eps_grpo_exact_and_lower_bound"] += 1
 
     out = {
         "status": "PASS",
+        "n_theorems_checked": 10,
         "exact_arithmetic": "python fractions.Fraction",
         "seed": 20261223,
         "checks": checks,

@@ -25,15 +25,32 @@ MANIFEST = BASE / "vbv1_split_manifest.csv"
 GATE_SCORES = Path("/dfs/scratch0/brando9/rl4cv_e30c/gate_u0_scores")
 GATE_RAW = Path("/dfs/scratch0/brando9/rl4cv_e30c/gate_u0_raw.jsonl")
 
-# Frozen probe measurements and Eq. 7 predictions from forecasts/e26_forecast.json (12-14-2026)
+# Frozen probe measurements from forecasts/e26_forecast.json (12-14-2026) and exact Eq. 7 14B math coefficients
+# (paper_frozen_14b_model: N=1.7B -> x_N=0.0, C0=14.36651M, beta=[-0.006221,-0.008124,0.023489,-0.076673,0.093314])
+EQ7_B0, EQ7_BC, EQ7_BRHO, EQ7_BH = -0.006221, 0.023489, -0.076673, 0.093314
+EQ7_C0_M = 14.36651
+EQ7_LOGRHO_MEAN, EQ7_LOGRHO_SD = 2.280467, 0.975934
+EQ7_H_MEAN, EQ7_H_SD = 0.429913, 0.290342
+C_BUDGET_M = 18.391040
+
+
+def eq7_uhat_at_budget_pp(rho: float, H: float, C_m: float) -> float:
+    s_c = C_m / (C_m + EQ7_C0_M)
+    z_rho = (math.log(rho) - EQ7_LOGRHO_MEAN) / EQ7_LOGRHO_SD
+    z_H = (H - EQ7_H_MEAN) / EQ7_H_SD
+    u = EQ7_B0 + s_c * (EQ7_BC + EQ7_BRHO * z_rho + EQ7_BH * z_H)
+    return round(100.0 * u, 4)
+
+
 FROZEN_PROBE = {
-    "HH":  {"H": 0.40106177330707227, "rho": 55.91383638946733, "eq7_uhat_pp": -7.5135},
-    "LH":  {"H": 0.22208549448672876, "rho": 20.444317669219142, "eq7_uhat_pp": -6.3052},
-    "UNI": {"H": 0.13513900448128535, "rho":  9.987378324355234, "eq7_uhat_pp": -4.7142},
-    "HL":  {"H": 0.015991441869776288, "rho": 0.7420552881519304, "eq7_uhat_pp": +4.6024},
-    "LL":  {"H": 0.006400016384041943, "rho": 0.1789767482643855, "eq7_uhat_pp": +10.7022},
+    "HH":  {"H": 0.40106177330707227, "rho": 55.91383638946733},
+    "LH":  {"H": 0.22208549448672876, "rho": 20.444317669219142},
+    "UNI": {"H": 0.13513900448128535, "rho":  9.987378324355234},
+    "HL":  {"H": 0.015991441869776288, "rho": 0.7420552881519304},
+    "LL":  {"H": 0.006400016384041943, "rho": 0.1789767482643855},
 }
 for k, v in FROZEN_PROBE.items():
+    v["eq7_uhat_fullC_pp"] = eq7_uhat_at_budget_pp(v["rho"], v["H"], C_BUDGET_M)
     v["smm_rho0_2"] = v["H"] * (v["rho"] / (v["rho"] + 2.0))
 
 
@@ -179,40 +196,45 @@ def main():
     gate_map, gate_meta = load_gate_per_task()
 
     candidates = [
-        ("HH_s1_u40", "HH", 40.7, "mercury2_fp16_seed91", BASE / "evals/HH_s1_u40/rows.jsonl"),
-        ("HH_s0_u24", "HH", 45.9, "mercury2_fp16_seed91", BASE / "evals/HH_s0_u24/rows.jsonl"),
-        ("LH_s0_HALF_u16", "LH", 50.0, "mercury2_fp16_seed91", BASE / "evals/LH_s0_HALF_u16/rows.jsonl"),
-        ("LH_s0_u40", "LH", 77.4, "mercury2_fp16_seed91", BASE / "evals/LH_s0_u40/rows.jsonl"),
-        ("UNI_s0_HALF", "UNI", 50.0, "skampere3_fp16_seed91", BASE / "UNI_s0_HALF_rows.jsonl"),
-        ("UNI_s0_BUDGET", "UNI", 100.0, "skampere3_fp16_seed91", BASE / "UNI_s0_BUDGET_rows.jsonl"),
-        ("HL_s0_HALF", "HL", 50.0, "skampere3_fp16_seed91", BASE / "HL_s0_HALF_rows.jsonl"),
-        ("HL_s0_BUDGET", "HL", 100.0, "skampere3_fp16_seed91", BASE / "HL_s0_BUDGET_rows.jsonl"),
-        ("LL_s0_HALF", "LL", 50.0, "skampere3_fp16_seed91", BASE / "LL_s0_HALF_rows.jsonl"),
-        ("LL_s0_BUDGET", "LL", 100.0, "skampere3_fp16_seed91", BASE / "LL_s0_BUDGET_rows.jsonl"),
+        ("HH_s1_u40", "HH", 7.487135, "mercury2_fp16_seed91", BASE / "evals/HH_s1_u40/rows.jsonl"),
+        ("HH_s0_u24", "HH", 8.442600, "mercury2_fp16_seed91", BASE / "evals/HH_s0_u24/rows.jsonl"),
+        ("LH_s0_HALF_u16", "LH", 9.202323, "mercury2_fp16_seed91", BASE / "evals/LH_s0_HALF_u16/rows.jsonl"),
+        ("LH_s0_u40", "LH", 14.230351, "mercury2_fp16_seed91", BASE / "evals/LH_s0_u40/rows.jsonl"),
+        ("LH_s0_BUDGET", "LH", 18.419608, "skampere3_fp16_seed91", BASE / "LH_s0_BUDGET_rows.jsonl"),
+        ("UNI_s0_HALF", "UNI", 9.195520, "skampere3_fp16_seed91", BASE / "UNI_s0_HALF_rows.jsonl"),
+        ("UNI_s0_BUDGET", "UNI", 18.620000, "skampere3_fp16_seed91", BASE / "UNI_s0_BUDGET_rows.jsonl"),
+        ("HL_s0_HALF", "HL", 9.195520, "skampere3_fp16_seed91", BASE / "HL_s0_HALF_rows.jsonl"),
+        ("HL_s0_BUDGET", "HL", 18.690000, "skampere3_fp16_seed91", BASE / "HL_s0_BUDGET_rows.jsonl"),
+        ("LL_s0_HALF", "LL", 9.195520, "skampere3_fp16_seed91", BASE / "LL_s0_HALF_rows.jsonl"),
+        ("LL_s0_BUDGET", "LL", 19.290000, "skampere3_fp16_seed91", BASE / "LL_s0_BUDGET_rows.jsonl"),
     ]
 
     ckpts = {}
     pmaps = {}
-    for name, env, pct_c, host_tag, path in candidates:
+    for name, env, c_actual_m, host_tag, path in candidates:
         if not path.exists():
             continue
         pmap, info = load_rows_summary(path)
         pmaps[name] = pmap
+        uhat_matched = eq7_uhat_at_budget_pp(FROZEN_PROBE[env]["rho"], FROZEN_PROBE[env]["H"], c_actual_m)
         info.update({
             "env": env,
-            "pct_of_C": pct_c,
+            "actual_C_M": round(c_actual_m, 4),
+            "pct_of_C": round(100.0 * c_actual_m / C_BUDGET_M, 1),
             "eval_host": host_tag,
-            "eq7_uhat_pp": FROZEN_PROBE[env]["eq7_uhat_pp"],
+            "eq7_uhat_fullC_pp": FROZEN_PROBE[env]["eq7_uhat_fullC_pp"],
+            "eq7_uhat_matchedC_pp": uhat_matched,
             "smm_rho0_2": round(FROZEN_PROBE[env]["smm_rho0_2"], 5),
             "vs_gate_u0": paired_cluster(pmap, gate_map, gmap),
         })
-        info["eq7_error_pp"] = round(info["vs_gate_u0"]["delta_pp"] - FROZEN_PROBE[env]["eq7_uhat_pp"], 2)
+        info["eq7_error_matchedC_pp"] = round(info["vs_gate_u0"]["delta_pp"] - uhat_matched, 2)
+        info["eq7_error_fullC_pp"] = round(info["vs_gate_u0"]["delta_pp"] - FROZEN_PROBE[env]["eq7_uhat_fullC_pp"], 2)
         ckpts[name] = info
 
-    # Primary 5-cell comparison (latest available per env)
+    # Primary 5-cell comparison (latest available per env; 4/5 now 100% C on B200!)
     latest_pick = {
         "HH": "HH_s1_u40",
-        "LH": "LH_s0_u40",
+        "LH": "LH_s0_BUDGET",
         "UNI": "UNI_s0_BUDGET",
         "HL": "HL_s0_BUDGET",
         "LL": "LL_s0_BUDGET",
@@ -246,8 +268,13 @@ def main():
             "observed_order_desc": sorted(avail, key=lambda e: -obs_abs[e]),
             "L1_spread": l1,
             "L3_rank_tests": {
-                "frozen_math_eq7": rank_metrics(obs_delta, {e: FROZEN_PROBE[e]["eq7_uhat_pp"] for e in avail}),
-                "frozen_S_MM_rho0_2": rank_metrics(obs_delta, {e: FROZEN_PROBE[e]["smm_rho0_2"] for e in avail}),
+                "frozen_math_eq7_matchedC": rank_metrics(obs_delta, {e: ckpts[avail[e]]["eq7_uhat_matchedC_pp"] for e in avail}),
+                "frozen_math_eq7_fullC": rank_metrics(obs_delta, {e: FROZEN_PROBE[e]["eq7_uhat_fullC_pp"] for e in avail}),
+                "frozen_S_MM_rho0_2_all5": rank_metrics(obs_delta, {e: FROZEN_PROBE[e]["smm_rho0_2"] for e in avail}),
+                "frozen_S_MM_rho0_2_prospective4_excl_LL": rank_metrics(
+                    {e: obs_delta[e] for e in avail if e != "LL"},
+                    {e: FROZEN_PROBE[e]["smm_rho0_2"] for e in avail if e != "LL"},
+                ),
                 "H_only": rank_metrics(obs_delta, {e: FROZEN_PROBE[e]["H"] for e in avail}),
                 "rho_only": rank_metrics(obs_delta, {e: FROZEN_PROBE[e]["rho"] for e in avail}),
             },
