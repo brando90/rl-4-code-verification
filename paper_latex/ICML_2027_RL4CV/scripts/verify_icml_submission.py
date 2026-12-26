@@ -23,6 +23,7 @@ LEAK_PATTERNS = [
     r"\bmercury[12]\b",
     r"\bsherlock\b",
     r"\bbrando90\b",
+    r"\brl4cv\b",
     r"/Users/",
     r"/lfs/",
     r"/dfs/",

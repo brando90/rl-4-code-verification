@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-23",
+  "benchmark": "veribench@1.3 (D-013 135 val tasks x 16 = 2,160 cells, no DT, test sealed)",
+  "checkpoints": {
+    "B_drgrpo_s2_u48": {
+      "env": "E29C",
+      "cum_train_tokens": 0,
+      "pct_of_C": 100.0,
+      "cells_scored": 2160,
+      "unscored": 0,
+      "strict_successes": 1295,
+      "strict_pass1_pct": 59.95,
+      "strict_ge3_thm_pct": 3.43,
+      "mean_thms_on_strict": 2.0,
+      "pass_at_16_tasks": 106,
+      "truncation_pct": 1.11,
+      "mean_gen_tokens": 1141.0,
+      "vs_gate_u0": {
+        "n_tasks": 135,
+        "n_groups": 100,
+        "delta_pp": 55.51,
+        "ci95_pp": [
+          48.19,
+          62.55
+        ],
+        "perm_p_two_sided": 0.0001
+      }
+    }
+  },
+  "contrasts": {}
+}

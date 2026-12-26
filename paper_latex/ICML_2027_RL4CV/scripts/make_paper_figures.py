@@ -69,38 +69,43 @@ if fc:
     ax1.set_title("(a) Exp 26 Lean cells (A12, $n_{\\mathrm{cell}}{=}104$)")
     ax1.grid(True, alpha=0.22, linewidth=0.5)
 
-    # Right: 5-cell Held-Out Validation Gain U (pp) vs Frozen Math Eq. 7 U_hat (12-25-2026, 10,800 cells, no DT)
-    an5_path = exp26_dir / "results" / "e26_5cell_analysis_12-25-2026.json"
+    # Right: Pooled 5-cell 100% C B200 Held-Out Validation Gain U (pp) vs Frozen Math Eq. 7 U_hat (12-26-2026, 9 full-C runs, 19,440 cells, no DT)
+    an5_path = exp26_dir / "results" / "e26_5cell_analysis_12-26-2026.json"
     if an5_path.exists():
         an5 = json.loads(an5_path.read_text())
-        suite = an5["suite_latest_5cell"]
+        msb = an5["multi_seed_budget_by_env"]
         ckpts = an5["checkpoints"]
-        order = ["LH", "HH", "UNI", "LL", "HL"]
-        xlabels = [r"LH" + "\n" + r"(100\% C)", r"HH" + "\n" + r"(41\% C)", r"UNI" + "\n" + r"(100\% C)", r"LL" + "\n" + r"(100\% C)", r"HL" + "\n" + r"(100\% C)"]
-        obs_d = [suite["observed_delta_vs_gate_pp"][e] for e in order]
-        eq7_d = [ckpts[suite["picked_checkpoints"][e]]["eq7_uhat_matchedC_pp"] for e in order]
-        ci_lo = [obs_d[i] - ckpts[suite["picked_checkpoints"][e]]["vs_gate_u0"]["ci95_pp"][0] for i, e in enumerate(order)]
-        ci_hi = [ckpts[suite["picked_checkpoints"][e]]["vs_gate_u0"]["ci95_pp"][1] - obs_d[i] for i, e in enumerate(order)]
+        order = ["HH", "LH", "UNI", "HL", "LL"]
+        xlabels = [r"HH" + "\n" + r"($n{=}1$)", r"LH" + "\n" + r"($n{=}2$)", r"UNI" + "\n" + r"($n{=}2$)", r"HL" + "\n" + r"($n{=}2$)", r"LL" + "\n" + r"($n{=}2$)"]
+        obs_d = [msb[e]["pooled_vs_gate_u0"]["delta_pp"] for e in order]
+        eq7_d = [msb[e]["eq7_uhat_fullC_pp"] for e in order]
+        ci_lo = [obs_d[i] - msb[e]["pooled_vs_gate_u0"]["ci95_pp"][0] for i, e in enumerate(order)]
+        ci_hi = [msb[e]["pooled_vs_gate_u0"]["ci95_pp"][1] - obs_d[i] for i, e in enumerate(order)]
         x = np.arange(len(order))
         w = 0.36
         ax2.bar(x - w/2, eq7_d, width=w, color="#dddddd", edgecolor="#444444", hatch="///", linewidth=0.6,
-                label=r"Budget-matched Eq. 7 $\hat{U}$ (1/10)")
+                label=r"Frozen Math Eq. 7 $\hat{U}$ (0/10, $\tau{=}-1$)")
         ax2.bar(x + w/2, obs_d, width=w, yerr=[ci_lo, ci_hi], capsize=2.5,
                 color=[colors[e] for e in order], edgecolor="black", linewidth=0.5,
                 error_kw={"elinewidth": 0.9, "ecolor": "#222222"},
-                label=r"Observed val $U$ ($S_{\mathrm{MM}}$ 8/10; 5/6 prosp.)")
+                label=r"B200 100\% $C$ $U$ ($S_{\mathrm{MM}}$/$H$: 10/10, $\tau{=}{+}1$)")
+        # Overlay individual seed outcomes (Delta vs gate 4.44%)
+        for i, e in enumerate(order):
+            s_deltas = [ckpts[n]["vs_gate_u0"]["delta_pp"] for n in msb[e]["seeds"]]
+            ax2.scatter([i + w/2] * len(s_deltas), s_deltas, color="white", edgecolor="black", s=16, zorder=6, linewidth=0.7)
         ax2.axhline(0.0, color="#333333", linewidth=0.7)
-        for i, (ov, ev, hi) in enumerate(zip(obs_d, eq7_d, ci_hi)):
+        for i, (ov, hi) in enumerate(zip(obs_d, ci_hi)):
             if ov >= 0:
-                ax2.text(i + w/2, ov + hi + 1.5, f"{ov:+.1f}", ha="center", va="bottom", fontsize=6.2, fontweight="bold")
+                ax2.text(i + w/2, ov + hi + 1.6, f"{ov:+.1f}", ha="center", va="bottom", fontsize=6.1, fontweight="bold")
             else:
-                ax2.text(i + w/2, ov - ci_lo[i] - 1.5, f"{ov:+.1f}", ha="center", va="top", fontsize=6.2, fontweight="bold")
+                bot_y = min(ov - ci_lo[i], min(ckpts[n]["vs_gate_u0"]["delta_pp"] for n in msb[order[i]]["seeds"]))
+                ax2.text(i + w/2, bot_y - 1.6, f"{ov:+.1f}", ha="center", va="top", fontsize=6.1, fontweight="bold")
         ax2.set_xticks(x)
-        ax2.set_xticklabels(xlabels, fontsize=6.4)
-        ax2.set_ylim(-14, 76)
+        ax2.set_xticklabels(xlabels, fontsize=6.5)
+        ax2.set_ylim(-15, 84)
         ax2.set_ylabel(r"Val $\Delta$pass@1 vs gate (pp)")
-        ax2.set_title(r"(b) Wave-0 val $U$ (+58.7 pp B200) vs. Eq. 7")
-        ax2.legend(frameon=False, loc="upper right", fontsize=5.9)
+        ax2.set_title(r"(b) Identical-B200 100\% $C$ (+56.5 pp) vs. Eq. 7")
+        ax2.legend(frameon=False, loc="upper right", fontsize=5.7)
         ax2.grid(True, axis="y", alpha=0.22, linewidth=0.5)
     else:
         raise FileNotFoundError(f"Missing 5-cell analysis artifact: {an5_path}")
@@ -109,40 +114,56 @@ if fc:
     fig.savefig(fig_dir / "fig_exp26_overview.pdf", bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
 
-# 2. Figure 2: Exp 25 Reward-Channel Collapse Mechanism (2-panel, from RESULTS_rollout_collapse_audit_12-23-2026.md)
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.38), gridspec_kw={"width_ratios": [1.0, 1.15]})
+# 2. Figure 2: Exp 25 Collapse + Exp 29C / Exp 38 Causal Interventions (2-panel)
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.42), gridspec_kw={"width_ratios": [1.22, 1.0]})
 
-# Panel (a): Held-out u48 strict pass@1 across all 7 runs
-labels = [r"A\_s0", r"A\_s1", r"A\_s2", r"B\_s0", r"B\_s1", r"B\_s2", r"B\_s3"]
-val_p1 = [37.34, 54.26, 61.06, 49.86, 50.23, 3.82, 15.65]
-bar_cols = ["#1f77b4", "#1f77b4", "#1f77b4", "#2ca02c", "#2ca02c", "#d62728", "#d62728"]
+# Panel (a): Held-out u48 strict pass@1 across Exp 25 + causal seed-2 rescues (Exp 29C & Exp 38)
+labels = [r"A\_s0", r"A\_s1", r"A\_s2", r"B\_s0", r"B\_s1", r"B\_s2", r"B\_s3", r"DrGRPO" + "\n" + r"B\_s2", r"Gate" + "\n" + r"B\_s2", r"bf16" + "\n" + r"A\_s2"]
+val_p1 = [37.34, 54.26, 61.06, 49.86, 50.23, 3.82, 15.65, 59.95, 7.78, 54.58]
+bar_cols = ["#1f77b4", "#1f77b4", "#1f77b4", "#2ca02c", "#2ca02c", "#d62728", "#d62728", "#9467bd", "#ff7f0e", "#17becf"]
 x = np.arange(len(labels))
-bars = ax1.bar(x, val_p1, color=bar_cols, edgecolor="black", linewidth=0.5, width=0.64)
-ax1.axhline(4.26, color="#666666", linestyle="--", linewidth=0.8, label=r"Start (u0: 4.26\%)")
+ax1.bar(x, val_p1, color=bar_cols, edgecolor="black", linewidth=0.5, width=0.66)
+ax1.axvline(6.5, color="#444444", linestyle=":", linewidth=0.9)
+ax1.axhline(4.26, color="#666666", linestyle="--", linewidth=0.8, label=r"Start u0 (4.26\%)")
+ax1.text(8.0, 67.5, "Causal s2 (29C/38)", ha="center", va="top", fontsize=5.8, fontweight="bold", color="#333333")
 for i, v in enumerate(val_p1):
-    ax1.text(i, v + 1.5, f"{v:.1f}", ha="center", va="bottom", fontsize=6.5, fontweight="bold")
+    ax1.text(i, v + 1.3, f"{v:.1f}", ha="center", va="bottom", fontsize=5.6, fontweight="bold")
 ax1.set_xticks(x)
-ax1.set_xticklabels(labels, fontsize=7.0)
-ax1.set_ylim(0, 72)
+ax1.set_xticklabels(labels, fontsize=5.7)
+ax1.set_ylim(0, 73)
 ax1.set_ylabel(r"Held-out val strict pass@1 (\%)")
-ax1.set_title("(a) Exp 25 u48 outcomes (3A vs. 4B)")
-ax1.legend(frameon=False, loc="upper right")
+ax1.set_title("(a) Exp 25 u48 + causal seed-2 interventions")
+ax1.legend(frameon=False, loc="upper left", fontsize=6.0)
 ax1.grid(True, axis="y", alpha=0.22, linewidth=0.5)
 
-# Panel (b): GRPO Partial-Credit Hijacking (mean_smooth | strict=0 across 16-update blocks)
+# Panel (b): GRPO Partial-Credit Hijacking & Causal Suppression (mean_smooth | strict=0)
+def _weighted_16u_smooth(receipt_rel: str) -> list[float]:
+    rec = json.loads((repo / receipt_rel).read_text())["blocks"]
+    out = []
+    for i in (0, 2, 4):
+        b1, b2 = rec[i], rec[i + 1]
+        f1 = b1["rollouts"] - b1["strict_successes"]
+        f2 = b2["rollouts"] - b2["strict_successes"]
+        out.append((f1 * b1["mean_smooth_given_strict0"] + f2 * b2["mean_smooth_given_strict0"]) / (f1 + f2))
+    return out
+
+drgrpo_sm16 = _weighted_16u_smooth("experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results/e29c_bdrgrpo_s2_full48_receipt.json")
+gated_sm16 = _weighted_16u_smooth("experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results/e29c_bsg_s2_full48_receipt.json")
+
 blocks = ["u1--16", "u17--32", "u33--48"]
 bx = np.arange(len(blocks))
-ax2.plot(bx, [0.0446, 0.0611, 0.0855], "o--", color="#2ca02c", linewidth=1.3, markersize=4.5, label=r"B\_s0 (val 49.9\%)")
-ax2.plot(bx, [0.0426, 0.0652, 0.0658], "s--", color="#98df8a", linewidth=1.3, markersize=4.5, label=r"B\_s1 (val 50.2\%)")
-ax2.plot(bx, [0.0459, 0.0594, 0.0934], "^-", color="#d62728", linewidth=1.8, markersize=5.5, label=r"B\_s2 stall (val 3.8\%, +103\%)")
-ax2.plot(bx, [0.0490, 0.0970, 0.1142], "D-", color="#8c1515", linewidth=1.8, markersize=5.0, label=r"B\_s3 collapse (val 15.7\%, +133\%)")
-ax2.axhline(0.0, color="#1f77b4", linestyle=":", linewidth=1.1, label="Arm A (strict: 0 all-fail grad)")
+ax2.plot(bx, [0.0446, 0.0611, 0.0855], "o--", color="#2ca02c", linewidth=1.1, markersize=4.0, label=r"B\_s0 (49.9\%)")
+ax2.plot(bx, [0.0459, 0.0594, 0.0934], "^-", color="#d62728", linewidth=1.7, markersize=5.2, label=r"B\_s2 Std (3.8\%, +103\%)")
+ax2.plot(bx, [0.0490, 0.0970, 0.1142], "D-", color="#8c1515", linewidth=1.7, markersize=4.8, label=r"B\_s3 Std (15.7\%, +133\%)")
+ax2.plot(bx, drgrpo_sm16, "P-", color="#9467bd", linewidth=1.7, markersize=5.4, label=r"B\_s2 Dr.GRPO (60.0\%)")
+ax2.plot(bx, gated_sm16, "v--", color="#ff7f0e", linewidth=1.4, markersize=4.6, label=r"B\_s2 Gated (7.8\%)")
+ax2.axhline(0.0, color="#1f77b4", linestyle=":", linewidth=1.0, label="Arm A (0 all-fail grad)")
 ax2.set_xticks(bx)
 ax2.set_xticklabels(blocks)
-ax2.set_ylim(-0.006, 0.168)
+ax2.set_ylim(-0.006, 0.172)
 ax2.set_ylabel(r"Mean smooth reward $\mid \mathrm{strict}=0$")
-ax2.set_title("(b) Partial-credit inflation on zero-strict failures")
-ax2.legend(frameon=False, loc="upper left", fontsize=6.3, ncol=1)
+ax2.set_title("(b) All-fail smooth inflation vs. causal fixes")
+ax2.legend(frameon=False, loc="upper left", fontsize=5.6, ncol=1)
 ax2.grid(True, alpha=0.22, linewidth=0.5)
 
 fig.tight_layout(w_pad=1.8)

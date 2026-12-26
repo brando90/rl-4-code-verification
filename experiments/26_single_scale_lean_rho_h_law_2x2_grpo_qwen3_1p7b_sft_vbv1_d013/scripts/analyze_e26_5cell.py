@@ -198,15 +198,28 @@ def main():
     candidates = [
         ("HH_s1_u40", "HH", 7.487135, "mercury2_fp16_seed91", BASE / "evals/HH_s1_u40/rows.jsonl"),
         ("HH_s0_u24", "HH", 8.442600, "mercury2_fp16_seed91", BASE / "evals/HH_s0_u24/rows.jsonl"),
+        ("HH_s1_HALF", "HH", 9.228661, "skampere3_fp16_seed91", BASE / "HH_s1_HALF_rows.jsonl"),
+        ("HH_s1_BUDGET", "HH", 18.416360, "skampere3_fp16_seed91", BASE / "HH_s1_BUDGET_rows.jsonl"),
+        ("HH_s2_HALF", "HH", 9.195520, "skampere3_fp16_seed91", BASE / "HH_s2_HALF_rows.jsonl"),
+        ("HH_s2_BUDGET", "HH", 18.400000, "skampere3_fp16_seed91", BASE / "HH_s2_BUDGET_rows.jsonl"),
         ("LH_s0_HALF_u16", "LH", 9.202323, "mercury2_fp16_seed91", BASE / "evals/LH_s0_HALF_u16/rows.jsonl"),
+        ("LH_s0_HALF", "LH", 9.202323, "skampere3_fp16_seed91", BASE / "LH_s0_HALF_rows.jsonl"),
         ("LH_s0_u40", "LH", 14.230351, "mercury2_fp16_seed91", BASE / "evals/LH_s0_u40/rows.jsonl"),
         ("LH_s0_BUDGET", "LH", 18.419608, "skampere3_fp16_seed91", BASE / "LH_s0_BUDGET_rows.jsonl"),
+        ("LH_s1_HALF", "LH", 9.200000, "skampere3_fp16_seed91", BASE / "LH_s1_HALF_rows.jsonl"),
+        ("LH_s1_BUDGET", "LH", 18.437783, "skampere3_fp16_seed91", BASE / "LH_s1_BUDGET_rows.jsonl"),
         ("UNI_s0_HALF", "UNI", 9.195520, "skampere3_fp16_seed91", BASE / "UNI_s0_HALF_rows.jsonl"),
         ("UNI_s0_BUDGET", "UNI", 18.620000, "skampere3_fp16_seed91", BASE / "UNI_s0_BUDGET_rows.jsonl"),
+        ("UNI_s1_HALF", "UNI", 9.195520, "skampere3_fp16_seed91", BASE / "UNI_s1_HALF_rows.jsonl"),
+        ("UNI_s1_BUDGET", "UNI", 18.500000, "skampere3_fp16_seed91", BASE / "UNI_s1_BUDGET_rows.jsonl"),
         ("HL_s0_HALF", "HL", 9.195520, "skampere3_fp16_seed91", BASE / "HL_s0_HALF_rows.jsonl"),
         ("HL_s0_BUDGET", "HL", 18.690000, "skampere3_fp16_seed91", BASE / "HL_s0_BUDGET_rows.jsonl"),
+        ("HL_s1_HALF", "HL", 9.195520, "skampere3_fp16_seed91", BASE / "HL_s1_HALF_rows.jsonl"),
+        ("HL_s1_BUDGET", "HL", 18.690000, "skampere3_fp16_seed91", BASE / "HL_s1_BUDGET_rows.jsonl"),
         ("LL_s0_HALF", "LL", 9.195520, "skampere3_fp16_seed91", BASE / "LL_s0_HALF_rows.jsonl"),
         ("LL_s0_BUDGET", "LL", 19.290000, "skampere3_fp16_seed91", BASE / "LL_s0_BUDGET_rows.jsonl"),
+        ("LL_s1_HALF", "LL", 9.200000, "skampere3_fp16_seed91", BASE / "LL_s1_HALF_rows.jsonl"),
+        ("LL_s1_BUDGET", "LL", 18.853124, "skampere3_fp16_seed91", BASE / "LL_s1_BUDGET_rows.jsonl"),
     ]
 
     ckpts = {}
@@ -231,17 +244,48 @@ def main():
         info["eq7_error_fullC_pp"] = round(info["vs_gate_u0"]["delta_pp"] - FROZEN_PROBE[env]["eq7_uhat_fullC_pp"], 2)
         ckpts[name] = info
 
-    # Primary 5-cell comparison (latest available per env; 4/5 now 100% C on B200!)
+    # Multi-seed pooled summary per environment at FULL 100% C BUDGET
+    full_budget_by_env = {}
+    for name, info in ckpts.items():
+        if name.endswith("_BUDGET"):
+            full_budget_by_env.setdefault(info["env"], []).append(name)
+
+    pooled_budget_pmaps = {}
+    multi_seed_budget = {}
+    for env in ["HH", "LH", "UNI", "HL", "LL"]:
+        names = sorted(full_budget_by_env.get(env, []))
+        if not names:
+            continue
+        vals_exact = [100.0 * ckpts[n]["strict_successes"] / ckpts[n]["cells_scored"] for n in names]
+        gate_cells = gate_meta.get("cells_scored", gate_meta.get("cells"))
+        deltas_exact = [v - (100.0 * gate_meta["strict_successes"] / gate_cells) for v in vals_exact]
+        # Average per-task scores across available seeds for paired cluster bootstrap vs gate
+        tasks = sorted(set.intersection(*(set(pmaps[n]) for n in names)))
+        pooled_map = {t: float(np.mean([pmaps[n][t] for n in names])) for t in tasks}
+        pooled_budget_pmaps[env] = pooled_map
+        multi_seed_budget[env] = {
+            "seeds": names,
+            "n_seeds": len(names),
+            "per_seed_pass1_pct": {n: ckpts[n]["strict_pass1_pct"] for n in names},
+            "mean_pass1_pct": round(float(np.mean(vals_exact)), 2),
+            "sd_pass1_pp": round(float(np.std(vals_exact, ddof=1)), 2) if len(vals_exact) > 1 else None,
+            "mean_delta_vs_gate_pp": round(float(np.mean(deltas_exact)), 2),
+            "pooled_vs_gate_u0": paired_cluster(pooled_map, gate_map, gmap),
+            "eq7_uhat_fullC_pp": FROZEN_PROBE[env]["eq7_uhat_fullC_pp"],
+            "smm_rho0_2": round(FROZEN_PROBE[env]["smm_rho0_2"], 5),
+        }
+
+    # Primary 5-cell comparison: prefer HH_s1_BUDGET if scored, else HH_s1_u40
     latest_pick = {
-        "HH": "HH_s1_u40",
+        "HH": "HH_s1_BUDGET" if "HH_s1_BUDGET" in pmaps else "HH_s1_u40",
         "LH": "LH_s0_BUDGET",
         "UNI": "UNI_s0_BUDGET",
         "HL": "HL_s0_BUDGET",
         "LL": "LL_s0_BUDGET",
     }
     half_pick = {
-        "HH": "HH_s1_u40",
-        "LH": "LH_s0_HALF_u16",
+        "HH": "HH_s1_HALF" if "HH_s1_HALF" in pmaps else "HH_s1_u40",
+        "LH": "LH_s0_HALF" if "LH_s0_HALF" in pmaps else "LH_s0_HALF_u16",
         "UNI": "UNI_s0_HALF",
         "HL": "HL_s0_HALF",
         "LL": "LL_s0_HALF",
@@ -255,7 +299,6 @@ def main():
         for e1, e2 in combinations(["HH", "LH", "UNI", "HL", "LL"], 2):
             if e1 in avail and e2 in avail:
                 pairs_out[f"{e1}_minus_{e2}"] = paired_cluster(pmaps[avail[e1]], pmaps[avail[e2]], gmap)
-        # L1 spread (max env - min env)
         best_e = max(avail, key=lambda e: obs_abs[e])
         worst_e = min(avail, key=lambda e: obs_abs[e])
         l1 = paired_cluster(pmaps[avail[best_e]], pmaps[avail[worst_e]], gmap)
@@ -281,12 +324,81 @@ def main():
             "all_pairwise_contrasts": pairs_out,
         }
 
+    # Multi-seed pooled 100% C suite (all 5 envs if all have >=1 _BUDGET seed)
+    pooled_suite = None
+    if len(pooled_budget_pmaps) == 5:
+        obs_abs = {e: multi_seed_budget[e]["mean_pass1_pct"] for e in pooled_budget_pmaps}
+        obs_delta = {e: multi_seed_budget[e]["mean_delta_vs_gate_pp"] for e in pooled_budget_pmaps}
+        best_e = max(pooled_budget_pmaps, key=lambda e: obs_abs[e])
+        worst_e = min(pooled_budget_pmaps, key=lambda e: obs_abs[e])
+        l1 = paired_cluster(pooled_budget_pmaps[best_e], pooled_budget_pmaps[worst_e], gmap)
+        l1["best_env"] = f"{best_e} ({multi_seed_budget[best_e]['seeds']})"
+        l1["worst_env"] = f"{worst_e} ({multi_seed_budget[worst_e]['seeds']})"
+        pairs_out = {
+            f"{e1}_minus_{e2}": paired_cluster(pooled_budget_pmaps[e1], pooled_budget_pmaps[e2], gmap)
+            for e1, e2 in combinations(["HH", "LH", "UNI", "HL", "LL"], 2)
+        }
+        # Exact PROTOCOL.md section 5 seed-level permutation F-stat / range test when min_seeds >= 2
+        min_seeds = min(multi_seed_budget[e]["n_seeds"] for e in pooled_budget_pmaps)
+        seed_perm = None
+        if min_seeds >= 2:
+            rng = np.random.default_rng(20261226)
+            envs_ord = ["HH", "LH", "UNI", "HL", "LL"]
+            labels = []
+            vals_all = []
+            for e in envs_ord:
+                for n in multi_seed_budget[e]["seeds"]:
+                    labels.append(e)
+                    vals_all.append(ckpts[n]["strict_pass1_pct"])
+            vals_arr = np.array(vals_all)
+            def range_stat(lbls):
+                means = [vals_arr[[i for i, l in enumerate(lbls) if l == e]].mean() for e in envs_ord]
+                return float(max(means) - min(means))
+            obs_range = range_stat(labels)
+            n_perm = 20000
+            ge = 0
+            lbl_arr = np.array(labels)
+            for _ in range(n_perm):
+                perm = rng.permutation(lbl_arr)
+                if range_stat(perm) >= obs_range - 1e-12:
+                    ge += 1
+            seed_perm = {
+                "min_seeds_per_env": min_seeds,
+                "total_budget_runs": len(vals_all),
+                "observed_range_pp": round(obs_range, 2),
+                "n_permutations": n_perm,
+                "seed_perm_p_one_sided": round((ge + 1) / (n_perm + 1), 5),
+                "protocol_sec5_status": "CONFIRMED" if (ge + 1) / (n_perm + 1) < 0.05 else "NOT_SIGNIFICANT",
+            }
+        pooled_suite = {
+            "n_budget_runs_total": sum(multi_seed_budget[e]["n_seeds"] for e in pooled_budget_pmaps),
+            "min_seeds_per_env": min_seeds,
+            "observed_mean_pass1_pct": obs_abs,
+            "observed_mean_delta_vs_gate_pp": obs_delta,
+            "observed_order_desc": sorted(pooled_budget_pmaps, key=lambda e: -obs_abs[e]),
+            "L1_spread": l1,
+            "seed_level_permutation_test": seed_perm,
+            "L3_rank_tests": {
+                "frozen_math_eq7_fullC": rank_metrics(obs_delta, {e: FROZEN_PROBE[e]["eq7_uhat_fullC_pp"] for e in pooled_budget_pmaps}),
+                "frozen_S_MM_rho0_2_all5": rank_metrics(obs_delta, {e: FROZEN_PROBE[e]["smm_rho0_2"] for e in pooled_budget_pmaps}),
+                "frozen_S_MM_rho0_2_prospective4_excl_LL": rank_metrics(
+                    {e: obs_delta[e] for e in pooled_budget_pmaps if e != "LL"},
+                    {e: FROZEN_PROBE[e]["smm_rho0_2"] for e in pooled_budget_pmaps if e != "LL"},
+                ),
+                "H_only": rank_metrics(obs_delta, {e: FROZEN_PROBE[e]["H"] for e in pooled_budget_pmaps}),
+                "rho_only": rank_metrics(obs_delta, {e: FROZEN_PROBE[e]["rho"] for e in pooled_budget_pmaps}),
+            },
+            "all_pairwise_contrasts": pairs_out,
+        }
+
     out = {
-        "date": "2026-12-25",
+        "date": "2026-12-26",
         "benchmark": "veribench@1.3 (D-013 135 val tasks x 16 = 2,160 cells/ckpt, no DT, 222-task test split strictly sealed)",
         "amendment": "post-probe amended (A12)",
         "gate_u0": gate_meta,
         "checkpoints": ckpts,
+        "multi_seed_budget_by_env": multi_seed_budget,
+        "suite_pooled_fullC_5cell": pooled_suite,
         "suite_latest_5cell": summarize_suite(latest_pick),
         "suite_matched_half_5cell": summarize_suite(half_pick),
     }

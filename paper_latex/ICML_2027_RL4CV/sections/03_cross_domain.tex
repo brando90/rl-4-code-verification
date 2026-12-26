@@ -12,7 +12,7 @@ Experiment & Domain & Pre-registered / verified empirical result & Implication f
 Exp~16 (math 14B) & Math (parent 14B panel, 12 pts, 18 pairs) & Eq.~7 picks \texttt{HL} (rank acc.\ $0.778$, regret $0.287$ pp); highest-$H$ ($0.611$) and fixed-\texttt{HL} ($0.694$) match regret $0.287$; highest-$\rho$ regret $4.423$; uniform $2.717$. & Math decision advantage is matched by simpler pre-RL rules. \\
 Exp~16 toy & Synthetic GINC-HMM \& known MDP & Night~2: tie with baselines ($224/384$ positive); Night~3 MDP: law regret $10.78$ $[9.53, 12.28]$ vs.\ random $4.42$ $[4.21, 4.93]$; Nights~4--5: law beats random on regret ($0.93$ vs.\ $2.22$--$2.23$) but ranks negatively (Spearman $-0.10, -0.21$); next-smaller-scale rule wins ($0.12, 0.14$). & No ranking skill on synthetic MDPs; simpler baseline wins. \\
 Exp~17 (SFT) & Lean SFT data ladder (1.7B--14B) & Budget+scale curve predicts 100\% rung at RMSE $1.372$ pp vs.\ $3.468$ carry-forward ($-60.43\%$); adding $(\rho,H)$ worsens RMSE to $1.790$ pp. & $(\rho,H)$ hurts rather than helps on SFT scaling. \\
-Exp~18c (RG RL) & Reasoning Gym, Qwen3-1.7B, 16 envs $\times$ 3 seeds & Frozen Eq.~7 Spearman $+0.482$ $[-0.03, +0.80]$, top-1 regret $0.209$ vs.\ $0.197$ random; $H$-only reaches $+0.544$ $[+0.09, +0.83]$ (regret $0.081$); length confound $+0.476$ $[-0.07, +0.83]$. & Positive trend but CI includes $0$; no selection skill; $H$-only dominates. \\
+Exp~18c (RG RL) & Reasoning Gym, Qwen3-1.7B, 16 envs $\times$ 3 seeds & Frozen Eq.~7 Spearman $+0.482$ $[-0.03, +0.80]$, top-1 regret $0.209$ vs.\ $0.197$ random; $H$-only reaches $+0.544$ $[+0.09, +0.83]$ (regret $0.081$); post-RL rollout length $+0.476$ $[-0.07, +0.83]$. & Positive trend but CI includes $0$; no selection skill; $H$-only dominates. \\
 Exp~20 (Phase 0) & Lean 539 train tasks (400 groups, 4{,}312 cells) & Explanatory 2PL IRT passes G0 active-group ranking ($\text{AUC}=0.9313$ $[0.9093, 0.9519]$, $p=0.0001$, log-loss gain $+0.1768$), but overpredicts active share ($24.85\%$ vs.\ $13.73\%$, Expected Calibration Error [ECE] $=0.1122$). & Strong pre-RL active-group ranking is feasible, though miscalibrated. \\
 \bottomrule
 \end{tabular}
@@ -52,7 +52,7 @@ Motivated by this regime separation (RG $\rho \ge 131.6$, Math 14B $\rho \in [2.
 \begin{equation}\label{eq:mm_gate}
 S_{\mathrm{MM}}(\rho, H; \rho_0{=}2) = \frac{\rho}{\rho + \rho_0}\, H.
 \end{equation}
-With no fitted coefficients, $S_{\mathrm{MM}}$ ties parameter-free $H$-only across all three empirical domains (RG marginal $+0.5441$, $p{=}0.0326$, 10-way $p_{\mathrm{Holm}}{=}0.326$, regret $0.0814$ vs.\ Eq.~7 $0.2087$; Math 14B regret $0.287$ pp, trailing Eq.~7 on pair acc.\ $0.611$ vs.\ $0.778$; and $2.24{\times}$ lower Math+RG per-budget normalized regret than Eq.~7, $0.1016$ vs.\ $0.2275$, random $0.4357$; \cref{app:e37}).
+With no fitted coefficients, $S_{\mathrm{MM}}$ (\cref{eq:mm_gate}) ties parameter-free $H$-only across all three empirical domains (RG marginal $+0.5441$, $p{=}0.0326$, 10-way $p_{\mathrm{Holm}}{=}0.326$, regret $0.0814$ vs.\ Eq.~7 $0.2087$; Math 14B regret $0.287$ pp, trailing Eq.~7 on pair acc.\ $0.611$ vs.\ $0.778$; and $2.24{\times}$ lower Math+RG per-budget normalized regret than Eq.~7, $0.1016$ vs.\ $0.2275$, random $0.4357$; \cref{app:e37}).
 We note an important sensitivity boundary: while $S_{\mathrm{MM}}$ is constant over $\rho_0\in[0.1,2.0]$ and preserves the Exp~26 order (\texttt{HH} $>$ \texttt{LH} $>$ \texttt{UNI} $>$ \texttt{HL} $>$ \texttt{LL}; SHA-256 \texttt{6db04ab2}) through $\rho_0{=}100$, $\rho_0{=}2$ sits just below Math 14B's exact \texttt{HL}-vs-\texttt{HH} crossover $\rho_0^*{=}2.487$, above which Math 14B regret jumps $15.4{\times}$ to $4.423$ pp (\cref{app:e34}).
 % SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: `sha256`: `6db04ab2808b83941a7f6a40d1212dc65660def7d7f7dc25165e6531a371deeb`
 % SRC: experiments/31_cross_domain_utility_law_and_starvation_boundary_start_23Dec2026/results.md :: | **`S_MM(rho, H; rho0=2)` (0 params)** | `0.6111` | **`0.287`** |
@@ -67,8 +67,8 @@ And on our 4-scale Lean SFT data ladder (Exp~17; predicting the held-out 100\% r
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.73\textwidth]{figures/fig_cross_family_and_rg.pdf}
-\caption{\textbf{(a)} Cross-family matched Lean SFT scaling on VeriBench validation (135 tasks $\times 8$, no DT, 95\% task bootstrap CIs; Exp~08 v26/v28; Gemma-3 1B/4B active). \textbf{(b)} Collider-free Reasoning Gym pre-RL probe-length audit (16 envs, 48 runs; Exps~18c, 31, 34): controlling pre-RL length collapses frozen Eq.~7 to zero ($+0.06, p{=}0.848$), leaves $H$/$S_{\mathrm{MM}}$ positive ($+0.61$ $[+0.11, +0.87]$, $p_{\mathrm{raw}}{=}0.017$, 8-way $p_{\mathrm{Holm}}{=}0.117$ NS), and leaves $\rho$-only non-significant ($+0.42, p{=}0.112$).}
+\includegraphics[width=0.70\textwidth]{figures/fig_cross_family_and_rg.pdf}
+\caption{\textbf{(a)} Cross-family Lean SFT scaling on VeriBench val (135 tasks $\times 8$, no DT, 95\% task CIs; Exp~08 v26/v28). \textbf{(b)} Collider-free RG pre-RL length audit (16 envs, 48 runs; Exps~18c, 31, 34): controlling pre-RL length collapses frozen Eq.~7 to zero ($+0.06, p{=}0.848$) while $H$/$S_{\mathrm{MM}}$ stays positive ($+0.61$ $[+0.11, +0.87]$, $p_{\mathrm{raw}}{=}0.017$, 8-way $p_{\mathrm{Holm}}{=}0.117$ NS).}
 \label{fig:crossfam}
 \end{figure*}
 
@@ -78,6 +78,6 @@ Pooled over 3 seeds each (no DT, 135 validation tasks $\times 8$), Llama-3.2-1B 
 % SRC: experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v28_llama32_family/results.md :: Llama-3.2-1B reaches 2.96% validation pass@1 (no DT, 3 seeds, SD 0.52 pts) and Llama-3.2-3B reaches 7.35% (3 seeds, SD 0.89 pts); 3B beats 1B by +4.38 pts pass@1 (CI [2.62, 6.42]).
 % SRC: experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v28_llama32_family/results.md :: | Qwen3-1.7B-Base pooled (3 seeds, V26/expt_v16) | 163 / 3240 | 5.03% [2.87, 7.56] | n/a |
 % SRC: experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v28_llama32_family/results.md :: | Qwen3-4B-Base pooled (2 seeds, V26) | 191 / 2160 | 8.84% [5.69, 12.45] | n/a |
-A third family replicate (Gemma-3 1B/4B \citep{gemma3}, 3 seeds, 61 cluster jobs) passed 17{,}221-token smokes, finished its first 1B seed, and continues under a frozen forecast (\cref{app:gemma}).
+A third-family Gemma-3 replicate \citep{gemma3} is deferred to \cref{app:gemma}.
 Separately, Exp~20 Phase~0 ($4{,}312$ scored train rollouts, $4.43\%$ strict) shows 2PL IRT \citep{birnbaum1968irt} ranks active GRPO prompts ($\text{AUC}=0.9313$ $[0.9093, 0.9519]$, $p=0.0001$) but overpredicts active share ($24.85\%$ vs.\ $13.73\%$, $\text{ECE}=0.1122$).
 % SRC: experiments/20_irt_ability_matched_prompt_selection_grpo_strict_vs_smooth_qwen3_1p7b_sft_vbv1_d013/results.md :: Predicted active share is **0.2485 [0.2273, 0.2694]**, versus observed **0.1373 [0.1068, 0.1691]**
