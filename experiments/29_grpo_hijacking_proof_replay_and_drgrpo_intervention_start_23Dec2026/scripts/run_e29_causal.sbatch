@@ -24,6 +24,8 @@ MODEL=$E25/ckpt_fp16
 RUNS=$E29/runs/$TAG
 CACHE=$E29/cache/$TAG
 mkdir -p "$RUNS" "$E29/logs" "$CACHE"/{flashinfer,vllm,triton,hf}
+# AT-4476: node-local Lean/Mathlib copy; Lustre mmap page faults (layout refresh) starve 32 concurrent scorers
+bash "$G/bin/stage_lean_local.sh" || echo "WARN: stage_lean_local failed; scoring uses the scratch copy"
 
 for k in $(env | cut -d= -f1 | grep -E 'API_KEY|AUTH_TOKEN|ACCESS_TOKEN|BEARER_TOKEN|OAUTH_TOKEN' || true); do unset "$k"; done
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
