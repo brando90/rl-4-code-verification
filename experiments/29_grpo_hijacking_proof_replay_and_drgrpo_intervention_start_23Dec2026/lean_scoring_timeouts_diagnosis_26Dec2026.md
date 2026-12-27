@@ -18,3 +18,10 @@
 ## Rerun
 - Cancelled `57127319` (`B_drgrpo_s3`) and `57127322` (`B_strict_gated_s3`) at 11:57 (before the next `state_latest` write; both `state_latest` = `u24`) and resubmitted `57151247` / `57151248` (`-t 2-00:00:00`, resume from `state_latest` = `u24`, same sampler RNG so the same batches as the first attempt).
 - Not rewound further than `u24`: `ckpt_u008/u016` hold weights only (optimizer state exists only for `state_latest`). `u23–u24` of drgrpo (63 and 30 of 128 unresolved) and `u17–u24` of stgate had reduced group counts; treat them as partly measured. Log lines after `u24` of the cancelled attempts stay in `log.jsonl` / `rollouts.jsonl` (backups `*.bak_AT4476_before_resubmit`) and are superseded by the resumed lines (same convention as the earlier resume).
+
+## Verification of the fix on the resumed runs (12-26-2026 16:08 PST)
+- `B_strict_gated_s3` (`57151248`, node `sh04-11n10`, started 12:47, log line 1: `staged /tmp/rl4cv_lean_local on sh04-11n10`): resumed from `u24`, now at `u41` (`ckpt_u032`, `ckpt_u040` written). Per-update `score_seconds` / `unresolved` from `B_s3/log.jsonl` (resumed lines, last of each update number):
+  - `u25`: 1,571 s, 1 unresolved (first update after resume: slower than the rest, but it scored; the cancelled attempt had 2,766 s and 94 unresolved on the same update). The reason it was slower is not determined (a cold node-local page cache is the likely one, not measured).
+  - `u26–u41`: 118–166 s each, 0–2 unresolved (14 of 16 updates have 0 or 1), active groups 2–8, `trained_sequences` 32–48. Updates take ~460–840 s in total.
+  - No process in state `D` on the node at 16:08 (`ps` count 0), node load ~20.
+- `B_drgrpo_s3` (`57151247`) is still PENDING (Slurm start estimate 22:27 PST, priority 282118); it is not verified yet. Not resubmitted.
