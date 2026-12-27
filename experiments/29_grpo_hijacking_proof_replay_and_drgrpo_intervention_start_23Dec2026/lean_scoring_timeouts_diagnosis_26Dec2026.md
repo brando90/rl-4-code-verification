@@ -27,7 +27,7 @@
 - `B_drgrpo_s3` (`57151247`) is still PENDING (Slurm start estimate 22:27 PST, priority 282118); it is not verified yet. Not resubmitted.
 
 ## Final state of `B_strict_gated_s3` (`57151248`, 12-26-2026 17:18 PST)
-- Finished the planned run: `COMPLETED`, exit `0:0`, `04:30:34` on `sh04-11n10` (ended 17:17:43; `--updates 48` in `run_e29_causal.sbatch`). Not early: `u48` is in `log.jsonl`, `ckpt_u048` and `RUN_DONE` exist, the log ends `END B_strict_gated_s3 rc=0`, and `GATE {"updates": 56, "max_gate_share": 0.000845, "pass": true}` (the 56 counts all gate-checked lines, incl. the cancelled attempt's `u25–u32` re-run lines).
+- Finished the planned run: `COMPLETED`, exit `0:0`, `04:30:34` on `sh04-11n10` (ended 17:17:43; `--updates 48` in `run_e29_causal.sbatch`). Not early: `u48` is in `log.jsonl`, `ckpt_u048` and `RUN_DONE` exist, the log ends `END B_strict_gated_s3 rc=0`, and `GATE {"updates": 56, "max_gate_share": 0.000845, "pass": true}` (56 = log lines; 48 distinct updates, 8 repeated by the resume).
 - The memory/CPU stats are not a failure sign: no OOM, `MaxRSS` ~96 GB is the batch step's peak (request 96 G) and the job exited cleanly; low CPU efficiency (14%) is the generate + Lean-scoring wait pattern.
 - Updates with unresolved rollouts (`unresolved > 0`, last log line per update, `u1–u48`): 29 of 48 updates, 977 of 6,144 rollouts (15.9%); unresolved rollouts are unmeasured, not reward 0.
   - `u1–u25` (Lustre-stall era, before the node-local fix): 22 updates affected; 14 of them with >= 30 of 128 unresolved (`u3, 5, 6, 8, 9, 13, 14, 16, 17, 18, 19, 20, 23, 24`; `u14, 16, 17, 18, 20` have 93-94); `u19` had 0 active groups (no training).
