@@ -1,6 +1,6 @@
 # ICML 2027 Source Check: Every `% SRC:` Comment Verified Against the Repo
 
-153 SRC comments, 153 found, 0 missing.
+155 SRC comments, 155 found, 0 missing.
 
 | TeX location | Source | Status | Needle |
 |---|---|---|---|
@@ -9,7 +9,8 @@
 | `body.tex:10` | `experiments/38_bf16_vs_fp16_downstream_rlvr_causal_impact_start_25Dec2026/results.md#L18` | OK | `**`1,179 / 2,160 = 54.58%`**` |
 | `body.tex:11` | `experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md#L64` | OK | `**`59.95%`** (`1,295/2,160`)` |
 | `body.tex:12` | `experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md#L65` | OK | `**`7.78%`** (`168/2,160`)` |
-| `body.tex:13` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-26-2026.md#L32` | OK | `**`+56.53 pp [+48.18, +64.73]` (`p = 0.0001`, task-cluster CI` |
+| `body.tex:13` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L32` | OK | `**`+57.19 pp [+49.28, +64.82]` (`p = 0.0001`, task-cluster CI)**` |
+| `body.tex:14` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L50` | OK | `**`26,192 / 26,193` (`99.9962%`, `1` fail)** unique unseen hidden behavioral tests ac` |
 | `sections/01_intro.tex:5` | `docs/PLAN.md#L36` | OK | `Choosing the environment moves held-out utility by up to 11.4 points (4B).` |
 | `sections/01_intro.tex:8` | `docs/PLAN.md#L38` | OK | `The revised model was frozen and scored on 14B: RMSE 2.29, rank accuracy 77.8%, regre` |
 | `sections/01_intro.tex:12` | `docs/PLAN.md#L37` | OK | `The first 8B forecast failed: it picked the best cell 0 of 3 times` |
@@ -40,7 +41,7 @@
 | `sections/02_method.tex:58` | `experiments/20_irt_ability_matched_prompt_selection_grpo_strict_vs_smooth_qwen3_1p7b_sft_vbv1_d013/results.md#L16` | OK | `Update 2 has **22,654/864,717 = 2.61982%** mismatched token positions` |
 | `sections/02_method.tex:60` | `experiments/24_exp20_smoke_8update_fp16_qwen3_1p7b_sft/README.md#L27` | OK | `Gate value (max over updates) 0.0783%, 12.8x under 1%.` |
 | `sections/02_method.tex:61` | `experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md#L27` | OK | `all 7 runs `<= 0.384%`, well under the `1%` limit` |
-| `sections/02_method.tex:62` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-26-2026.md#L39` | OK | `**`max_gate_share <= 0.1630%`** (`UNI_s1` `0.1630%`` |
+| `sections/02_method.tex:62` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L45` | OK | `**`max_gate_share <= 0.1630%`** (`UNI_s1` `0.1630%`` |
 | `sections/02_method.tex:69` | `experiments/32_cross_family_bf16_fp16_logprob_mismatch_matrix_start_23Dec2026/results.md#L4` | OK | `**`453,243` exact audited completion tokens**` |
 | `sections/02_method.tex:70` | `experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md#L74` | OK | `yields **$W = 28.0$, $p = 0.00781$**, with geometric-mean mismatch reduction **`112.2` |
 | `sections/02_method.tex:71` | `experiments/35_bf16_fp16_fp32_root_cause_ablation_start_23Dec2026/results.md#L29` | OK | `**`9.81%–14.81%`**` |
@@ -98,62 +99,63 @@
 | `sections/04_reward_collapse.tex:52` | `experiments/30_goodhart_substance_and_hidden_behavioral_tests_audit_start_23Dec2026/results.md#L55` | OK | `/ **`gate_u0` (Before RL)** / `1,080` / `4.44%` (`48`) / `38 / 38` (`100%`) / `8 / 8`` |
 | `sections/04_reward_collapse.tex:53` | `experiments/30_goodhart_substance_and_hidden_behavioral_tests_audit_start_23Dec2026/results.md#L68` | OK | `/ **`A_s0`** (rich proofs) / `1,613` / `6,565` / `99.74%` / **`91.65%`** / **`100.00%` |
 | `sections/04_reward_collapse.tex:54` | `experiments/30_goodhart_substance_and_hidden_behavioral_tests_audit_start_23Dec2026/results.md#L70` | OK | `/ **`A_s2`** (surface-compressed) / `2,638` / `3,555` / `100.00%` / **`22.39%`** / **` |
-| `sections/04_reward_collapse.tex:55` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-26-2026.md#L42` | OK | `**`55.93%`** end-to-end hidden pass` |
+| `sections/04_reward_collapse.tex:55` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L50` | OK | `**`26,192 / 26,193` (`99.9962%`, `1` fail)** unique unseen hidden behavioral tests ac` |
 | `sections/04_reward_collapse.tex:56` | `experiments/33_theorem_richness_floor_causal_grpo_start_23Dec2026/results.md#L19` | OK | ``max_gate = 0.1098%`` |
 | `sections/04_reward_collapse.tex:80` | `experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md#L22` | OK | `/ `B_s2` / `3.82%` /` |
 | `sections/04_reward_collapse.tex:81` | `experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md#L23` | OK | `/ `B_s3` / `15.65%` /` |
 | `sections/05_lean_2x2.tex:4` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md#L3` | OK | `**Locked:** 12-13-2026 (Sun 13 Dec 2026), v2 after design QA` |
 | `sections/05_lean_2x2.tex:8` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/STATUS.md#L36` | OK | `**48/1,080 = 4.44% strict pass@1**, inside the pre-registered 37-69 band` |
 | `sections/05_lean_2x2.tex:9` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/AMENDMENTS.md#L36` | OK | `Over the 3 probes only 93 of 539 train tasks (17.3%) are ever mixed` |
-| `sections/05_lean_2x2.tex:25` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/AMENDMENTS.md#L70` | OK | `Eq. 7 frozen 14B Û ranking: LL > HL > UNI > LH > HH` |
-| `sections/05_lean_2x2.tex:50` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-26-2026.md#L20` | OK | `**`60.28%`** (`n=1`)` |
-| `sections/05_lean_2x2.tex:51` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-26-2026.md#L21` | OK | `**`59.31%`** (**SD `0.72 pp`**, `n=2`)` |
-| `sections/05_lean_2x2.tex:52` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-26-2026.md#L22` | OK | `**`34.65%`** (**SD `41.02 pp`**, `n=2`, **bistable**)` |
-| `sections/05_lean_2x2.tex:53` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-26-2026.md#L23` | OK | `**`4.19%`** (SD `4.35 pp`, `n=2`)` |
-| `sections/05_lean_2x2.tex:54` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-26-2026.md#L24` | OK | `**`3.75%`** (**SD `0.92 pp`**, `n=2`)` |
-| `sections/05_lean_2x2.tex:63` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-26-2026.md#L33` | OK | `**`0 / 10` (`0.0%`, $\tau = -1.00$, $\rho_s = -1.00$, $r = -0.9311$)**` |
-| `sections/05_lean_2x2.tex:64` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-26-2026.md#L34` | OK | `**`10 / 10` (`100.0%`, $\tau = +1.00$, $\rho_s = +1.00$, $r = +0.9078$ / $+0.9197$)**` |
-| `sections/05_lean_2x2.tex:65` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-26-2026.md#L42` | OK | `**`1,760 / 1,760` (`100.0%`, `0` fail)** unseen gold behavioral tests pass (**`55.93%` |
-| `sections/05_lean_2x2.tex:69` | `experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/results.md#L11` | OK | `**`108 / 1,080 = 10.00%` strict pass@1** (`31 / 135` pass@8 tasks, `no DT`, `veribenc` |
-| `sections/05_lean_2x2.tex:70` | `experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/results.md#L12` | OK | ``410 / 4,312 = 9.51%`` |
-| `sections/05_lean_2x2.tex:71` | `experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/results.md#L13` | OK | ``428 / 4,312 = 9.93%`` |
-| `sections/05_lean_2x2.tex:72` | `experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/results.md#L14` | OK | ``433 / 4,312 = 10.04%`` |
+| `sections/05_lean_2x2.tex:24` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/AMENDMENTS.md#L70` | OK | `Eq. 7 frozen 14B Û ranking: LL > HL > UNI > LH > HH` |
+| `sections/05_lean_2x2.tex:50` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L19` | OK | `**`60.79%`** (**SD `2.62 pp`**, `n=3`)` |
+| `sections/05_lean_2x2.tex:51` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L20` | OK | `**`47.55%`** (SD `18.01 pp`, `n=2`)` |
+| `sections/05_lean_2x2.tex:52` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L21` | OK | `**`34.65%`** (SD `41.02 pp`, `n=2`, **bistable**)` |
+| `sections/05_lean_2x2.tex:53` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L22` | OK | `**`3.83%`** (**SD `0.66 pp`**, `n=3`)` |
+| `sections/05_lean_2x2.tex:54` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L23` | OK | `**`3.60%`** (SD `3.25 pp`, `n=3`)` |
+| `sections/05_lean_2x2.tex:63` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L33` | OK | `**`F = 7.457`, parametric `p = 0.0083`, exact run-level permutation `p_F = 0.0099`**` |
+| `sections/05_lean_2x2.tex:64` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L40` | OK | `**`2 / 10` (`20.0%`, $\tau = -0.60$, $\rho_s = -0.80$, $r = -0.9151$)**` |
+| `sections/05_lean_2x2.tex:65` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L40` | OK | `**`8 / 10` (`80.0%`, $\tau = +0.60$, $\rho_s = +0.80$, $r = +0.8216$ / $+0.8049$)**` |
+| `sections/05_lean_2x2.tex:66` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L49` | OK | `**`+51.73 pp` (`19.2×`)** hidden end-to-end spread` |
+| `sections/05_lean_2x2.tex:70` | `experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/results.md#L11` | OK | `**`108 / 1,080 = 10.00%` strict pass@1** (`31 / 135` pass@8 tasks, `no DT`, `veribenc` |
+| `sections/05_lean_2x2.tex:71` | `experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/results.md#L12` | OK | ``410 / 4,312 = 9.51%`` |
+| `sections/05_lean_2x2.tex:72` | `experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/results.md#L13` | OK | ``428 / 4,312 = 9.93%`` |
+| `sections/05_lean_2x2.tex:73` | `experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/results.md#L14` | OK | ``433 / 4,312 = 10.04%`` |
 | `sections/06_related_limits.tex:5` | `docs/PLAN.md#L39` | OK | `Leave-one-scale-out (LOSO) RMSE 2.09.` |
 | `sections/06_related_limits.tex:8` | `docs/DATASETS.md#L19` | OK | `**Do not use.** It is derived from HumanEval, which overlaps VeriBench's `humaneval_s` |
 | `sections/A_appendix.tex:7` | `experiments/24_exp20_smoke_8update_fp16_qwen3_1p7b_sft/README.md#L18` | OK | `/ 1 / 857,536 / 18 / 538 / 0.0648% / 0.00053 / 0.230 / pass /` |
 | `sections/A_appendix.tex:8` | `experiments/24_exp20_smoke_8update_fp16_qwen3_1p7b_sft/README.md#L25` | OK | `/ 8 / 685,342 / 22 / 488 / 0.0744% / 0.00060 / 0.260 / pass /` |
 | `sections/A_appendix.tex:35` | `experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md#L23` | OK | `/ `B_s3` / `15.65%` / `6.15%` / `0.1008` / `15.82%` / `0.2061` / `4.98%` / `0.1420` /` |
-| `sections/A_appendix.tex:93` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-26-2026.md#L41` | OK | `**`1,675 / 1,675` (`100.0%`, `0` fail)** unseen gold behavioral tests pass (**`50.74%` |
-| `sections/A_appendix.tex:94` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-26-2026.md#L42` | OK | `**`1,760 / 1,760` (`100.0%`, `0` fail)** unseen gold behavioral tests pass (**`55.93%` |
-| `sections/A_appendix.tex:95` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-26-2026.md#L43` | OK | `**`170 / 170` (`100.0%`, `0` fail)** unseen gold behavioral tests pass (`4.07%` e2e h` |
-| `sections/A_appendix.tex:106` | `experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md#L64` | OK | `**`59.95%`** (`1,295/2,160`)` |
-| `sections/A_appendix.tex:107` | `experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md#L65` | OK | `**`7.78%`** (`168/2,160`)` |
-| `sections/A_appendix.tex:108` | `experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md#L70` | OK | ``u9–15: 16.85%`` |
-| `sections/A_appendix.tex:126` | `experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md#L41` | OK | `/ `B_s0` / Smooth (escaped) / `49.86%` / `63.01%` (`1.703×`) / **`2.19%` (`0.022×`)**` |
-| `sections/A_appendix.tex:127` | `experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md#L42` | OK | `/ `B_s1` / Smooth (escaped) / `50.23%` / `56.19%` (`1.283×`) / **`1.12%` (`0.011×`)**` |
-| `sections/A_appendix.tex:149` | `experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md#L39` | OK | `/ **`q_mixed_empirical`** / `+0.5235` / `[+0.0539, +0.8095]` / `0.0421` / `0.3368` / ` |
-| `sections/A_appendix.tex:150` | `experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md#L38` | OK | `/ **`H_only`** *(identical ranks)* / **`+0.5441`** / `[+0.0876, +0.8321]` / **`0.0326` |
-| `sections/A_appendix.tex:151` | `experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md#L40` | OK | `/ `eq7_frozen` (Math 14B) / `+0.4824` / `[-0.0269, +0.8036]` / `0.0554` / `0.3877` / ` |
-| `sections/A_appendix.tex:160` | `experiments/33_theorem_richness_floor_causal_grpo_start_23Dec2026/results.md#L19` | OK | ``max_gate = 0.1098%`` |
-| `sections/A_appendix.tex:183` | `experiments/30_goodhart_substance_and_hidden_behavioral_tests_audit_start_23Dec2026/results.md#L69` | OK | `/ **`A_s1`** (one-liner tactic) / `2,344` / `6,874` / `100.00%` / `36.63%` / `94.62%`` |
-| `sections/A_appendix.tex:184` | `experiments/30_goodhart_substance_and_hidden_behavioral_tests_audit_start_23Dec2026/results.md#L72` | OK | `/ **`B_s1`** (rich proofs) / `2,170` / `6,509` / `98.48%` / **`77.92%`** / **`100.00%` |
-| `sections/A_appendix.tex:209` | `experiments/32_cross_family_bf16_fp16_logprob_mismatch_matrix_start_23Dec2026/results.md#L17` | OK | `/ `Qwen3-1.7B` / Qwen3 / 1.7B / **`9.1370%`** / `18` / `1.1470` / **`0.1556%`** / `2`` |
-| `sections/A_appendix.tex:210` | `experiments/32_cross_family_bf16_fp16_logprob_mismatch_matrix_start_23Dec2026/results.md#L18` | OK | `/ `Qwen3-4B-Base` / Qwen3 / 4.0B / **`7.6452%`** / `11` / `0.6455` / **`0.0717%`** / ` |
-| `sections/A_appendix.tex:233` | `experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md#L63` | OK | `/ `B_s2` (**`3.82%`**, stalled) / **`84.68%`** / **`9.15%`** / **`87.27%`** / **`11.4` |
-| `sections/A_appendix.tex:234` | `experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md#L64` | OK | `/ `B_s3` (**`15.65%`**, collapsed) / **`77.98%`** / **`4.87%`** / **`67.23%`** / **`3` |
-| `sections/A_appendix.tex:242` | `experiments/38_bf16_vs_fp16_downstream_rlvr_causal_impact_start_25Dec2026/results.md#L16` | OK | `**`48 / 48` updates (`100.0%`)**, peaking at **`3.8855%`**` |
-| `sections/A_appendix.tex:243` | `experiments/38_bf16_vs_fp16_downstream_rlvr_causal_impact_start_25Dec2026/results.md#L18` | OK | `**`1,179 / 2,160 = 54.58%`**` |
-| `sections/A_appendix.tex:244` | `experiments/38_bf16_vs_fp16_downstream_rlvr_causal_impact_start_25Dec2026/results.md#L20` | OK | `**`1,553 / 1,553` (`100.0%`, `0` failures)**` |
-| `sections/A_appendix.tex:261` | `experiments/35_bf16_fp16_fp32_root_cause_ablation_start_23Dec2026/results.md#L12` | OK | `/ `Qwen3-1.7B` (`16,384`) / `8.6426%` / `9.0149%` / `9.4482%` / **`9.3994%`** / **`6.` |
-| `sections/A_appendix.tex:262` | `experiments/35_bf16_fp16_fp32_root_cause_ablation_start_23Dec2026/results.md#L13` | OK | `/ `Llama-3.2-3B-Inst` (`16,384`) / `9.7595%` / `9.8450%` / `9.9731%` / **`9.7900%`** ` |
-| `sections/A_appendix.tex:263` | `experiments/35_bf16_fp16_fp32_root_cause_ablation_start_23Dec2026/results.md#L14` | OK | `/ `SmolLM3-3B` (`15,916–16,265`) / `14.2875%` / `13.9379%` / `14.6959%` / **`14.8907%` |
-| `sections/A_appendix.tex:290` | `experiments/36_grpo_estimator_eps_and_batchstd_ablation_start_23Dec2026/results.md#L21` | OK | `/ **`Std-GRPO (eps=1e-4, trl default)`** / `62.12%` / `55.53%` / **`87.23%`** (`6.83×` |
-| `sections/A_appendix.tex:291` | `experiments/36_grpo_estimator_eps_and_batchstd_ablation_start_23Dec2026/results.md#L25` | OK | `/ `Group-Centered Batch-Std` / `5.42%` / `5.72%` / `29.31%` (`0.41×`) / `18.13%` (`0.` |
-| `sections/A_appendix.tex:292` | `experiments/36_grpo_estimator_eps_and_batchstd_ablation_start_23Dec2026/results.md#L26` | OK | `/ **`Dr.GRPO` (unnormalized)** / **`2.19%`** / **`1.12%`** / **`14.03%`** (`0.16×`) /` |
-| `sections/A_appendix.tex:319` | `experiments/37_meta_evaluation_power_and_split_integrity_start_23Dec2026/results.md#L12` | OK | `/ **`S_MM(rho, H; rho0=2)`** *(unfitted, fixed $\rho_0=2$)* / **0** / **`0.0422`** (`` |
-| `sections/A_appendix.tex:320` | `experiments/37_meta_evaluation_power_and_split_integrity_start_23Dec2026/results.md#L27` | OK | `/ **`3 vs 4` (Exp 25)** / `35` / `0.02857` / `0.05714` / **`7.28%`** / **`0.00%`** / ` |
-| `sections/A_appendix.tex:321` | `experiments/37_meta_evaluation_power_and_split_integrity_start_23Dec2026/results.md#L40` | OK | `/ **`0.0` (Null Type-I check)** / **`5.17%`** / **`5.15%`** / `24.34%` / `11.33%` /` |
-| `sections/A_appendix.tex:322` | `experiments/37_meta_evaluation_power_and_split_integrity_start_23Dec2026/results.md#L43` | OK | `/ **`20.0`** / **`36.65%`** / **`38.15%`** / **`94.92%`** / **`83.03%`** /` |
-| `sections/A_appendix.tex:329` | `experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v28_llama32_family/PROTOCOL.md#L89` | OK | ``gemma-3-1b-pt` pooled validation pass@1 (no DT): `[0.2%, 3.5%]`` |
-| `sections/A_appendix.tex:331` | `experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/PROTOCOL.md#L31` | OK | `Uniform-pool `ρ_4B > ρ_1.7B` (`> 9.99`) and `H_4B > H_1.7B` (`> 0.135`).` |
-| `sections/A_appendix.tex:332` | `experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/results.md#L14` | OK | ``433 / 4,312 = 10.04%`` |
+| `sections/A_appendix.tex:99` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L47` | OK | `**`13,236 / 13,237` (`99.9924%`, `1` genuine fail)** unseen gold-reference behavioral` |
+| `sections/A_appendix.tex:100` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L49` | OK | `**`57.78%`** (`156/270`) end-to-end hidden pass` |
+| `sections/A_appendix.tex:101` | `experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-27-2026.md#L49` | OK | ``LH_s2_BUDGET` (`57.04%`, `154/270`, `1,804/1,804`, `100%`)` |
+| `sections/A_appendix.tex:112` | `experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md#L64` | OK | `**`59.95%`** (`1,295/2,160`)` |
+| `sections/A_appendix.tex:113` | `experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md#L65` | OK | `**`7.78%`** (`168/2,160`)` |
+| `sections/A_appendix.tex:114` | `experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md#L72` | OK | ``B_drgrpo_s3` (`57151247`): `u48 mean_strict = 50.78%`` |
+| `sections/A_appendix.tex:132` | `experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md#L41` | OK | `/ `B_s0` / Smooth (escaped) / `49.86%` / `63.01%` (`1.703×`) / **`2.19%` (`0.022×`)**` |
+| `sections/A_appendix.tex:133` | `experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md#L42` | OK | `/ `B_s1` / Smooth (escaped) / `50.23%` / `56.19%` (`1.283×`) / **`1.12%` (`0.011×`)**` |
+| `sections/A_appendix.tex:155` | `experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md#L39` | OK | `/ **`q_mixed_empirical`** / `+0.5235` / `[+0.0539, +0.8095]` / `0.0421` / `0.3368` / ` |
+| `sections/A_appendix.tex:156` | `experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md#L38` | OK | `/ **`H_only`** *(identical ranks)* / **`+0.5441`** / `[+0.0876, +0.8321]` / **`0.0326` |
+| `sections/A_appendix.tex:157` | `experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md#L40` | OK | `/ `eq7_frozen` (Math 14B) / `+0.4824` / `[-0.0269, +0.8036]` / `0.0554` / `0.3877` / ` |
+| `sections/A_appendix.tex:166` | `experiments/33_theorem_richness_floor_causal_grpo_start_23Dec2026/results.md#L19` | OK | ``max_gate = 0.1098%`` |
+| `sections/A_appendix.tex:189` | `experiments/30_goodhart_substance_and_hidden_behavioral_tests_audit_start_23Dec2026/results.md#L69` | OK | `/ **`A_s1`** (one-liner tactic) / `2,344` / `6,874` / `100.00%` / `36.63%` / `94.62%`` |
+| `sections/A_appendix.tex:190` | `experiments/30_goodhart_substance_and_hidden_behavioral_tests_audit_start_23Dec2026/results.md#L72` | OK | `/ **`B_s1`** (rich proofs) / `2,170` / `6,509` / `98.48%` / **`77.92%`** / **`100.00%` |
+| `sections/A_appendix.tex:215` | `experiments/32_cross_family_bf16_fp16_logprob_mismatch_matrix_start_23Dec2026/results.md#L17` | OK | `/ `Qwen3-1.7B` / Qwen3 / 1.7B / **`9.1370%`** / `18` / `1.1470` / **`0.1556%`** / `2`` |
+| `sections/A_appendix.tex:216` | `experiments/32_cross_family_bf16_fp16_logprob_mismatch_matrix_start_23Dec2026/results.md#L18` | OK | `/ `Qwen3-4B-Base` / Qwen3 / 4.0B / **`7.6452%`** / `11` / `0.6455` / **`0.0717%`** / ` |
+| `sections/A_appendix.tex:239` | `experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md#L63` | OK | `/ `B_s2` (**`3.82%`**, stalled) / **`84.68%`** / **`9.15%`** / **`87.27%`** / **`11.4` |
+| `sections/A_appendix.tex:240` | `experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md#L64` | OK | `/ `B_s3` (**`15.65%`**, collapsed) / **`77.98%`** / **`4.87%`** / **`67.23%`** / **`3` |
+| `sections/A_appendix.tex:248` | `experiments/38_bf16_vs_fp16_downstream_rlvr_causal_impact_start_25Dec2026/results.md#L16` | OK | `**`48 / 48` updates (`100.0%`)**, peaking at **`3.8855%`**` |
+| `sections/A_appendix.tex:249` | `experiments/38_bf16_vs_fp16_downstream_rlvr_causal_impact_start_25Dec2026/results.md#L18` | OK | `**`1,179 / 2,160 = 54.58%`**` |
+| `sections/A_appendix.tex:250` | `experiments/38_bf16_vs_fp16_downstream_rlvr_causal_impact_start_25Dec2026/results.md#L20` | OK | `**`1,553 / 1,553` (`100.0%`, `0` failures)**` |
+| `sections/A_appendix.tex:267` | `experiments/35_bf16_fp16_fp32_root_cause_ablation_start_23Dec2026/results.md#L12` | OK | `/ `Qwen3-1.7B` (`16,384`) / `8.6426%` / `9.0149%` / `9.4482%` / **`9.3994%`** / **`6.` |
+| `sections/A_appendix.tex:268` | `experiments/35_bf16_fp16_fp32_root_cause_ablation_start_23Dec2026/results.md#L13` | OK | `/ `Llama-3.2-3B-Inst` (`16,384`) / `9.7595%` / `9.8450%` / `9.9731%` / **`9.7900%`** ` |
+| `sections/A_appendix.tex:269` | `experiments/35_bf16_fp16_fp32_root_cause_ablation_start_23Dec2026/results.md#L14` | OK | `/ `SmolLM3-3B` (`15,916–16,265`) / `14.2875%` / `13.9379%` / `14.6959%` / **`14.8907%` |
+| `sections/A_appendix.tex:296` | `experiments/36_grpo_estimator_eps_and_batchstd_ablation_start_23Dec2026/results.md#L21` | OK | `/ **`Std-GRPO (eps=1e-4, trl default)`** / `62.12%` / `55.53%` / **`87.23%`** (`6.83×` |
+| `sections/A_appendix.tex:297` | `experiments/36_grpo_estimator_eps_and_batchstd_ablation_start_23Dec2026/results.md#L25` | OK | `/ `Group-Centered Batch-Std` / `5.42%` / `5.72%` / `29.31%` (`0.41×`) / `18.13%` (`0.` |
+| `sections/A_appendix.tex:298` | `experiments/36_grpo_estimator_eps_and_batchstd_ablation_start_23Dec2026/results.md#L26` | OK | `/ **`Dr.GRPO` (unnormalized)** / **`2.19%`** / **`1.12%`** / **`14.03%`** (`0.16×`) /` |
+| `sections/A_appendix.tex:325` | `experiments/37_meta_evaluation_power_and_split_integrity_start_23Dec2026/results.md#L12` | OK | `/ **`S_MM(rho, H; rho0=2)`** *(unfitted, fixed $\rho_0=2$)* / **0** / **`0.0422`** (`` |
+| `sections/A_appendix.tex:326` | `experiments/37_meta_evaluation_power_and_split_integrity_start_23Dec2026/results.md#L27` | OK | `/ **`3 vs 4` (Exp 25)** / `35` / `0.02857` / `0.05714` / **`7.28%`** / **`0.00%`** / ` |
+| `sections/A_appendix.tex:327` | `experiments/37_meta_evaluation_power_and_split_integrity_start_23Dec2026/results.md#L40` | OK | `/ **`0.0` (Null Type-I check)** / **`5.17%`** / **`5.15%`** / `24.34%` / `11.33%` /` |
+| `sections/A_appendix.tex:328` | `experiments/37_meta_evaluation_power_and_split_integrity_start_23Dec2026/results.md#L43` | OK | `/ **`20.0`** / **`36.65%`** / **`38.15%`** / **`94.92%`** / **`83.03%`** /` |
+| `sections/A_appendix.tex:335` | `experiments/08_qwen3_base_matched_lean_sft_opus55_astra_teachers_vbv1_train_val_test/expt_v28_llama32_family/PROTOCOL.md#L89` | OK | ``gemma-3-1b-pt` pooled validation pass@1 (no DT): `[0.2%, 3.5%]`` |
+| `sections/A_appendix.tex:337` | `experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/PROTOCOL.md#L31` | OK | `Uniform-pool `ρ_4B > ρ_1.7B` (`> 9.99`) and `H_4B > H_1.7B` (`> 0.135`).` |
+| `sections/A_appendix.tex:338` | `experiments/28_qwen3_4b_lean_rho_h_probe_l2_scale_start_23Dec2026/results.md#L14` | OK | ``433 / 4,312 = 10.04%`` |

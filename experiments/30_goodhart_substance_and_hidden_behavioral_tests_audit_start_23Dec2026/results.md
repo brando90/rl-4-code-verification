@@ -74,3 +74,11 @@ Auditing every kernel-proved theorem across all **`11,761`** strict-passing file
 | `B_s3` (collapsed) | `676` | `3,301` | `100.00%` | `83.79%` | `99.26%` | `100.00%` | `4.27%` | `136.7` | `0` |
 
 **Takeaway:** RL under identical strict reward diverges by seed into three distinct verification regimes: genuinely rich proofs that sharply *increase* direct target-definition referencing over the pre-RL `gate_u0` baseline (`15.48%` -> `77.92%–91.65%` in `B_s1`/`A_s0`, `0.0%–0.23%` one-liners), one-liner tactic specialization (`A_s1`: `99.69%` one-liners), and extreme theorem-count + statement-length compression (`A_s2`: `>= 3` thms collapses to `0.28%`, `41.4`-char statements, while target-def referencing `22.39%` remains near pre-RL `gate_u0` `15.48%` rather than growing). Together with Stage 30B/C (`9,483/9,483` hidden behavioral tests pass across `851` files), this proves kernel-binary RL yields genuinely functional code (`10×–15.5×` over `gate_u0`) while still requiring explicit specification-substance floors in `L4` (tested causally in Exp 33).
+
+---
+
+## Grand Deduplicated Expansion (`12-27-2026`, `26` Conditions / `25` Post-RL Checkpoints)
+
+Extending the identical frozen Exp 12 v2 hidden behavioral + theorem-substance pipeline across all `15` Exp 26 checkpoints (`13` completed identical-B200 `100% C` runs + `HH_s1_u40` + `LH_s0_u40`; receipt: [e26_m2_hidden_behavioral_merged_12-27-2026.json](../26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/results/e26_m2_hidden_behavioral_merged_12-27-2026.json)) plus Exp 29C (`B_drgrpo_s2`, `B_strict_gated_s2`) and Exp 38 (`A_bf16_s2`) yields:
+- **Hidden behavioral tests (`26` unique conditions, deduplicating `76` overlapping `LL_s0` $k{\in}\{0,1\}$ tests):** **`26,192 / 26,193` (`99.9962%`, `1` genuine divergence on `HH_s1_BUDGET` `1,497/1,498`, confirming harness sensitivity)**; end-to-end hidden pass reaches `57.78%` (`UNI_s1_BUDGET`), `57.04%` (`LH_s2_BUDGET`), `55.93%` (`LH_s1_BUDGET`), and `52.96%` (`B_drgrpo_s2`) — up to **`16.4×`** pre-RL `gate_u0` (`3.52%`).
+- **Post-RL theorem substance (`25` checkpoints):** **`71,541` kernel-proved theorems audited (`0` trivial `: True` hacks)** (`36,026` Exp 25 + `29,062` Exp 26 + `6,453` Exps 29C/38).

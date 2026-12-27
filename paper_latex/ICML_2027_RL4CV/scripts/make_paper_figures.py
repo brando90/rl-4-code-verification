@@ -69,43 +69,53 @@ if fc:
     ax1.set_title("(a) Exp 26 Lean cells (A12, $n_{\\mathrm{cell}}{=}104$)")
     ax1.grid(True, alpha=0.22, linewidth=0.5)
 
-    # Right: Pooled 5-cell 100% C B200 Held-Out Validation Gain U (pp) vs Frozen Math Eq. 7 U_hat (12-26-2026, 9 full-C runs, 19,440 cells, no DT)
-    an5_path = exp26_dir / "results" / "e26_5cell_analysis_12-26-2026.json"
+    # Right: Pooled 5-cell 100% C B200 Held-Out Validation Gain U (pp) vs Frozen Math Eq. 7 U_hat (12-27-2026, 13 full-C runs, 28,080 cells, no DT)
+    an5_path = exp26_dir / "results" / "e26_5cell_analysis_12-27-2026.json"
     if an5_path.exists():
         an5 = json.loads(an5_path.read_text())
         msb = an5["multi_seed_budget_by_env"]
         ckpts = an5["checkpoints"]
         order = ["HH", "LH", "UNI", "HL", "LL"]
-        xlabels = [r"HH" + "\n" + r"($n{=}1$)", r"LH" + "\n" + r"($n{=}2$)", r"UNI" + "\n" + r"($n{=}2$)", r"HL" + "\n" + r"($n{=}2$)", r"LL" + "\n" + r"($n{=}2$)"]
+        xlabels = [
+            f"{e}\n" + r"($n{=}" + f"{msb[e]['n_seeds']}" + r"$)"
+            for e in order
+        ]
         obs_d = [msb[e]["pooled_vs_gate_u0"]["delta_pp"] for e in order]
         eq7_d = [msb[e]["eq7_uhat_fullC_pp"] for e in order]
         ci_lo = [obs_d[i] - msb[e]["pooled_vs_gate_u0"]["ci95_pp"][0] for i, e in enumerate(order)]
         ci_hi = [msb[e]["pooled_vs_gate_u0"]["ci95_pp"][1] - obs_d[i] for i, e in enumerate(order)]
         x = np.arange(len(order))
         w = 0.36
+        n_tot = an5["suite_pooled_fullC_5cell"]["n_runs_total"]
+        eq7_c = an5["suite_pooled_fullC_5cell"]["L3_rank_tests"]["frozen_math_eq7_fullC"]["concordant_pairs"]
+        smm_c = an5["suite_pooled_fullC_5cell"]["L3_rank_tests"]["frozen_S_MM_rho0_2_all5"]["concordant_pairs"]
+        l1_sp = an5["suite_pooled_fullC_5cell"]["L1_spread_task_cluster"]["delta_pp"]
         ax2.bar(x - w/2, eq7_d, width=w, color="#dddddd", edgecolor="#444444", hatch="///", linewidth=0.6,
-                label=r"Frozen Math Eq. 7 $\hat{U}$ (0/10, $\tau{=}-1$)")
+                label=rf"Frozen Math Eq. 7 $\hat{{U}}$ ({eq7_c}/10, inverted)")
         ax2.bar(x + w/2, obs_d, width=w, yerr=[ci_lo, ci_hi], capsize=2.5,
                 color=[colors[e] for e in order], edgecolor="black", linewidth=0.5,
                 error_kw={"elinewidth": 0.9, "ecolor": "#222222"},
-                label=r"B200 100\% $C$ $U$ ($S_{\mathrm{MM}}$/$H$: 10/10, $\tau{=}{+}1$)")
-        # Overlay individual seed outcomes (Delta vs gate 4.44%)
+                label=rf"B200 100\% $C$ $U$ ($n{{=}}{n_tot}$; $H$/$S_{{\mathrm{{MM}}}}$: {smm_c}/10)")
+        # Overlay individual seed outcomes (Delta vs gate 4.44%) with slight horizontal jitter
         for i, e in enumerate(order):
-            s_deltas = [ckpts[n]["vs_gate_u0"]["delta_pp"] for n in msb[e]["seeds"]]
-            ax2.scatter([i + w/2] * len(s_deltas), s_deltas, color="white", edgecolor="black", s=16, zorder=6, linewidth=0.7)
+            s_deltas = sorted(ckpts[n]["vs_gate_u0"]["delta_pp"] for n in msb[e]["seeds"])
+            offsets = np.linspace(-0.08, 0.08, len(s_deltas)) if len(s_deltas) > 1 else [0.0]
+            ax2.scatter([i + w/2 + o for o in offsets], s_deltas, color="white", edgecolor="black", s=16, zorder=6, linewidth=0.7)
         ax2.axhline(0.0, color="#333333", linewidth=0.7)
         for i, (ov, hi) in enumerate(zip(obs_d, ci_hi)):
+            s_deltas = [ckpts[n]["vs_gate_u0"]["delta_pp"] for n in msb[order[i]]["seeds"]]
             if ov >= 0:
-                ax2.text(i + w/2, ov + hi + 1.6, f"{ov:+.1f}", ha="center", va="bottom", fontsize=6.1, fontweight="bold")
+                top_y = max(ov + hi, max(s_deltas))
+                ax2.text(i + w/2, top_y + 1.6, f"{ov:+.1f}", ha="center", va="bottom", fontsize=6.1, fontweight="bold")
             else:
-                bot_y = min(ov - ci_lo[i], min(ckpts[n]["vs_gate_u0"]["delta_pp"] for n in msb[order[i]]["seeds"]))
+                bot_y = min(ov - ci_lo[i], min(s_deltas))
                 ax2.text(i + w/2, bot_y - 1.6, f"{ov:+.1f}", ha="center", va="top", fontsize=6.1, fontweight="bold")
         ax2.set_xticks(x)
         ax2.set_xticklabels(xlabels, fontsize=6.5)
-        ax2.set_ylim(-15, 84)
+        ax2.set_ylim(-15, 86)
         ax2.set_ylabel(r"Val $\Delta$pass@1 vs gate (pp)")
-        ax2.set_title(r"(b) Identical-B200 100\% $C$ (+56.5 pp) vs. Eq. 7")
-        ax2.legend(frameon=False, loc="upper right", fontsize=5.7)
+        ax2.set_title(rf"(b) B200 100\% $C$ ($n{{=}}{n_tot}$, +{l1_sp:.1f} pp) vs. Eq. 7")
+        ax2.legend(frameon=False, loc="upper right", fontsize=5.5)
         ax2.grid(True, axis="y", alpha=0.22, linewidth=0.5)
     else:
         raise FileNotFoundError(f"Missing 5-cell analysis artifact: {an5_path}")
