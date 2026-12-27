@@ -92,3 +92,10 @@ Cause: a task repeated inside update 7 (prompt permutation wraps after 96 of 104
 - **`LL_s0_HALF` (`ckpt_u009`, `C/2`):** `60 / 2,160 = 2.78%` strict pass@1 (`0` unscored across all 16 samples × 135 val tasks; `16` pass@16 tasks; truncation `24.21%` vs `18.43%` at `gate_u0`). Paired 100-`group_id`-cluster bootstrap delta vs `gate_u0` (`48 / 1,080 = 4.44%`): **`-1.67 pp [-3.26, -0.18]`** (95% CI strictly below zero).
 - **`LL_s0_BUDGET` (`ckpt_u018`, `C = 19.29M` tok):** `67 / 2,160 = 3.10%` strict pass@1 (`0` unscored; `20` pass@16 tasks; truncation `24.26%`, `6,208.9` mean tok/cell). Paired 100-`group_id`-cluster bootstrap delta vs `gate_u0`: **`-1.34 pp [-2.81, +0.00]`**, missing frozen math Eq. 7's `#1` forecast (`+10.70 pp`) by **`-12.04 pp`**.
 - Driver `e26-driver` remains alive on `skampere3` waiting on the `75 GiB` co-tenant memory guard on GPUs 5 & 7 before resuming `LH_s0` (`79.1%`, `u40`) and `HH_s1` (`43.2%`, `u40`). Full L1/L3 verdict still awaits all 5 cells across waves.
+
+## Finalize 2026-12-27 15:13 PST (automatic, PRE-QA)
+
+Analysis output: analysis/out/results_e26.json. Verdict strings below are machine output and are NOT final until the mega-QA in RESULTS.md is done.
+
+- BUDGET: INCONCLUSIVE (PARTIAL)
+- HALF: INCONCLUSIVE (PARTIAL)
