@@ -34,3 +34,11 @@
   - `u26–u48` (after the fix): 7 updates affected, each with 1-2 unresolved (`u26, 27, 29, 40, 42, 44, 47`). `u45` scored slowly once (1,547 s, 0 unresolved, 3 active groups); all other `u26–u48` updates scored in 118-166 s.
 - Final `u48`: `mean_strict` 0.266, `mean_smooth` 0.307, 6 of 16 groups active.
 - Still open: `B_drgrpo_s3` (`57151247`) pending (AT-4482). Both s3 arms are comparable only on `u26+` cleanly measured updates; `u1–u25` of stgate-s3 are partly measured.
+
+## Verification of the fix on `B_drgrpo_s3` (`57151247`, 12-26-2026 23:03 PST)
+- Started 21:33:02 on `sh04-11n10` (Slurm had estimated 22:27; it started earlier than that, not resubmitted). Log line 1: `staged /tmp/rl4cv_lean_local on sh04-11n10`; `READY` flag, `pk`, `tc` present in `/tmp/rl4cv_lean_local`. At 23:02 no process in state `D`, node load ~17-22. Running at `u39`, `ckpt_u032` written.
+- Per-update `score_seconds` / unresolved from `B_s3/log.jsonl` (last line per update; resumed lines are `u25+`):
+  - `u25-u39` (15 updates): 144-204 s each; `unresolved` is 0 for 14 of 15 and 2 for `u30` (11 active groups). No slow first update this time (`u25`: 144 s, 0 unresolved, vs 1,571 s on stgate-s3).
+  - Active groups per update 5-12 (`u25` 5, `u35` 12); trained groups are back.
+  - For contrast, the cancelled attempt: `u23` 1,892 s with 63 unresolved and `u24` 2,479 s with 30 unresolved (those two lines are from before the resubmit; the resumed run did not redo them).
+- Conclusion: the node-local staging fixes the Lustre-mmap stall on both s3 arms; no stuck-process fix was needed. Remaining caveat: `u23-u24` of this arm are partly measured (63 and 30 of 128 unresolved).
