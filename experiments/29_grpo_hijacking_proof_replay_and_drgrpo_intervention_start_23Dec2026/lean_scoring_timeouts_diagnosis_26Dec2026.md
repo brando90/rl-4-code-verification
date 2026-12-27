@@ -42,3 +42,14 @@
   - Active groups per update 5-12 (`u25` 5, `u35` 12); trained groups are back.
   - For contrast, the cancelled attempt: `u23` 1,892 s with 63 unresolved and `u24` 2,479 s with 30 unresolved (those two lines are from before the resubmit; the resumed run did not redo them).
 - Conclusion: the node-local staging fixes the Lustre-mmap stall on both s3 arms; no stuck-process fix was needed. Remaining caveat: `u23-u24` of this arm are partly measured (63 and 30 of 128 unresolved).
+
+## Final state of `B_drgrpo_s3` (`57151247`, 12-26-2026 23:55 PST)
+- Finished the planned run: `COMPLETED`, exit `0:0`, `02:10:17` on `sh04-11n10` (started 21:33:02, ended 23:43:19; resumed at `u24`, `--updates 48` in `run_e29_causal.sbatch`). Not early: `u48` is in `log.jsonl` (48 distinct updates), `ckpt_u048` and `RUN_DONE` exist, the log ends `END B_drgrpo_s3 rc=0 wall=7744s`, and `GATE {"updates": 57, "max_gate_share": 0.001745, "pass": true}` (57 = log lines; 48 distinct updates, 9 repeated by the resume).
+- Memory: no OOM and no kill (0 matches for oom / out of memory / killed in the log). `MaxRSS` of the batch step is 100,638,172 KB = 96.0 GiB, 99.98% of the 96 G request; the job still exited cleanly, so it ran right at the limit. Flag: a larger batch or longer generation could tip it into an OOM kill; the same request ran stgate-s3 cleanly.
+- Final `u48`: `mean_strict` 0.5078 (65 strict successes of 128), `mean_smooth` 0.5357, 7 of 16 groups active, 0 unresolved. For comparison `u24` (last pre-resume update) was 0.188 / 0.213 and `u1` 0.062 / 0.111.
+- Active groups: `u1–u25` 0–6 (`u8` had 0, so no training; `u3, 6, 7, 10, 12, 17` had 1); `u26–u48` 5–12 (`u35` 12, `u30` 11, `u38` 11; `u42–u44` and `u46` 5–6).
+- Updates with unresolved rollouts (`unresolved > 0`, last log line per update, `u1–u48`): 23 of 48 updates, 526 of 6,144 rollouts (8.6%); unresolved rollouts are unmeasured, not reward 0.
+  - `u1–u25` (before the node-local fix): 18 updates, 520 rollouts. 9 of them with >= 30 of 128 unresolved (`u3` 32, `u6` 32, `u8` 65, `u9` 62, `u12` 62, `u15` 64, `u17` 96, `u23` 63, `u24` 30). The other 9 have 1–3. 14 updates (`u2, 3, 6, 8, 9, 10, 12, 13, 14, 15, 16, 17, 23, 24`) took more than 600 s to score, up to 2,761 s (`u17`).
+  - `u26–u48` (after the fix): 5 updates, 6 rollouts (`u30` 2; `u40, 41, 45, 46` 1 each). No update scored in more than 600 s.
+  - The first Exp 29C attempt's `u25–u31` lines (124–128 of 128 unresolved) were superseded by the resume and are not in these counts.
+- Both s3 arms are now done. `B_strict_gated_s3`: 977 of 6,144 unresolved (29 updates); `B_drgrpo_s3`: 526 of 6,144 (23 updates). Compare them cleanly only on `u26–u48`; `u1–u25` of both are partly measured, drgrpo `u8` (0 active groups) and `u17` (96 unresolved) most of all.
