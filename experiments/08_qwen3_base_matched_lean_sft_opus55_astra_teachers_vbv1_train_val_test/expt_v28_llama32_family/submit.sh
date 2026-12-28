@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 MODE=${1:?smoke, full, gemma-smoke, or gemma-full}
 mkdir -p logs
-MAIL=(--mail-type=BEGIN,END,FAIL --mail-user=brandojazz@gmail.com,brando.science@gmail.com)
+MAIL=(--mail-type=BEGIN,END,FAIL --mail-user=brando.science@gmail.com)
 DEP=(--kill-on-invalid-dep=yes)
 sb() { sbatch --parsable --account=sanmi -D "$PWD" "${MAIL[@]}" "$@"; }
 if [ "$MODE" = smoke ]; then

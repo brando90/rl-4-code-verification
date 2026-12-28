@@ -10,7 +10,7 @@
 #SBATCH --array=0-8%4
 #SBATCH -o logs/%x_%A_%a.log
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 set -euo pipefail
 source $HOME/e18a/code/experiments/18_reasoning_gym_generated_env_prerl_scoring_qwen3/expt_v1/slurm/farmshare/env.sh
 read TAG SHARD NSHARDS <<< "$(e18a_task $SLURM_ARRAY_TASK_ID)"

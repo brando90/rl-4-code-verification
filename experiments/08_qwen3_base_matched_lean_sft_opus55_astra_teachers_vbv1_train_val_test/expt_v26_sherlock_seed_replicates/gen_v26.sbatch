@@ -6,7 +6,7 @@
 #SBATCH -c 8
 #SBATCH --mem=48G
 #SBATCH --mail-type=BEGIN,END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 # Validation generation for one V26 checkpoint: AT-476's gen.sh command with the frozen v12 settings (135 tasks x 8),
 # reading the checkpoint from runs/<run>/hf, then materializing the 8 per-sample Lean job dirs for scoring.
 # usage (from the experiment dir, via submit.sh): sbatch -t <wall> gen_v26.sbatch <run> <label>

@@ -7,7 +7,7 @@
 #SBATCH --mem=128G
 #SBATCH -t 04:00:00
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 #SBATCH -o /scratch/users/brando9/rl4cv_sherlock/e25ckpt/logs/%x_%j.log
 # TLDR: Stage 2a of the checkpoint-reuse plan on one Sherlock L40S/H100: the fp16 GRPO trainer (stage2a/train_e25ckpt.py) with the real strict Lean
 # reward, kept checkpoints, steplog.jsonl and the mismatch gate. Defaults are the tiny dry run (2 updates, 2 groups, 1024 new tokens); override with

@@ -297,7 +297,7 @@ def test_slurm_package():
     assert {int(t.split("\t")[1]) for t in tasks} == set(K.SEEDS)
     for f in sorted(SL.glob("*.sbatch")):
         text = f.read_text()
-        assert "--mail-type=END,FAIL" in text and "--mail-user=brandojazz@gmail.com,brando.science@gmail.com" in text, f.name
+        assert "--mail-type=END,FAIL" in text and "--mail-user=brando.science@gmail.com" in text, f.name
         assert "BEGIN" not in text
         assert subprocess.run(["bash", "-n", str(f)]).returncode == 0
     assert "--array=0-31" in (SL / "train.sbatch").read_text() and "--array=0-31" in (SL / "post_eval.sbatch").read_text()

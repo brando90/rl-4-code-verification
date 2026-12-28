@@ -7,7 +7,7 @@
 #SBATCH -t 02:00:00
 #SBATCH -o logs/%x_%j.log
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 set -euo pipefail
 source $HOME/e18a_v2/code/experiments/18_reasoning_gym_generated_env_prerl_scoring_qwen3/expt_v2_wide/slurm/farmshare/env.sh
 V1=$HOME/e18a/run/results/envs_18a.jsonl   # v1's results, if analyzed already (same-family replication check)

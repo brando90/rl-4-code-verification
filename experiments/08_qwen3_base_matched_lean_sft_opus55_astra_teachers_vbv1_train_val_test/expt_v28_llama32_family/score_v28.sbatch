@@ -5,7 +5,7 @@
 #SBATCH --mem=16G
 #SBATCH --array=0-7
 #SBATCH --mail-type=BEGIN,END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 # Lean-score one sample (array index k = sample 0..7) of one V28 label with AT-477's score_one.sh (veribench
 # score_scsc.py --skip-tc at 59059a2, AT-475 grading dir). Never on dev: 4 parallel Lean runs exceed its 16G cap.
 # usage (via submit.sh): sbatch -t 03:00:00 score_v28.sbatch <label>

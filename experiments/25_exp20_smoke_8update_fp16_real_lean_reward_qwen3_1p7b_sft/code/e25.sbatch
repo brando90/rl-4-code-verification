@@ -7,7 +7,7 @@
 #SBATCH --mem=128G
 #SBATCH -t 03:00:00
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 #SBATCH -o /scratch/users/brando9/rl4cv_sherlock/e20/e25/logs/%x_%j.log
 # TLDR: Experiment 25: Exp 24's 8-update fp16 smoke (vLLM and trainer fp16, fp32 master weights, loss scale 16384, arm A, seed 0) with the REAL frozen Lean strict reward.
 set -uo pipefail

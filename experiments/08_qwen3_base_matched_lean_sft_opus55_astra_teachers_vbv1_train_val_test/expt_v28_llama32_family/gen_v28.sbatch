@@ -6,7 +6,7 @@
 #SBATCH -c 8
 #SBATCH --mem=48G
 #SBATCH --mail-type=BEGIN,END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 # Validation generation for one V28 checkpoint: AT-476's gen.sh command with the frozen v12 settings (135 tasks x 8),
 # reading the checkpoint from runs/<run>/hf, then materializing the 8 per-sample Lean job dirs for scoring.
 # V28 differences from V26: the stop tokens come from the family's format (Llama: <|eot_id|>, <|end_of_text|>), the prompt format is the

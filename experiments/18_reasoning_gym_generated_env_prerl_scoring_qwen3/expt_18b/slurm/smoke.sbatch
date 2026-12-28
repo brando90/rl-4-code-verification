@@ -9,7 +9,7 @@
 #SBATCH -t 01:00:00
 #SBATCH -o logs/%x_%j.log
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 set -euo pipefail
 source $SCRATCH/e18b/code/experiments/18_reasoning_gym_generated_env_prerl_scoring_qwen3/expt_18b/slurm/env.sh
 LDENV=$(e18b_ldenv)

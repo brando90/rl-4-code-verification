@@ -6,7 +6,7 @@
 #SBATCH -t 02:00:00
 #SBATCH --array=0-23
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 #SBATCH -o /scratch/users/brando9/rl4cv_sherlock/v4_validation/score_v16/logs/normal_%A_%a.out
 # AT-477 extra capacity: one sample per array task, in reverse order (base s7 first) so it meets the dev worker
 # from the other end; skips any sample the dev worker already touched or that is claimed.
