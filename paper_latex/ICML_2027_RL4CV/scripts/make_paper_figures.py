@@ -69,8 +69,10 @@ if fc:
     ax1.set_title("(a) Exp 26 Lean cells (A12, $n_{\\mathrm{cell}}{=}104$)")
     ax1.grid(True, alpha=0.22, linewidth=0.5)
 
-    # Right: Pooled 5-cell 100% C B200 Held-Out Validation Gain U (pp) vs Frozen Math Eq. 7 U_hat (12-27-2026, 13 full-C runs, 28,080 cells, no DT)
-    an5_path = exp26_dir / "results" / "e26_5cell_analysis_12-27-2026.json"
+    # Right: Pooled 5-cell 100% C B200 Held-Out Validation Gain U (pp) vs Frozen Math Eq. 7 U_hat (12-28-2026, all 14 completed full-C runs, 30,240 cells, no DT)
+    an5_path = exp26_dir / "results" / "e26_5cell_analysis_12-28-2026.json"
+    if not an5_path.exists():
+        an5_path = exp26_dir / "results" / "e26_5cell_analysis_12-27-2026.json"
     if an5_path.exists():
         an5 = json.loads(an5_path.read_text())
         msb = an5["multi_seed_budget_by_env"]
@@ -124,26 +126,27 @@ if fc:
     fig.savefig(fig_dir / "fig_exp26_overview.pdf", bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
 
-# 2. Figure 2: Exp 25 Collapse + Exp 29C / Exp 38 Causal Interventions (2-panel)
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.42), gridspec_kw={"width_ratios": [1.22, 1.0]})
+# 2. Figure 2: Exp 25 Collapse + Exp 29C (2-seed Dr.GRPO + Strict-Gated) / Exp 38 Causal Interventions
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.42), gridspec_kw={"width_ratios": [1.30, 1.0]})
 
-# Panel (a): Held-out u48 strict pass@1 across Exp 25 + causal seed-2 rescues (Exp 29C & Exp 38)
-labels = [r"A\_s0", r"A\_s1", r"A\_s2", r"B\_s0", r"B\_s1", r"B\_s2", r"B\_s3", r"DrGRPO" + "\n" + r"B\_s2", r"Gate" + "\n" + r"B\_s2", r"bf16" + "\n" + r"A\_s2"]
-val_p1 = [37.34, 54.26, 61.06, 49.86, 50.23, 3.82, 15.65, 59.95, 7.78, 54.58]
-bar_cols = ["#1f77b4", "#1f77b4", "#1f77b4", "#2ca02c", "#2ca02c", "#d62728", "#d62728", "#9467bd", "#ff7f0e", "#17becf"]
+# Panel (a): Held-out u48 strict pass@1 across Exp 25 + causal seed-2 & seed-3 rescues (Exp 29C & Exp 38)
+labels = [r"A\_s0", r"A\_s1", r"A\_s2", r"B\_s0", r"B\_s1", r"B\_s2", r"B\_s3", r"Dr.G" + "\n" + r"B\_s2", r"Dr.G" + "\n" + r"B\_s3", r"Gate" + "\n" + r"B\_s2", r"bf16" + "\n" + r"A\_s2"]
+val_p1 = [37.34, 54.26, 61.06, 49.86, 50.23, 3.82, 15.65, 59.95, 62.41, 7.78, 54.58]
+bar_cols = ["#1f77b4", "#1f77b4", "#1f77b4", "#2ca02c", "#2ca02c", "#d62728", "#d62728", "#9467bd", "#6a3d9a", "#ff7f0e", "#17becf"]
 x = np.arange(len(labels))
 ax1.bar(x, val_p1, color=bar_cols, edgecolor="black", linewidth=0.5, width=0.66)
 ax1.axvline(6.5, color="#444444", linestyle=":", linewidth=0.9)
-ax1.axhline(4.26, color="#666666", linestyle="--", linewidth=0.8, label=r"Start u0 (4.26\%)")
-ax1.text(8.0, 67.5, "Causal s2 (29C/38)", ha="center", va="top", fontsize=5.8, fontweight="bold", color="#333333")
+ax1.plot([-0.45, 6.45], [4.26, 4.26], color="#666666", linestyle="--", linewidth=0.85, label=r"Exp 25 u0 (4.26\%)")
+ax1.plot([6.55, 10.45], [4.44, 4.44], color="#222222", linestyle="-.", linewidth=0.85, label=r"gate\_u0 (4.44\%)")
+ax1.text(8.5, 69.5, "Causal s2/s3 (29C/38)", ha="center", va="top", fontsize=5.7, fontweight="bold", color="#333333")
 for i, v in enumerate(val_p1):
-    ax1.text(i, v + 1.3, f"{v:.1f}", ha="center", va="bottom", fontsize=5.6, fontweight="bold")
+    ax1.text(i, v + 1.3, f"{v:.1f}", ha="center", va="bottom", fontsize=5.3, fontweight="bold")
 ax1.set_xticks(x)
-ax1.set_xticklabels(labels, fontsize=5.7)
-ax1.set_ylim(0, 73)
+ax1.set_xticklabels(labels, fontsize=5.2)
+ax1.set_ylim(0, 75)
 ax1.set_ylabel(r"Held-out val strict pass@1 (\%)")
-ax1.set_title("(a) Exp 25 u48 + causal seed-2 interventions")
-ax1.legend(frameon=False, loc="upper left", fontsize=6.0)
+ax1.set_title("(a) Exp 25 u48 + causal s2/s3 interventions")
+ax1.legend(frameon=False, loc="upper left", fontsize=5.8)
 ax1.grid(True, axis="y", alpha=0.22, linewidth=0.5)
 
 # Panel (b): GRPO Partial-Credit Hijacking & Causal Suppression (mean_smooth | strict=0)
@@ -157,51 +160,33 @@ def _weighted_16u_smooth(receipt_rel: str) -> list[float]:
         out.append((f1 * b1["mean_smooth_given_strict0"] + f2 * b2["mean_smooth_given_strict0"]) / (f1 + f2))
     return out
 
-drgrpo_sm16 = _weighted_16u_smooth("experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results/e29c_bdrgrpo_s2_full48_receipt.json")
+drgrpo_s2_sm16 = _weighted_16u_smooth("experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results/e29c_bdrgrpo_s2_full48_receipt.json")
+drgrpo_s3_sm16 = _weighted_16u_smooth("experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results/e29c_bdrgrpo_s3_full48_receipt.json")
 gated_sm16 = _weighted_16u_smooth("experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results/e29c_bsg_s2_full48_receipt.json")
 
 blocks = ["u1--16", "u17--32", "u33--48"]
 bx = np.arange(len(blocks))
-ax2.plot(bx, [0.0446, 0.0611, 0.0855], "o--", color="#2ca02c", linewidth=1.1, markersize=4.0, label=r"B\_s0 (49.9\%)")
-ax2.plot(bx, [0.0459, 0.0594, 0.0934], "^-", color="#d62728", linewidth=1.7, markersize=5.2, label=r"B\_s2 Std (3.8\%, +103\%)")
-ax2.plot(bx, [0.0490, 0.0970, 0.1142], "D-", color="#8c1515", linewidth=1.7, markersize=4.8, label=r"B\_s3 Std (15.7\%, +133\%)")
-ax2.plot(bx, drgrpo_sm16, "P-", color="#9467bd", linewidth=1.7, markersize=5.4, label=r"B\_s2 Dr.GRPO (60.0\%)")
-ax2.plot(bx, gated_sm16, "v--", color="#ff7f0e", linewidth=1.4, markersize=4.6, label=r"B\_s2 Gated (7.8\%)")
+ax2.plot(bx, [0.0446, 0.0611, 0.0855], "o--", color="#2ca02c", linewidth=1.0, markersize=3.8, label=r"B\_s0 (49.9\%)")
+ax2.plot(bx, [0.0459, 0.0594, 0.0934], "^-", color="#d62728", linewidth=1.6, markersize=5.0, label=r"B\_s2 Std (3.8\%, +103\%)")
+ax2.plot(bx, [0.0490, 0.0970, 0.1142], "D-", color="#8c1515", linewidth=1.6, markersize=4.6, label=r"B\_s3 Std (15.7\%, +133\%)")
+ax2.plot(bx, drgrpo_s2_sm16, "P-", color="#9467bd", linewidth=1.5, markersize=5.0, label=r"B\_s2 Dr.GRPO (60.0\%, +23\%)")
+ax2.plot(bx, drgrpo_s3_sm16, "s-", color="#6a3d9a", linewidth=1.5, markersize=4.6, label=r"B\_s3 Dr.GRPO (62.4\%, +43\%)")
+ax2.plot(bx, gated_sm16, "v--", color="#ff7f0e", linewidth=1.3, markersize=4.4, label=r"B\_s2 Gated (7.8\%, +17\%)")
 ax2.axhline(0.0, color="#1f77b4", linestyle=":", linewidth=1.0, label="Arm A (0 all-fail grad)")
 ax2.set_xticks(bx)
 ax2.set_xticklabels(blocks)
-ax2.set_ylim(-0.006, 0.172)
+ax2.set_ylim(-0.006, 0.185)
 ax2.set_ylabel(r"Mean smooth reward $\mid \mathrm{strict}=0$")
 ax2.set_title("(b) All-fail smooth inflation vs. causal fixes")
-ax2.legend(frameon=False, loc="upper left", fontsize=5.6, ncol=1)
-ax2.grid(True, alpha=0.22, linewidth=0.5)
+ax2.legend(frameon=False, loc="upper left", fontsize=5.2, ncol=1)
+ax2.grid(True, axis="y", alpha=0.22, linewidth=0.5)
 
-fig.tight_layout(w_pad=1.8)
+fig.tight_layout(w_pad=1.6)
 fig.savefig(fig_dir / "fig_exp25_collapse.pdf", bbox_inches="tight", pad_inches=0.04)
 plt.close(fig)
 
-# 3. Figure 3: Cross-Family Matched Lean SFT Scaling (Exp 08 v26/v28) & Cross-Domain Ranking Summary (Exp 16/18c)
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.32), gridspec_kw={"width_ratios": [1.0, 1.15]})
-
-# Panel (a): Cross-family SFT pass@1 with 95% CIs (Exp 08 v26 + v28 results.md)
-fam_labels = ["Llama-3.2\n1B (3s)", "Qwen3\n1.7B (3s)", "Llama-3.2\n3B (3s)", "Qwen3\n4B (2s)"]
-means = [2.96, 5.03, 7.35, 8.84]
-lo = [2.96 - 1.45, 5.03 - 2.87, 7.35 - 4.44, 8.84 - 5.69]
-hi = [4.85 - 2.96, 7.56 - 5.03, 10.68 - 7.35, 12.45 - 8.84]
-cols = ["#ff7f0e", "#1f77b4", "#d95f02", "#08519c"]
-fx = np.arange(len(fam_labels))
-ax1.bar(fx, means, yerr=[lo, hi], capsize=3.0, color=cols, edgecolor="black", linewidth=0.5, width=0.58,
-        error_kw={"elinewidth": 1.0, "ecolor": "#333333"})
-for i, v in enumerate(means):
-    ax1.text(i, means[i] + hi[i] + 0.4, f"{v:.2f}\\%", ha="center", va="bottom", fontsize=6.6, fontweight="bold")
-ax1.set_xticks(fx)
-ax1.set_xticklabels(fam_labels, fontsize=6.8)
-ax1.set_ylim(0, 14.5)
-ax1.set_ylabel(r"Val strict pass@1 (no DT, \%)")
-ax1.set_title("(a) Cross-family Lean SFT (Exp 08)")
-ax1.grid(True, axis="y", alpha=0.22, linewidth=0.5)
-
-# Panel (b): Exp 18c / Exp 34 (16 Reasoning Gym RL envs, 48 runs) Raw vs Collider-Free Pre-RL Probe Length Partial Spearman
+# 3a. Standalone single-column Figure for Section 3: RG Pre-RL Length Audit (Exps 18c, 31, 34)
+fig, ax2 = plt.subplots(1, 1, figsize=(3.25, 2.15))
 e34_path = repo / "experiments" / "34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026" / "results" / "e34_summary.json"
 e34_rg = json.loads(e34_path.read_text())["rg_baseline_shootout"]
 keys_rg = ["H_only", "eq7_frozen", "rho_only"]
@@ -215,9 +200,9 @@ par_hi = [e34_rg[k]["partial_ci95_ctrl_pre_rl_len"][1] - e34_rg[k]["partial_r_ct
 mx = np.arange(len(methods))
 dx = 0.16
 ax2.errorbar(mx - dx, raw_sp, yerr=[raw_lo, raw_hi], fmt="o", color="#7f7f7f", ecolor="#7f7f7f",
-             elinewidth=1.0, capsize=3.5, markersize=5.2, label="Raw Spearman")
+             elinewidth=1.0, capsize=3.5, markersize=5.0, label="Raw Spearman")
 ax2.errorbar(mx + dx, par_sp, yerr=[par_lo, par_hi], fmt="s", color="#1f77b4", ecolor="#1f77b4",
-             elinewidth=1.2, capsize=3.5, markersize=5.4, label="Partial (ctrl pre-RL len)")
+             elinewidth=1.2, capsize=3.5, markersize=5.2, label="Partial (ctrl pre-RL len)")
 ax2.axhline(0.0, color="#d62728", linestyle="--", linewidth=0.8)
 for i, (rv, pv) in enumerate(zip(raw_sp, par_sp)):
     ax2.text(i - dx - 0.05, rv + (0.04 if rv >= 0 else -0.09), f"{rv:+.2f}", ha="right", va="center", fontsize=6.4, color="#555555")
@@ -227,12 +212,33 @@ ax2.set_xticklabels(methods, fontsize=7.0)
 ax2.set_xlim(-0.62, 2.68)
 ax2.set_ylim(-0.82, 1.08)
 ax2.set_ylabel(r"Spearman corr. (95\% CI)")
-ax2.set_title("(b) RG pre-RL length audit (Exps 18c, 31, 34)")
-ax2.legend(frameon=False, loc="lower left", fontsize=6.3)
+ax2.set_title("RG pre-RL length audit (16 envs, 48 runs)")
+ax2.legend(frameon=False, loc="lower left", fontsize=6.1)
 ax2.grid(True, axis="y", alpha=0.22, linewidth=0.5)
+fig.tight_layout()
+fig.savefig(fig_dir / "fig_rg_length_audit.pdf", bbox_inches="tight", pad_inches=0.04)
+plt.close(fig)
 
-fig.tight_layout(w_pad=2.0)
-fig.savefig(fig_dir / "fig_cross_family_and_rg.pdf", bbox_inches="tight", pad_inches=0.04)
+# 3b. Standalone Appendix Figure: Cross-Family Matched Lean SFT Scaling (Exp 08 v26/v28)
+fig, ax1 = plt.subplots(1, 1, figsize=(3.4, 2.15))
+fam_labels = ["Llama-3.2\n1B (3s)", "Qwen3\n1.7B (3s)", "Llama-3.2\n3B (3s)", "Qwen3\n4B (2s)"]
+means = [2.96, 5.03, 7.35, 8.84]
+lo = [2.96 - 1.45, 5.03 - 2.87, 7.35 - 4.44, 8.84 - 5.69]
+hi = [4.85 - 2.96, 7.56 - 5.03, 10.68 - 7.35, 12.45 - 8.84]
+cols = ["#ff7f0e", "#1f77b4", "#d95f02", "#08519c"]
+fx = np.arange(len(fam_labels))
+ax1.bar(fx, means, yerr=[lo, hi], capsize=3.0, color=cols, edgecolor="black", linewidth=0.5, width=0.58,
+        error_kw={"elinewidth": 1.0, "ecolor": "#333333"})
+for i, v in enumerate(means):
+    ax1.text(i, means[i] + hi[i] + 0.4, f"{v:.2f}\\%", ha="center", va="bottom", fontsize=6.5, fontweight="bold")
+ax1.set_xticks(fx)
+ax1.set_xticklabels(fam_labels, fontsize=6.8)
+ax1.set_ylim(0, 14.5)
+ax1.set_ylabel(r"Val strict pass@1 (no DT, \%)")
+ax1.set_title("Cross-family matched Lean SFT (Exp 08)")
+ax1.grid(True, axis="y", alpha=0.22, linewidth=0.5)
+fig.tight_layout()
+fig.savefig(fig_dir / "fig_cross_family_sft.pdf", bbox_inches="tight", pad_inches=0.04)
 plt.close(fig)
 
 print("Generated ICML figures:", sorted(p.name for p in fig_dir.glob("*.pdf")))

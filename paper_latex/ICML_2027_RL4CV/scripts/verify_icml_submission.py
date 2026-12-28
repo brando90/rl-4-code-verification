@@ -15,7 +15,7 @@ ARXIV_PDF = HERE / "00_main_arxiv.pdf"
 
 LEAK_PATTERNS = [
     r"\bbrando\b",
-    r"\bmiranda\b",
+    r"\bmiranda\b(?!,\s*L\.\s*J\.)",
     r"\bsanmi\b",
     r"\bkoyejo\b",
     r"\bvals\.ai\b",
