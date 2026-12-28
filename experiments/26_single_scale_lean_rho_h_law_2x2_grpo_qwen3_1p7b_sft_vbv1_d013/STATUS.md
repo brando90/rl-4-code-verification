@@ -119,3 +119,13 @@ Analysis output: analysis/out/results_e26.json. Verdict strings below are machin
 
 - BUDGET: INCONCLUSIVE (PARTIAL)
 - HALF: INCONCLUSIVE (PARTIAL)
+
+## 12-27-2026 ~19:15 PST — FINAL: Exp 26 concluded after mega-QA
+
+- Runs: 14/15 completed and evaluated at HALF and C. `UNI_s2` finished training 11:31 PST; `UNI_s2_HALF` 151/2,160 = 6.99%, `UNI_s2_BUDGET` 1,342/2,160 = 62.13%. HH_s0 aborted at update 26 by the mismatch gate (A16). Complete seed waves: seeds 1 and 2.
+- Automatic finalize 15:13 PST (PRE-QA) wrote `analysis/out/results_e26.json` in node commit `171e98be`; its push failed on a rebase conflict with origin/main `5f4481ee`. The node outputs were preserved in `/lfs/skampere3/0/brando9/rl4cv_exp26/preserve_1227/`, and `171e98be` was merged into origin/main as `c88c1462`, keeping both STATUS histories. The node repo itself was not modified.
+- Verification: `analyze_e26.py` rerun on the preserved eval rows reproduces `results_e26.json` exactly.
+- **Final verdict (post-probe amended (A12), PARTIAL, HH_s0 missing): INCONCLUSIVE (PARTIAL)** at BUDGET and HALF. L1 INCONCLUSIVE (2×2 spread 57.08 pp, p = 20/105 = 0.1905 at C; 42.38 pp, p = 0.2857 at C/2). L3 FAIL (3/10 at C, 1/10 at C/2). L2 UNTESTED. Details in [RESULTS.md](RESULTS.md).
+- Mega-QA (round-robin): GitHub Copilot (gpt-6-luna), Vals Claude (Opus), Gemini 4 Carbon high via agy. All APPROVE-WITH-FIXES; fixes applied (RESULTS.md QA log).
+- Data note: official `LH_s0_HALF` rows have sample index 11 unscored for all 135 tasks, so rows give 359/2,160 = 16.62%; the 12-25 line `392/2,160 = 18.15%` was an off-host mercury2 preview. Seed 0, not in the official analysis.
+- No new experiment started (Brando, 12-20-2026: do just 1 important experiment).

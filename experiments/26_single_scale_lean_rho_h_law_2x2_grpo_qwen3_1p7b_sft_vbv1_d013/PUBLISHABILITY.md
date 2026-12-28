@@ -54,4 +54,12 @@ Design-stage QA, 12-13-2026: Cursor CLI and Gemini 4 Carbon (high, via agy) both
 
 ## Exp 26 outcome
 
-Pending; `scripts/finalize.sh` fills this in.
+Filled 12-27-2026 after mega-QA.
+
+**Outcome:** Exp 26 verdict **INCONCLUSIVE (PARTIAL)**, post-probe amended (A12), PARTIAL (HH_s0 missing, A16), complete seeds 1 and 2. L1 INCONCLUSIVE (2×2 spread 57.08 pp at C, exact permutation p = 20/105 = 0.1905). L3 FAIL (frozen 14B-math Eq. 7 ranks 3/10 pairs correctly at C; Kendall τ-b −0.40). L2 UNTESTED. See `RESULTS.md`.
+
+**Assessment:**
+- **arXiv:** borderline for a standalone preprint. The pre-declared bar in §1 said an INCONCLUSIVE outcome needs a seed/scale follow-up first. What makes a scoped single-scale technical report defensible is the clear component result: the frozen math Eq. 7 forecast ranks the Lean environments poorly (3/10 pairs, top-1 regret 58.70 pp vs 26.75 pp random), together with the adjacent weak/negative results (Exp 16 toy, 17, 18c, 25). If posted, it must lead with INCONCLUSIVE (PARTIAL), label secondary analyses (13/14-run ANOVA, HH_s0 [0%, 100%] bounds) as post-hoc, disclose A12 and A16, and say L2 is untested. It must not say "refuted" or "the ρ–H law does not transfer to Lean".
+- **Stanford SDR / SearchWorks:** suitable now for a technical report plus a curated code/data snapshot (strip `docs/meeting_notes/` and private material; choose a SearchWorks-cataloged collection).
+- **Venue paper:** not yet. Needs the L2 test at more scales, or more seeds, and coauthor consent.
+- **Remaining TODOs:** Varun Madan's consent and the ICLR 2027 preprint/anonymity check; coauthor list and order; GRPO and VeriBench citations; further related work; Exp 27 conclusion is now written, but the draft still carries those TODO markers; reserve SDR PURL/DOI.

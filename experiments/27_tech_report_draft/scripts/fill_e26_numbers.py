@@ -10,7 +10,7 @@ fc_p, an_p = X / "forecasts" / "e26_forecast.json", X / "analysis" / "out" / "re
 fc = json.loads(fc_p.read_text()) if fc_p.exists() else {}
 an = json.loads(an_p.read_text()).get("BUDGET", {}) if an_p.exists() else {}
 pts = lambda v: v * 100 if abs(v) <= 1.5 else v  # fraction -> points (guard if already points)
-f2 = lambda v: f"{v:.2f}"; f3 = lambda v: f"{v:.3f}"
+f2 = lambda v: f"{v:.2f}"; f3 = lambda v: f"{v:.4f}"
 M = {}
 def put(name, fn):
     try: M[name] = fn()
@@ -37,7 +37,7 @@ put("LthreeLabel", lambda: an["L3"]["label"])
 put("Pearson", lambda: f"{an['pearson']:+.2f}"); put("Spearman", lambda: f"{an['spearman']:+.2f}"); put("Kendall", lambda: f"{an['kendall_tau_b_no_ties']:+.2f}")
 put("RegretEqSeven", lambda: f2(100 * an["regret"]["eq7_top1"]))
 put("RegretRandom", lambda: f2(100 * an["regret"]["random_expected"]))
-put("Verdict", lambda: r"\textbf{" + an["verdict"].replace("&", r"\&") + r"} (machine label, PRE-QA)")
+put("Verdict", lambda: r"\textbf{" + an["verdict"].replace("&", r"\&") + r"} (post-probe amended (A12); PARTIAL: HH\_s0 missing (A16); after mega-QA)")
 names = [l.split("{\\E", 1)[1].split("}", 1)[0] for l in (here / "e26_placeholders.tex").read_text().splitlines() if l.startswith("\\newcommand")]
 out = here / "generated" / "e26_numbers.tex"; out.parent.mkdir(exist_ok=True)
 with open(out, "w") as f:

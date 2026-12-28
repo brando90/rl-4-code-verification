@@ -132,3 +132,11 @@ Fixes four operational bugs identified by `agy` Light QA (`paper_latex/ICML_2027
 **QA (round-robin: grok-ultra failed with a settings/model check error; reviewers were agy/Gemini and vals-codex).** Both: the abort is a legitimate correctness stop; finish without HH_s0; keep the gate; optionally report HH_s0's ckpt_u024 only as a descriptive partial point. Codex notes the existing held-out eval of HH_s0 ckpt_u024 (298/2160 = 13.8%) and says to reconcile its token count with the 6.0M estimate.
 
 **Consequence.** Seeds 1 and 2 are complete waves once UNI_s2 finishes (all 5 environments). Seed 0 lacks HH, so it is not a complete wave. The analysis uses seeds 1 and 2 and labels the verdict "(PARTIAL)". `finalize.sh` runs after the lanes finish their passes regardless of HH_s0. Results stay "post-probe amended (A12)".
+
+## A17 (12-27-2026 ~19:15 PST): finalization record — no change to the analysis or verdict rules
+
+Not a design change. Records the close-out of Exp 26.
+- End condition reached: lanes finished 12-27-2026 15:13 PST; 14/15 runs evaluated; HH_s0 missing per A16. Automatic finalize output `analysis/out/results_e26.json` (node commit `171e98be`) merged into main as `c88c1462`.
+- Final verdict after results-stage mega-QA (Copilot gpt-6-luna, Vals Claude Opus, Gemini 4 Carbon high; all APPROVE-WITH-FIXES): **INCONCLUSIVE (PARTIAL)**, post-probe amended (A12), PARTIAL, HH_s0 missing, L2 UNTESTED. L1 INCONCLUSIVE; L3 FAIL (component).
+- Labeling fixes only: p reported as 20/105 = 0.1905; A12 disclosure that natural LH/LL quadrants had ρ = 0; amendment timing (A16 post-hoc); forecast source (paper frozen 14B math coefficients); HH_s0 missing-not-at-random caveat; HALF statistics alongside BUDGET; PRE-QA tags replaced by the QA record.
+- HH_s0 `ckpt_u024` token count: 6,001,082 (32.6% of C); the earlier 8.443M double-counted the pre-A13 crashed attempt.

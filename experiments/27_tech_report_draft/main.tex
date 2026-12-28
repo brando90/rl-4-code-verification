@@ -21,9 +21,9 @@
 
 \title{Does the $\rho$--$H$ Environment-Utility Law Transfer to Lean~4 Code Verification?\\
 \large A Single-Scale Pre-Registered Test with Qwen3-1.7B on VeriBench\\[2pt]
-\normalsize Technical report draft --- \textcolor{red}{results pending (Experiment 26)}}
+\normalsize Technical report draft --- Experiment 26 final, post-probe amended (A12), PARTIAL}
 \author{Brando Miranda \and \TODO{coauthors and order to be confirmed; see PUBLISHABILITY notes}}
-\date{Draft of December 13, 2026}
+\date{Draft of December 13, 2026; updated December 27, 2026}
 
 \begin{document}
 \maketitle
@@ -33,7 +33,7 @@ In math reinforcement learning (RL), the held-out utility of an RL prompt distri
 from two measurements under the starting policy: usable signal density $\rho$ and effective coverage $H$
 \citep{rhoh_iclr_submission}. We ask whether this $\rho$--$H$ law carries over to a structurally different domain,
 Lean~4 verified code generation, where the verifier is the Lean kernel, responses are long structured files and
-the reward is strict and conjunctive. This report pre-registers (execution in progress) a scaled-down, single-scale test of the law in
+the reward is strict and conjunctive. This report pre-registers and reports a scaled-down, single-scale test of the law in
 Lean: one scale (Qwen3-1.7B after Lean supervised fine-tuning), the paper's policy-relative $2{\times}2$
 environment cells plus a uniform cell, a matched generated-token budget, three seeds per environment, and a
 Lean-checked strict pass@1 outcome on the 135-task VeriBench~V1 validation split. It tests existence (L1: does
@@ -98,7 +98,7 @@ L5 Target transfer & Cell effects on the within-source panel carry to VeriBench 
 % SRC: docs/PLAN.md :: | L5 Target transfer | Cell effects on the within-source panel carry to VeriBench
 \end{table}
 
-\paragraph{Contributions (planned).} (i) A pre-registered single-scale Lean test of the $\rho$--$H$ law
+\paragraph{Contributions.} (i) A pre-registered single-scale Lean test of the $\rho$--$H$ law
 (protocol locked on December 13, 2026 before any probe or training outcome; the forecast file is committed before
 the first training job and is not part of this draft); (ii) an audit of the prior adjacent-domain evidence produced in the same project
 (Section~\ref{sec:context}); (iii) the Experiment~26 result for L1 and L3, reported with its confidence intervals
@@ -206,7 +206,7 @@ repository does not name one} with the Experiment~25 recipe: learning rate $5\ti
 rollouts per update, 12{,}288 maximum new tokens, fp16 precision (the measured fallback after bf16 failed the 1\% mismatch gate in Experiments 21--24), identical overlong admission in
 \texttt{rl4cv.experience} and the trainer loss, and an in-loop mismatch gate (limit
 1\%). For Experiment~26, \texttt{train\_e26.py} differs from the Experiment~25 trainer only in the prompt set, a
-cumulative generated-token stop that trims the final update so every run lands within $\pm5\%$ of $C/2$ and $C$, and
+cumulative generated-token stop (as executed, the trainer stops at the first update whose cumulative generated tokens reach $C$ and does not trim the last update; AMENDMENTS.md item 4), and
 vLLM memory utilization for the shared GPUs.
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: lr 5e-6, 16 groups x 8 rollouts, 12,288 tokens
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: in-loop mismatch gate at most 0.14% on any update (limit 1%)
@@ -321,6 +321,9 @@ check. Every environment must have $\rho>0$ (a $\rho=0$ set is replaced by the n
 before freezing). A uniform cell (UNI) draws $n_{\text{cell}}$ prompts by stable hash from all 539 (so it can overlap
 the $2{\times}2$ cells). Cell rule used:
 \ECellRule; $n_{\text{cell}} = $ \ENcell.
+As executed, the fallback median split left the LH and LL quadrants with no mixed prompts, so $\rho=0$ there and the \S2.6 replacement could not fix it (A11, run halted 12-14-2026).
+After owner approval, the post-probe amendment A12 (12-20-2026, before any training) built padded mixed-support cells: the 93 mixed train tasks were split HH/LH/HL/LL $=44/45/2/2$ and each cell was padded with zero-signal tasks from the same admission half to $n_{\text{cell}}=104$.
+All results are therefore labeled \emph{post-probe amended (A12)}, and they test Eq.~7 on constructed mixed-density cells, not on the protocol's median-split quadrants; the natural LH/LL quadrants had $\rho=0$ at 1.7B. LL had $\rho=0$ on probes 2 and 3; only its probe mean is positive.
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: 1. Probe: three independent G=8 probes of the start policy on all 539 D-013 train tasks
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: (temperature 0.6, top_p 0.95, top_k 20, max 12,288 new tokens)
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: n_cell = the largest size all four cells can fill, minimum 24.
@@ -356,7 +359,7 @@ Kendall correlations and top-1 regret against the simple rules and a random pick
 mechanically: L1 FAIL $\to$ ``NOT SUPPORTED at 1.7B: environment choice does not move held-out Lean utility enough to
 forecast''; L1 PASS and L3 PASS $\to$ ``SUPPORTED at a single scale (L1, L3); L2 cross-scale transfer UNTESTED''; L1
 PASS and L3 FAIL $\to$ ``REFUTED for coefficient transfer at 1.7B; L2 UNTESTED''; otherwise ``INCONCLUSIVE''
-(``(PARTIAL)'' appended if fewer than 3 seed waves reach $C$ by the December 17, 2026 23:59 PST hard stop; fewer than 2
+(``(PARTIAL)'' appended if fewer than 3 seed waves reach $C$ by the hard stop (December 17, 2026 23:59 PST in the protocol; extended to December 31, 2026 23:59 PST by A12); fewer than 2
 waves forces ``INCONCLUSIVE (PARTIAL)''). Whatever the label, L2 remains untested.
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: Resampling unit for every CI: D-013 validation `group_id` clusters (from the split manifest), resampled **paired across all runs**
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: **FAIL** if p ≥ 0.05 and the spread point estimate is below 3.7 pp (the paper's smallest cell spread).
@@ -372,7 +375,7 @@ waves), Experiment~25's seed spread (23.7 points across the strict arm's three s
 INCONCLUSIVE. That outcome would be reported as such, not as support.
 % derived: 61.06-37.34=23.72; 50.23-3.82=46.41 from the Exp 25 run list cited in Section 4
 
-\section{Experiment 26: results \textcolor{red}{(placeholders until the runs finish)}}\label{sec:results}
+\section{Experiment 26: results}\label{sec:results}
 
 \begin{table}[h]\centering\small
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}lccccc@{}}\toprule
@@ -391,13 +394,34 @@ $\Rightarrow$ \ELthreeLabel. Correlations $\Uhat$ vs.\ $U$: Pearson \EPearson, S
 Top-1 regret: Eq.~7 \ERegretEqSeven, random pick (expected) \ERegretRandom\ points.
 \textbf{Overall (single scale; L2 untested):} \EVerdict.
 
-\paragraph{Figure plan.}
+\paragraph{Runs, seeds and deviations.} Of the 15 planned runs, 14 reached $C$ and were evaluated at $C/2$ and $C$.
+HH\_s0 aborted at update 26 on the inherited 1\% trainer/sampler log-prob mismatch gate (gate share $0.0108>0.01$; A16, decided post hoc on 12-27-2026 after held-out results of 13 runs had been seen, QA consensus: keep the gate, no imputation).
+A complete seed wave is a seed present for all five environments, so the pre-registered analysis uses seeds 1 and 2 (10 runs); seed 0 is incomplete.
+Per-run strict pass@1 at $C$ (\%): HH s1 60.28, s2 34.81; HL s0 1.11, s1 7.27, s2 2.41; LH s0 59.81, s1 58.80, s2 63.75; LL s0 3.10, s1 4.40, s2 3.98; UNI s0 5.65, s1 63.66, s2 62.13.
+At $C/2$: HH s1 50.09, s2 19.63; HL s0 1.02, s1 6.30, s2 4.72; LH s0 16.62, s1 44.86, s2 49.35; LL s0 2.78, s1 4.77, s2 4.68; UNI s0 5.32, s1 11.44, s2 6.99.
+Observed $U$ at $C/2$ (seeds 1--2, points): LH $+42.66$, HH $+30.42$, UNI $+4.77$, HL $+1.06$, LL $+0.28$.
+At $C/2$, L1 spread 42.38 points [35.05, 51.12], $p=30/105=0.2857$ (INCONCLUSIVE); L3 10-pair accuracy 0.10 [0.00, 0.20] (FAIL); Kendall $\tau_b=-0.80$. Overall at $C/2$: INCONCLUSIVE (PARTIAL).
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS.md :: | HH | missing | 50.09 | 19.63 |
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS.md :: | UNI | 5.32 | 11.44 | 6.99 | 5.65 | 63.66 | 62.13 |
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/analysis/out/results_e26.json :: "perm_p": 0.2857142857142857
+
+\paragraph{Baselines and regrets at $C$.} Top-1 regret (points): Eq.~7 (picks LL) \ERegretEqSeven; random pick (expected) \ERegretRandom; fixed HL 58.06; highest $H$, highest $\rho$ and highest mixedness (pick HH) 15.35.
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS.md :: fixed HL (pp) | 58.06
+
+\paragraph{Descriptive seed-0 and HH\_s0 notes.} The excluded seed-0 runs agree with seeds 1--2 on LH, HL and LL at $C$ (59.81\%, 1.11\%, 3.10\%), but UNI is bistable across seeds: UNI\_s0 stayed at 5.65\% while UNI\_s1 and UNI\_s2 reached 63.66\% and 62.13\%.
+HH\_s0's last checkpoint \texttt{ckpt\_u024} scored 298/2{,}160 $=$ 13.80\% at a reconciled 6{,}001{,}082 generated tokens (32.6\% of $C$); an earlier 8.443M figure double-counted a pre-A13 crashed attempt. This point is descriptive only.
+Because HH\_s0 was dropped for training instability, the two-seed HH mean could be biased upward if unstable runs tend to be poor; this does not change the verdict.
+The L1 spread is over the four $2{\times}2$ cells (UNI excluded). With two seeds the smallest attainable exact-permutation $p$ is $3/105=0.0286$, so L1 PASS was reachable; the observed $p=0.1905$ reflects these data.
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS.md :: 298/2,160 = 13.80%
+
+
+\paragraph{Figures.}
 Fig.~\ref{fig:rhoH}: the five environments in the $(\log\rho, H)$ plane (coordinates from the frozen forecast file),
 colored by observed $U$ at $C$ (from the post-run analysis). Fig.~\ref{fig:curves}: held-out strict pass@1 at $0$,
 $C/2$, $C$ per environment, seed points and mean. Fig.~\ref{fig:pred}: frozen $\Uhat$ vs.\ observed $U$ at $C$,
 titled with the pairwise rank accuracy.
 A schematic of the pipeline (probe $\to$ cells $\to$ frozen forecast $\to$ GRPO $\to$ Lean-checked eval) and an
-appendix figure of Experiment~25's seed spread are planned. Figures~\ref{fig:rhoH}--\ref{fig:pred} are generated by
+appendix figure of Experiment~25's seed spread remain to do. Figures~\ref{fig:rhoH}--\ref{fig:pred} are generated by
 \texttt{scripts/make\_figures.py} from the Experiment~26 outputs.
 
 \maybefig{figures/fig_rho_H.pdf}{Environments in the $(\log\rho,H)$ plane, colored by observed held-out utility.}{fig:rhoH}
@@ -461,8 +485,13 @@ that required re-scoring the update-0 gate) are dated in \texttt{AMENDMENTS.md}.
 \end{itemize}
 
 \section{Conclusion}
-\TODO{Write after Experiment 26 finalizes. Must restate: single scale, L2 untested, verdict label exactly as produced
-by the pre-registered rule: \EVerdict.}
+Experiment 26 tested the $\rho$--$H$ law in Lean 4 at a single scale (Qwen3-1.7B) with post-probe amended (A12) padded mixed-support cells.
+With HH\_s0 missing after the A16 gate abort, the analysis uses the complete seeds 1 and 2 and is labeled PARTIAL.
+The pre-registered verdict is \EVerdict.
+Environment choice moved held-out Lean utility strongly (L1 $2{\times}2$ spread \ELoneSpread\ points at $C$), but with two complete seeds the exact permutation test gives $p=$ \ELoneP, so L1 is \ELoneLabel.
+The frozen Eq.~7 forecast, using the paper's 14B math coefficients, ranked the environments poorly (L3 10-pair accuracy \ELthreeAcc, \ELthreeLabel; Kendall \EKendall), with top-1 regret \ERegretEqSeven\ points versus \ERegretRandom\ for a random pick.
+The overall label is not ``refuted'' because that branch requires L1 PASS.
+This is a caution for the repository's primary hypothesis, cross-scale form transfer (L2), but it is not a test of L2: L2 remains untested in Lean until the $2{\times}2$ is run at more scales with frozen cross-scale forecasts.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
