@@ -188,6 +188,12 @@ def evaluate_single_file(
     m1_target_rc, m1_target_err = compile_lean_snippet(m1_target_src, tmp_dir, f"{file_key}_m1t", timeout=timeout)
     res["m1_target_rc"] = m1_target_rc
 
+    if m1_target_rc == 124:
+        res["status"] = "m1_target_timeout"
+        res["m1_target_err"] = m1_target_err
+        cpath.write_text(json.dumps(res), encoding="utf-8")
+        return res
+
     if m1_target_rc != 0:
         res["status"] = "TARGET_COUPLED"
         res["m1_target_err"] = m1_target_err
@@ -223,7 +229,10 @@ def evaluate_single_file(
     m1_all_src, _ = core.erase_defs_to_axiom(b0_src, all_typed_defs, strip_theorems=False)
     m1_all_rc, _ = compile_lean_snippet(m1_all_src, tmp_dir, f"{file_key}_m1a", timeout=timeout)
     res["m1_all_rc"] = m1_all_rc
-    res["status"] = "HELPER_ONLY_COUPLED" if m1_all_rc != 0 else "COMPLETELY_DECOUPLED"
+    if m1_all_rc == 124:
+        res["status"] = "m1_all_timeout"
+    else:
+        res["status"] = "HELPER_ONLY_COUPLED" if m1_all_rc != 0 else "COMPLETELY_DECOUPLED"
     cpath.write_text(json.dumps(res), encoding="utf-8")
     return res
 
@@ -515,9 +524,11 @@ def main() -> None:
             tcr = (100.0 * n_coupled / n_eval) if n_eval else 0.0
             tcr_lo, tcr_hi = core.clopper_pearson_ci95(n_coupled, n_eval)
             n_non_eval = n_strict - n_eval
+            n_miss_hidden = n_coupled - n_hidden_known
             tcr_bound_lo = (100.0 * n_coupled / n_strict) if n_strict else 0.0
             tcr_bound_hi = (100.0 * (n_coupled + n_non_eval) / n_strict) if n_strict else 0.0
             tcvp_pct = (100.0 * n_tcvp / n_cells) if n_cells else 0.0
+            tcvp_bound_hi = (100.0 * (n_tcvp + n_non_eval + n_miss_hidden) / n_cells) if n_cells else 0.0
             sc_pct = (100.0 * n_coupled / n_cells) if n_cells else 0.0
 
             summary = {
@@ -539,6 +550,7 @@ def main() -> None:
                 "strict_and_coupled_pct": round(sc_pct, 2),
                 "tcvp_n": n_tcvp,
                 "tcvp_pct": round(tcvp_pct, 2),
+                "tcvp_full_manifest_bounds_pct": [round(tcvp_pct, 2), round(tcvp_bound_hi, 2)],
                 "n_coupled_with_hidden_receipt": n_hidden_known,
                 "status_counts": status_counts,
             }

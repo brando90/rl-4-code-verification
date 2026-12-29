@@ -241,4 +241,73 @@ fig.tight_layout()
 fig.savefig(fig_dir / "fig_cross_family_sft.pdf", bbox_inches="tight", pad_inches=0.04)
 plt.close(fig)
 
+# 4. Appendix Figure: Experiment 39 Kernel Specification-Coupling & Indirect-Reflexivity Discovery
+e39_path = repo / "experiments" / "39_kernel_specification_coupling_and_mutant_rejection_audit_start_29Dec2026" / "results" / "e39_results.json"
+if e39_path.exists():
+    e39 = json.loads(e39_path.read_text())
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.45), gridspec_kw={"width_ratios": [1.15, 1.0]})
+
+    # Left: Hidden Behavioral E2E vs. Kernel Target-Coupled TCVP@1 across all 29 conditions
+    conds = e39["conditions"]
+    xs, ys, cols, lbls = [], [], [], []
+    # Hidden E2E from Exp 30/26/29/38 vs TCVP@1 from Exp 39 (for coupled runs hidden_e2e == tcvp except tiny 0.37% diff on A_s1/HH_s1; UNI_s2 drops 53.70 -> 0.37!)
+    # Use strict_and_coupled vs strict (or TCR% vs strict%) so every number comes directly from e39_results.json!
+    for cname, cdata in conds.items():
+        k = cdata["kernel"]
+        st_pct = k["strict_pct"]
+        tcr_pct = k["tcr_pct"]
+        xs.append(st_pct)
+        ys.append(tcr_pct)
+        if cname == "UNI_s2_BUDGET":
+            cols.append("#d62728")
+        elif cname.startswith("B_drgrpo"):
+            cols.append("#9467bd")
+        elif cname.startswith("LH_"):
+            cols.append("#2ca02c")
+        elif cname == "gate_u0":
+            cols.append("#333333")
+        else:
+            cols.append("#1f77b4")
+        lbls.append(cname)
+
+    ax1.scatter(xs, ys, c=cols, s=34, edgecolor="black", linewidth=0.5, zorder=4)
+    ax1.axhline(100.0, color="#888888", linestyle=":", linewidth=0.7)
+    ax1.annotate(r"\texttt{UNI\_s2} (0.62\%, 160/161 hack)", (61.85, 0.62),
+                 xytext=(24, 18), textcoords="offset points",
+                 arrowprops={"arrowstyle": "->", "color": "#d62728", "lw": 0.9},
+                 fontsize=6.4, fontweight="bold", color="#d62728")
+    ax1.annotate(r"28/29 other ckpts: 99.3--100\%" + "\n" + r"(2,489/2,491 coupled; gold 132/132)",
+                 (35.0, 99.8), xytext=(12, 62), textcoords="data",
+                 arrowprops={"arrowstyle": "->", "color": "#1f77b4", "lw": 0.8},
+                 fontsize=6.2, color="#1f77b4")
+    ax1.set_xlim(-3, 72)
+    ax1.set_ylim(-8, 112)
+    ax1.set_xlabel(r"Val strict pass@1 on $k{\in}\{0,1\}$ (\%)")
+    ax1.set_ylabel(r"Kernel target-coupling rate TCR (\%)")
+    ax1.set_title(r"(a) Lean 4.22 kernel erasure (29 ckpts, 2,724 files)")
+    ax1.grid(True, alpha=0.22, linewidth=0.5)
+
+    # Right: Exp 26 14-run B200 Environment Means under Hidden E2E vs. Kernel-Coupled TCVP@1
+    order = ["LH", "HH", "UNI", "HL", "LL"]
+    h_means = [54.57, 38.70, 39.26, 3.09, 2.84]
+    tcvp_m = [e39["primary_hypotheses_holm4"]["H39-3_downstream_survival"]["e26_tcvp_env_means"][e] for e in order]
+    ex = np.arange(len(order))
+    w = 0.36
+    ax2.bar(ex - w/2, h_means, width=w, color="#cccccc", edgecolor="#444444", linewidth=0.5, label=r"Hidden E2E (8/10)")
+    ax2.bar(ex + w/2, tcvp_m, width=w, color=["#2ca02c", "#1f77b4", "#d62728", "#ff7f0e", "#8c564b"],
+            edgecolor="black", linewidth=0.5, label=r"TCVP@1 ($H$/$S_{\mathrm{MM}}$/$\rho$ 9/10, 1-sided $p{=}0.042$)")
+    for i, (hv, tv) in enumerate(zip(h_means, tcvp_m)):
+        ax2.text(i + w/2, tv + 1.4, f"{tv:.1f}", ha="center", va="bottom", fontsize=6.0, fontweight="bold")
+    ax2.set_xticks(ex)
+    ax2.set_xticklabels(order, fontsize=7.0)
+    ax2.set_ylim(0, 68)
+    ax2.set_ylabel(r"End-to-end verified pass@1 (\%)")
+    ax2.set_title(r"(b) Exp 26 B200: Hidden E2E vs. TCVP@1")
+    ax2.legend(frameon=False, loc="upper right", fontsize=5.8)
+    ax2.grid(True, axis="y", alpha=0.22, linewidth=0.5)
+
+    fig.tight_layout(w_pad=1.5)
+    fig.savefig(fig_dir / "fig_exp39_spec_coupling.pdf", bbox_inches="tight", pad_inches=0.04)
+    plt.close(fig)
+
 print("Generated ICML figures:", sorted(p.name for p in fig_dir.glob("*.pdf")))

@@ -1,26 +1,26 @@
 \section{Related Work, Limitations, and Conclusion}\label{sec:related}
 
 \paragraph{Related work.}
-\emph{Scaling laws and pre-RL environment selection.}
+\emph{Scaling laws and environment selection.}
 Pre-training scaling laws predict loss smoothly from parameter and token budgets \citep{hoffmann2022chinchilla}, whereas post-training RLVR \citep{lambert2024tulu3,deepseekr1} hinges on prompt distributions and verifiable signal.
-\citet{rhoh_parent} fit Eq.~7 over $(\rho, H)$ on math RL (LOSO RMSE $2.09$ pp, 14B holdout $2.29$ pp, alongside 8B/uniform boundaries).
+\citet{rhoh_parent} fit Eq.~7 over $(\rho, H)$ on math RL (LOSO RMSE $2.09$ pp, 14B holdout $2.29$ pp, plus 8B/uniform boundaries).
 % SRC: docs/PLAN.md :: Leave-one-scale-out (LOSO) RMSE 2.09.
-We deliver the first pre-registered cross-domain and Lean~4 test of this law, isolating Eq.~7's RG pre-RL length collinearity \citep{stojanovski2025reasoninggym}, why linear $-b_\rho\log\rho$ diverges under sparse verification, and fixed-token update-amplification cliffs.
+We deliver the first pre-registered cross-domain and Lean~4 test of this law, isolating Eq.~7's RG length collinearity \citep{stojanovski2025reasoninggym}, why $-b_\rho\log\rho$ diverges under sparse verification, and update-amplification cliffs.
 
-\emph{GRPO advantage normalization, reward shaping, and overoptimization.}
+\emph{GRPO normalization, shaping, and overoptimization.}
 Critic-free group-relative policy gradients---RLOO \citep{ahmadian2024rloo}, GRPO \citep{shao2024deepseekmath}, DAPO \citep{yu2025dapo}, and Dr.GRPO \citep{liu2025drgrpo}---dominate RLVR.
-While \citet{liu2025drgrpo} showed GRPO's std division biases question difficulty under binary rewards, we isolate a distinct failure under \emph{dense partial credit}: scale-invariant amplification of all-fail nuisance variance left intact by \texttt{trl}/\texttt{verl} $\varepsilon$-stabilizers ($1.01{\times}$).
-Unlike policy-invariant MDP shaping \citep{ng1999shaping} or RLHF overoptimization \citep{gao2023overoptimization}, our reruns show a seed-2 contrast---Dr.GRPO succeeds on 2/2 collapsing seeds while 1-seed gating starves shaping---and our $29{,}699$-test audit separates functional correctness from proof compression.
+While \citet{liu2025drgrpo} showed std division biases difficulty under binary rewards, we isolate a distinct failure under \emph{dense partial credit}: scale-invariant amplification of all-fail nuisance variance left intact by \texttt{trl}/\texttt{verl} $\varepsilon$-stabilizers ($1.01{\times}$).
+Unlike policy-invariant shaping \citep{ng1999shaping} or RLHF overoptimization \citep{gao2023overoptimization}, Dr.GRPO rescues $2/2$ collapsing seeds where gating starves shaping, and our $29{,}699$-test + Lean~4.22 \texttt{axiom}-erasure audits separate executable correctness from indirect-reflexivity hacking.
 
-\emph{Train-inference precision and Lean~4 formal verification.}
-\citet{qi2025fp16} flagged \texttt{bf16} train-inference mismatch in colocated RL engines \citep{kwon2023vllm}; we extend this across $7$ models/$5$ families, isolate 7-bit rounding vs.\ \texttt{fp32} across PyTorch attention kernels, and measure its downstream RLVR effect under DAPO clipping (Exp~38).
-In Lean~4 \citep{moura2021lean4}, LeanDojo \citep{yang2023leandojo}, DeepSeek-Prover-V2 \citep{ren2025deepseekproverv2}, and Goedel-Prover-V2 \citep{lin2025goedelproverv2} target math proving, whereas verified code benchmarks---\texttt{veribench@1.3} \citep{veribench_release}, FVAPPS \citep{fvapps}, Vericoding \citep{vericoding}, VERINA \citep{verina}, FVSpec \citep{fvspec}, and CLEVER \citep{clever} (excluded for HumanEval overlap)---couple executable code with kernel-checked specs.
+\emph{Train-inference precision and Lean~4 verification.}
+\citet{qi2025fp16} flagged \texttt{bf16} mismatch in colocated RL engines \citep{kwon2023vllm}; we extend this to $7$ models/$5$ families, isolate 7-bit rounding vs.\ \texttt{fp32}, and measure its RLVR effect under DAPO clipping (Exp~38).
+In Lean~4 \citep{moura2021lean4}, LeanDojo \citep{yang2023leandojo}, DeepSeek-Prover-V2 \citep{ren2025deepseekproverv2}, and Goedel-Prover-V2 \citep{lin2025goedelproverv2} target math proving, whereas verified code benchmarks---\texttt{veribench@1.3} \citep{veribench_release}, FVAPPS \citep{fvapps}, Vericoding \citep{vericoding}, VERINA \citep{verina}, FVSpec \citep{fvspec}, and CLEVER \citep{clever} (excluded for HumanEval overlap)---couple code with kernel-checked specs.
 % SRC: docs/DATASETS.md :: **Do not use.** It is derived from HumanEval, which overlaps VeriBench's `humaneval_set`.
 
 \paragraph{Limitations.}
-(1)~\textbf{Single scale (L2 deferred):} Exp~26 evaluates Qwen3-1.7B only; cross-scale Lean transfer (4B--14B) is future work (\cref{app:gemma}).
-(2)~\textbf{A16 \& A12:} Aborted \texttt{HH\_s0} leaves pre-reg.\ A16 2-wave $4{\times}2$ perm \texttt{INCONCLUSIVE (PARTIAL)} ($p{=}20/105{=}0.191$, floor $3/105$; all-14 $p_{\mathrm{range}}{=}0.168$), though expl.\ ANOVA holds ($p{=}0.0069, p_F{=}0.0119$; $[0\%,100\%]$ MNAR bounds); A12 co-orders $\rho,H$.
-(3)~\textbf{Controls, FSC, \& validation-only scope:} Dr.GRPO reruns ($59.95\%, 62.41\%$, H200) are update-matched, 1-seed gating used A4000 (\cref{app:e29}), strict/hidden scoring checks execution rather than FSC, RL overlaps SFT train tasks, and the $222$-task test split remains strictly sealed for future cross-scale (L2/L5) evaluation (validation-only here).
+(1)~\textbf{Single scale:} Exp~26 tests Qwen3-1.7B only (4B--14B L2 future work, \cref{app:gemma}).
+(2)~\textbf{A16 \& A12:} Aborted \texttt{HH\_s0} leaves post-hoc A16 perm \texttt{INCONCLUSIVE (PARTIAL)} ($p{=}0.191$; expl.\ ANOVA $p_F{=}0.0119$ holds over MNAR bounds); A12 co-orders $\rho,H$.
+(3)~\textbf{Controls, FSC, \& scope:} Dr.GRPO ($59.95\%, 62.41\%$, H200) beats A4000 gating ($3.80\%$ at $1.56{\times}$ tok, $7.78\%$ at $48$u; H200 replicates deferred, \cref{app:e29}); Exp~39 checks necessary erasure sensitivity (not FSC/mutant completeness), RL overlaps SFT train tasks, and the $222$-task test split stays sealed.
 
 \paragraph{Conclusion.}
-Across Reasoning Gym and Lean~4 GRPO, we isolate where pre-RL utility laws and reward shaping hold or fail: pre-RL length control collapses Eq.~7 on RG ($r{=}{+}0.055$) while $H$/$S_{\mathrm{MM}}$ stays positive ($+0.614$) and cuts Math+RG regret $2.24{\times}$; across $14/15$ B200 Lean runs ($30{,}240$ cells), pre-reg.\ A16 L1 is \texttt{INCONCLUSIVE (PARTIAL)} ($p{=}0.191$) while expl.\ ANOVA yields $+57.19$ pp ($p{=}0.0069, p_F{=}0.0119$), inverting Eq.~7 ($2/10$) while $H$/$S_{\mathrm{MM}}$/$\rho$ hit $8/10$ ($p{=}0.117$); \texttt{fp16} cures 7-bit \texttt{bf16} mismatch on $7/7$ models ($p{=}0.0078$) while DAPO clipping preserves $54.58\%$; and update-matched Dr.GRPO succeeds on $2/2$ collapsing smooth seeds ($59.95\%, 62.41\%$) while 1-seed gating stalls ($7.78\%$), backed by $29{,}694/29{,}699$ ($99.983\%$) hidden passes.
+Across RG and Lean~4 GRPO, we isolate where utility laws and shaping succeed or break: pre-RL length control collapses Eq.~7 on RG ($r{=}{+}0.055$) while $H$/$S_{\mathrm{MM}}$ holds ($+0.614$, $2.24{\times}$ lower regret); across $14/15$ B200 Lean runs, post-hoc A16 L1 is \texttt{INCONCLUSIVE (PARTIAL)} ($p{=}0.191$) while expl.\ ANOVA yields $+57.19$ pp ($p_F{=}0.0119$); \texttt{fp16} cures 7-bit \texttt{bf16} mismatch on $7/7$ models ($p{=}0.0078$) while DAPO keeps $54.58\%$; Dr.GRPO rescues $2/2$ collapsing seeds ($59.95\%, 62.41\%$) where gating stalls ($3.80\%$ at $1.56{\times}$ tok, $7.78\%$ $48$u); and pre-reg.\ Lean~4.22 \texttt{axiom}-erasure exposes \texttt{UNI\_s2}'s indirect-reflexivity hack ($160/161$ decoupled) vs.\ $99.92\%$ elsewhere, lifting $H$/$S_{\mathrm{MM}}$/$\rho$ to $9/10$ ($\tau{=}{+}0.80$, 1-sided $p{=}0.042$, 2-sided $0.083$) on \texttt{TCVP@1}.

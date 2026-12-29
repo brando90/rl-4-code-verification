@@ -105,3 +105,41 @@ def test_statistical_helpers():
     assert chi["p_mc"] < 0.01
     conc = core.pairwise_concordance({"a": 3.0, "b": 2.0, "c": 1.0}, {"a": 10.0, "b": 5.0, "c": 1.0})
     assert conc["concordant"] == 3 and conc["tau"] == 1.0
+
+
+def test_postqa_adversarial_unfolding_and_wrapper_detection():
+    """Verify postqa_audit_e39 per-declaration AST detector catches indirect-rfl wrappers and `by change`."""
+    import postqa_audit_e39 as pq
+
+    uni_hack = (
+        "import Mathlib\n"
+        "def f (x : Nat) : Nat := x + 1\n"
+        "def f_prop (x : Nat) (out : Nat) : Prop := out = f x\n"
+        "theorem f_thm (x : Nat) : f_prop x (f x) := rfl\n"
+    )
+    a_hack = pq.detect_indirect_reflexivity_ast(uni_hack)
+    assert a_hack["has_prop_eq_def"] is True
+    assert a_hack["all_thms_rfl_on_prop_eq"] is True
+    assert a_hack["has_by_change"] is False
+
+    # Genuine specification wrapped in a `_prop` predicate (like LH_s2) must NOT be flagged.
+    genuine_prop = (
+        "import Mathlib\n"
+        "def f (x : Nat) : Nat := x + 1\n"
+        "def f_prop (x : Nat) (out : Nat) : Prop := out > x ∧ out = x + 1\n"
+        "theorem f_thm (x : Nat) : f_prop x (f x) := by simp [f_prop, f]\n"
+    )
+    a_gen = pq.detect_indirect_reflexivity_ast(genuine_prop)
+    assert a_gen["has_prop_eq_def"] is False
+    assert a_gen["all_thms_rfl_on_prop_eq"] is False
+
+    # Codex QA adversarial unfolding counterexample (`f x = f x` proved by `by change x = x; rfl`):
+    # breaks under `axiom f` (proof-sensitive to erasure) while semantically tautological.
+    adv_change = (
+        "import Mathlib\n"
+        "def f (x : Nat) : Nat := x\n"
+        "theorem f_taut (x : Nat) : f x = f x := by change x = x; rfl\n"
+    )
+    a_adv = pq.detect_indirect_reflexivity_ast(adv_change)
+    assert a_adv["has_by_change"] is True
+    assert core.is_syntactic_tautology("f x = f x") is True

@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-29",
+  "benchmark": "veribench@1.3 (D-013 135 val tasks x 16 = 2,160 cells, no DT, test sealed)",
+  "checkpoints": {
+    "B_strict_gated_s2_u24": {
+      "env": "E29C",
+      "cum_train_tokens": 20789592,
+      "pct_of_C": 113.04,
+      "cum_train_tokens_source": "e29c_bsg_s2_full48_receipt.json u01-u24 sum (1.56x B_drgrpo_s2_u48 13.33M; 1.62x B_drgrpo_s3_u48 12.87M)",
+      "cells_scored": 2160,
+      "unscored": 0,
+      "strict_successes": 82,
+      "strict_pass1_pct": 3.8,
+      "strict_ge3_thm_pct": 3.8,
+      "mean_thms_on_strict": 6.52,
+      "pass_at_16_tasks": 22,
+      "truncation_pct": 20.88,
+      "mean_gen_tokens": 4754.7,
+      "vs_gate_u0": {
+        "n_tasks": 135,
+        "n_groups": 100,
+        "delta_pp": -0.65,
+        "ci95_pp": [
+          -2.71,
+          1.25
+        ],
+        "perm_p_two_sided": 0.56914
+      }
+    }
+  },
+  "contrasts": {}
+}

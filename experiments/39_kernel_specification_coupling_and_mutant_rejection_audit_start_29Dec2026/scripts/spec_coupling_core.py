@@ -162,8 +162,8 @@ def _top_level_colon_index(header_after_name: str) -> Optional[int]:
 
 def parse_top_blocks(clean: str) -> List[Dict[str, Any]]:
     """Parse top-level commands (column-0 or indented) with namespace tracking and exact character spans."""
-    # Restrict to indentation <= 2 spaces or true command boundaries at column 0 for top-level commands,
-    # while allowing indented commands inside `namespace` blocks; ignore indented `where` sub-defs (indent >= 2 inside def).
+    # Restrict to column 0 or indentation <= 2 spaces for top-level/namespace commands,
+    # dropping indented `end` lines and deeper indented sub-defs (indent > 2 inside `where`/tactics).
     raw_matches = list(TOP_CMD_RE.finditer(clean))
     # Filter out indented commands that belong inside a tactic proof or `where` block (heuristic: indent > 0 except namespace/section/end/def/abbrev/theorem/lemma/example at indent <= 2 when not inside a proof).
     matches: List[re.Match[str]] = []
