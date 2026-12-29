@@ -1,0 +1,34 @@
+{
+  "experiment": "39_kernel_specification_coupling_and_mutant_rejection_audit_start_29Dec2026",
+  "frozen_date": "12-29-2026",
+  "benchmark": "veribench@1.3",
+  "split": "D-013 validation (135 tasks, 100 group_ids); 222-task test split strictly sealed",
+  "lean_toolchain": "4.22.0",
+  "api_spend_usd": 0.0,
+  "multiple_comparison_correction": "Holm-Bonferroni across m=4 primary tests (familywise alpha=0.05)",
+  "hypotheses": {
+    "H39-1_control_validity": {
+      "gold_evaluable_tcr_min_pct": 80.0,
+      "synthetic_neg_control_tcr_exact_pct": 0.0,
+      "synthetic_neg_control_n": 10,
+      "primary_test": "exact Fisher test (gold vs synthetic controls), Holm-4 alpha=0.05"
+    },
+    "H39-2_seed_bifurcation": {
+      "cohort": "15 escaping post-RL checkpoints with strict pass@1 >= 30%",
+      "range_threshold_pp": 40.0,
+      "primary_test": "Monte-Carlo Pearson chi2 homogeneity (10000 perms), Holm-4 alpha=0.05"
+    },
+    "H39-3_downstream_survival": {
+      "exp26_high_vs_starved_min_pp": 10.0,
+      "exp26_primary_test": "14-run one-way ANOVA F(4,9) + 50000-draw perm p_F on TCVP@1, Holm-4 alpha=0.05",
+      "exp26_ranking_check": "H / S_MM(rho0=2) pairwise concordance > frozen Eq. 7 on TCVP@1",
+      "exp29c_primary_test": "B_drgrpo_s3 TCVP@1 vs gate_u0 via 100-group paired permutation, Holm-4 alpha=0.05",
+      "exp29c_token_matched_check": "B_strict_gated_s2_u24 (20.79M tok) vs B_drgrpo_s2/s3 (13.33M/12.87M tok)"
+    },
+    "H39-4_decoupled_mechanism": {
+      "cohort": "All TARGET_DECOUPLED files (B0==0, M1_notheorems==0, M1_target==0)",
+      "decomposition": ["HELPER_ONLY_COUPLED", "COMPLETELY_DECOUPLED", "M1_ALL_INELIGIBLE"],
+      "primary_test": "Exact binomial + CP95 on HELPER_ONLY vs COMPLETELY_DECOUPLED, Holm-4 alpha=0.05"
+    }
+  }
+}
