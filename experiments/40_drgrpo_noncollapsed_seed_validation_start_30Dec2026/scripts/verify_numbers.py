@@ -1,7 +1,6 @@
 """Reproduce the locked experiment 40 analysis from cell receipts and verify the saved numbers."""
 import argparse
 import csv
-import hashlib
 import json
 import statistics
 import sys
@@ -109,8 +108,22 @@ def analyze():
     prov = json.loads((D / "provenance.json").read_text())
     require(len(prov["shards"]) == 48 and prov["scorer"] == SCORER_HASH
             and prov["validation_ids"] == IDS_HASH, "Source mismatch")
+    cutoff = json.loads((D / "cutoff.json").read_text())
+    compiler = json.loads((D / "compiler.json").read_text())
+    require(compiler["cells"] == 2160 and not compiler["remaining_k"], "Unfinished scoring")
+    require(set(compiler["compiler"]) == set(compiler["shards"]) == {str(i) for i in range(16)},
+            "Compiler evidence missing")
+    for receipt in (cutoff, compiler):
+        require(receipt["cells"] == 135 * len(receipt["shards"]), "Shard count mismatch")
+        for k, digest in receipt["shards"].items():
+            require(prov["shards"]["dr-" + k] == digest, "Archived shard changed")
+    require(all(f"standard-{k}" in prov["shards"] for k in range(32)),
+            "Missing comparator shard")
     dr = read("dr", 16)
     result = paired(dr, read("standard", 32), ids)
+    receipts = compiler["compiler"].values()
+    result["compiler_calls"] = sum(sum(row["calls"].values()) for row in receipts)
+    result["compile_timeouts"] = sum(len(row["timeouts"]) for row in receipts)
     successes = [r for r in dr.values() if int(r["strict"])]
     result["truncated"] = sum(int(r["truncated"]) for r in dr.values())
     result["strict_ge3"] = sum(int(r["theorems"]) >= 3 for r in successes)
