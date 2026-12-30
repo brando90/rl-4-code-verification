@@ -22,3 +22,5 @@ python3 "$e/scripts/score_seed0.py" && python3 "$e/scripts/audit_seed0.py"
 ```
 
 3. Compare the host's `standard.csv`, `dr.csv`, `audit.csv`, `provenance.json` and `audit_provenance.json` with the receipts. Source text, generated completions, weights and compiler logs remain on SNAP. The CSV fields identify the task, sample index, group, binary outcome and diagnostics. The 270-row audit includes failed draws so that the denominator remains fixed. The experiment never trains or generates during reproduction.
+
+For a cutoff snapshot on skampere1 run `python3 "$e/scripts/check_receipts.py" --snapshot`. It archives all finished validation shards and returns their IDs, counts and digests without running a statistical test. After scoring finishes, omit the flag to check every captured source, setup file and compiler stream against the recorded hashes. A compile timeout is a failed compile in the frozen strict scorer. An invalid erasure control or an erasure timeout leaves proof dependence unknown.

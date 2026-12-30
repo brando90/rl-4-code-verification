@@ -48,3 +48,26 @@ def test_unknowns_and_observed_failure():
     a["t", 0]["b0_rc"] = "1"
     with pytest.raises(ValueError):
         v.diagnostic(a, a)
+
+
+def test_compiler_receipt_integrity(tmp_path):
+    import json
+    spec = importlib.util.spec_from_file_location("e40_receipts", SCRIPTS / "check_receipts.py")
+    c = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(c)
+    folder = tmp_path / "call_bound"
+    folder.mkdir()
+    for name in ("stdout.log", "stderr.log", "source_0.lean"):
+        (folder / name).write_text("")
+    digest = c.sha(folder / "stdout.log")
+    entry = {"state": "TIMEOUT", "compiler": {"version": "Lean 4.22.0"},
+             "context": {"cli_sha256": c.SCORER_HASH}, "stdout_sha256": digest,
+             "stderr_sha256": digest, "sources": [{"sha256": digest, "snapshot": "source_0.lean"}],
+             "setups": [], "stage": "initial_compile", "timed_out": True, "timeout_seconds": 600}
+    (folder / "execution.json").write_text(json.dumps(entry))
+    result = c.compiler_receipt(tmp_path)
+    assert result["calls"] == {"initial_compile": 1}
+    assert len(result["timeouts"]) == 1
+    (folder / "stderr.log").write_text("changed")
+    with pytest.raises(ValueError, match="Compiler log hash changed"):
+        c.compiler_receipt(tmp_path)
