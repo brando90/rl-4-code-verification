@@ -6,6 +6,8 @@
 
 **Creating training data? Start with the [VeriBench data format guide and complete Python/Lean examples](docs/veribench_data_format/README.md).** It explains the required sections, meaningful proved properties, validation commands, and training-data eligibility; the original example archive is included.
 
+Experiment 40 tests whether the reward choice also helps a previously successful training seed on [VeriBench validation](experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/PREREG.md).
+
 ## Ranked Experiment Guide for ICML 2027 Paper Inclusion (Updated 12-29-2026)
 
 This table ranks **every experiment line in the repository (`01`–`39`)** strictly by scientific impact and readiness for the ICML 2027 submission ([`paper_latex/ICML_2027_RL4CV/00_main_icml2027.pdf`](paper_latex/ICML_2027_RL4CV/00_main_icml2027.pdf)), with **0 `(active)` or `provisional` entries in the strict 8-page main body**, `14/15` completed Exp 26 runs (`HH_s0` gate-aborted per post-hoc complete-wave A16), `2/2` collapsing-seed `Dr.GRPO` causal rescues (beating 1-seed `Strict-Gated` despite `Strict-Gated` consuming `1.56×–2.66×` more tokens), and **Exp 39's pre-registered Lean 4.22 kernel erasure-sensitivity discovery** (`UNI_s2` indirect-reflexivity wrapper hack in `1/15` escaping runs vs. `99.92%` erasure sensitivity elsewhere, lifting $H$/$S_{\mathrm{MM}}$/$\rho$-only to `9/10`, $\tau=+0.80$, unadjusted 1-sided $p=0.042$, 2-sided $0.083$). All Lean metrics below are strict `kernel_binary` pass@1 (`no DT`, `veribench@1.3`); the `222`-task test split remains **strictly sealed** until Brando's explicit written sign-off.
