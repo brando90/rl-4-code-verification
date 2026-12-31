@@ -181,7 +181,7 @@ We selected seed~2 after its standard run had failed.
 We fixed this comparison after generation and before scoring the new gated responses.
 The archived strict result was known.
 We verified its scores and repeated the hidden tests and erasure probes for both runs.
-The scorer for the new run indexed only the 135 validation references.
+The new gated scorer and both audits used only the 135 validation references. We checked archived strict rows against validation sources and compiler records without loading any reference index.
 
 \begin{center}
 \begin{tabular}{@{}lrr@{}}
@@ -214,6 +214,8 @@ The strict difference was $+37.31$ percentage points (95\% interval $[31.65,42.9
 Seven gated draws timed out during compilation, including two in the smaller panel. We counted them as failures.
 All evaluable hidden checks passed, but some suites were incomplete.
 We left 16 Dr.GRPO and seven gated outcomes unresolved.
+These include one hidden-test adapter type mismatch for Dr.GRPO (11 of 14 checks ran) and one failed theorem-free erasure control for gating.
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 11 of 14 checks could run
 Even crediting all seven gated cases and none of the 16 Dr.GRPO cases leaves a difference of $(143-55)/270$, or $+32.59$ points.
 The opposite assignments give $+41.11$ points.
 % SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: +37.31 | [31.65, 42.99]

@@ -151,6 +151,7 @@ def load_arm(arm, groups):
     meta = read(f"{arm}/audit_provenance.json")
     probes = read(f"{arm}/probes.json")
     require(meta["unique"] == len(sources) and meta["invocations"] == len(probes), "Probe accounting")
+    check_probe_failures(arm, audit, probes, read("probe_failures.json")[arm])
     require(
         "4.22.0" in meta["lean"] and meta["hidden_manifest"] == read("inputs.json")["suites"], "Audit inputs"
     )
@@ -162,6 +163,27 @@ def load_arm(arm, groups):
         "probes": len(probes),
         "probe_status": dict(Counter(r[0] for r in probes.values())),
     }
+
+
+def check_probe_failures(arm, audit, probes, details):
+    """Reconcile expected failures after erasure and every other failing probe by source."""
+    by_id = {r["source_id"]: r for r in audit.values() if r["strict"] == "1"}
+    target = {s + "_m1t" for s, r in by_id.items() if r["status"] == "TARGET_COUPLED"}
+    require(all(v[:2] in (["ok", 0], ["error", 1]) for v in probes.values()), "Probe timeout or bad exit")
+    errors = {name for name, v in probes.items() if v[0] == "error"}
+    require(errors == target | set(details) and not target.intersection(details), "Unexplained probe exit")
+    for name, record in details.items():
+        source = record["source"]
+        row = by_id[source]
+        if arm == "dr":
+            require(name == "E40H" + source + "_Bridge" and source + "_m1t" in target, "Adapter failure")
+        else:
+            require(name == source + "_m1nt" and row["m1_nothm_rc"] == "1", "Erasure control failure")
+        require(
+            int(row["n_eval"]) == int(row["n_pass"]) == record["n_pass"] == record["n_evaluable"]
+            < record["n_tests"] and not record["fully_applicable"] and joint(row) == (0, 1),
+            "Incomplete check must stay unresolved",
+        )
 
 
 def bootstrap(groups, dr, gate):
@@ -245,12 +267,13 @@ def verify():
         train = training[arm]["training"]
         require(train["updates"] == 48 and train["total_rollouts"] == 6144, "Incomplete training")
         require(train["updates_gate_gt_1pct"] == train["nonfinite_params_total"] == 0, "Training gate")
-    devices = read("capacity.json")["gpus"]
-    require(
-        len(devices) == 8
-        and all(r["model"] == "NVIDIA H200" and r["compute_processes"] > 0 for r in devices),
-        "Check reported H200 occupancy",
-    )
+    for evidence in ("capacity.json", "capacity_final.json"):
+        devices = read(evidence)["gpus"]
+        require(
+            len(devices) == 8 and {r["index"] for r in devices} == set(range(8))
+            and all(r["model"] == "NVIDIA H200" and r["compute_processes"] > 0 for r in devices),
+            "Check reported H200 occupancy",
+        )
     dr, ds = load_arm("dr", groups)
     gate, gs = load_arm("gate", groups)
     paired = bootstrap(groups, dr, gate)

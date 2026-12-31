@@ -40,14 +40,15 @@ Replaying all $43{,}008$ Exp~25 rollouts across 8 estimators (Exps~29B, 36; \cre
 Crucially, \textbf{our GRPO loss implementation already used $\varepsilon{=}10^{-4}$} (\texttt{trl} default; \texttt{verl} $10^{-6}$), cutting \texttt{B\_s2}'s all-fail:strict-mix energy ratio only \textbf{$1.01{\times}$} ($87.39\%{\to}87.23\%$), whereas \textbf{Dr.GRPO} cuts that ratio \textbf{$36.9{\times}$--$113.5{\times}$} (\texttt{B\_s2} $14.03\%$) and \textbf{Strict-Gated} cuts it to \textbf{$0.00\%$}.
 Chronological replay (Exp~34; \cref{app:e34}) shows $76.99\%$--$85.45\%$ all-fail energy already in \texttt{u1--8} across all 4 Arm~B seeds (supporting bistable risk rather than early separation; Exp~37 power: $0.0\%$--$7.3\%$ at $3$v$4$).
 \paragraph{Does removing the scaling help?}
-We reran the two low-scoring seeds for 48 updates on H200s.
+We chose two seeds after they failed and reran them for 48 updates on different hardware (H200s).
 Our Dr.GRPO variant subtracts the group mean without dividing by the group standard deviation.
-Seed~2 improved from $3.82\%$ to $59.95\%$ ($1{,}295/2{,}160$).
-Seed~3, added after the initial prediction, improved from $15.65\%$ to $62.41\%$ ($1{,}348/2{,}160$).
+For seed~2 the strict rate rose from $3.82\%$ to $59.95\%$ ($1{,}295/2{,}160$).
+Seed~3, added after the initial prediction, went from $15.65\%$ to $62.41\%$ ($1{,}348/2{,}160$).
 These two reruns averaged $61.18\%$ (sample standard deviation $1.74$ points).
 The original prediction required both interventions to recover seed~2.
 It failed because zeroing all advantages in groups without a strict success reached only $7.78\%$ ($168/2{,}160$) on an A4000.
 Repeating the gate on an H200 yielded $22.64\%$ ($489/2{,}160$), still below $59.95\%$ for centering alone (\cref{app:e29,app:e41}).
+Even on matched hardware, changing both scaling and gating prevents isolating the effect of scaling.
 % SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 489/2,160 (22.64%)
 
 \paragraph{A seed that already learned.}
@@ -73,9 +74,8 @@ The interval conditions on the two checkpoints, which were trained on different 
 
 \paragraph{Do the proofs depend on the program?}
 Across 28 conditions, programs passing strict verification passed $29{,}694/29{,}699$ applicable hidden tests (\cref{app:e30}).
-These tests exercise the code, but tell us little about what the proof establishes.
-For instance, suppose the specification for a function $f$ says that a proposed output $r$ equals $f(x)$.
-The theorem that $f(x)$ satisfies this specification follows from $f(x)=f(x)$, even if the program computes the wrong answer.
+Passing tests says little about the proof.
+If the specification merely requires $r=f(x)$, substituting the program's output gives $f(x)=f(x)$ even for a buggy function.
 
 To detect this behavior we replaced the target definition with an uninterpreted constant of the same type and rechecked the proof in Lean~4.22 (\cref{app:e39}).
 We removed examples and required both the original file and the erased file without the theorems to compile.
@@ -150,14 +150,15 @@ Seed & Standard & Dr.GRPO & Standard & Dr.GRPO \\
 
 \paragraph{Counting behavior and proof dependence together.}
 \Cref{tab:matchedseeds} counts a draw only when it passes strict verification, all hidden tests apply and pass, and erasure breaks a proof after both controls succeed.
-These cross-hardware comparisons are descriptive.
+The seed~0 joint counts are descriptive.
 On seed~0, 134 of 270 Dr.GRPO draws passed strict verification, and 107 met all three requirements.
 If every unresolved case passed, the latter count could be as high as 123.
 Even 123 falls below the 130 observed for standard training, which had two additional unknowns.
 Of 18 cases without fully applicable hidden tests, two were already known to fail erasure sensitivity.
 Only one of the $1{,}086$ strict passes in the full seed~0 rerun proved at least three theorems.
 % SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 1/1,086 proved at least three theorems.
-On H200 seed~2, Dr.GRPO had 143--159 joint passes versus 48--55 for gating (\cref{app:e41}).
-These ranges capture missing checks only.
+On seed~2 with both runs on H200s, the missing-data bounds were 143--159 for Dr.GRPO and 48--55 for gating.
+The lower gap was $+32.59$ points (95\% group interval $[23.90,41.42]$), conditional on two selected checkpoints (\cref{app:e41}).
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: +32.59 | [23.90, 41.42]
 % SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 143–159/270 | 48–55/270
 % SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 107/270 joint passes

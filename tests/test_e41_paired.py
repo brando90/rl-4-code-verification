@@ -1,5 +1,6 @@
 """Check the Wave 4 frozen panel, pairing, missing outcomes and independent unit of analysis."""
 
+import csv
 import importlib.util
 from pathlib import Path
 
@@ -91,3 +92,16 @@ def test_reproduce_frozen_summary():
     assert result["H41A"] == {"pairs": 0, "decision": "pending"}
     assert result["dr"]["lower"] - result["gate"]["upper"] == 88
     assert result["gate"]["timeouts_first"] == 2
+
+
+def test_probe_failure_cannot_disappear_or_become_a_pass():
+    with (v.D / "dr/audit.csv").open() as f:
+        records = v.grid(csv.DictReader(f), v.plan(), 2)
+    probes = v.read("dr/probes.json")
+    details = v.read("probe_failures.json")["dr"]
+    with pytest.raises(ValueError, match="Unexplained probe exit"):
+        v.check_probe_failures("dr", records, probes, {})
+    (entry,) = details.values()
+    entry["fully_applicable"] = True
+    with pytest.raises(ValueError, match="Incomplete check"):
+        v.check_probe_failures("dr", records, probes, details)

@@ -5,7 +5,7 @@
 **TLDR:** Codex owns the training capacity check, CPU evaluation and single completion notice. No paid calls.
 
 Created: 12-31-2026 00:09 CST
-Last updated: 12-31-2026 00:39 CST
+Last updated: 12-31-2026 00:52 CST
 
 ## Goal
 Compare centering with standardization on four fresh seeds and check the separate H200 gating control.
@@ -18,6 +18,16 @@ H41B passed on the selected seed. Joint bounds were 143–159 and 48–55 of 270
 
 ## Stuck / blocked
 No free matched training device. Prior controls are under their original owner. The [00:26 CST inventory](expt_v1/results/capacity.json) confirms at least one compute process per H200.
+
+The [final inventory](expt_v1/results/capacity_final.json) at 00:48:17 CST preceded the 00:49:06 cutoff. All eight H200s were occupied. All Wave 4 CPU work had finished. There is no Wave 4 Slurm ID, GPU process or inference server. On skampere2 the pre-existing experiment 29 tmux session `h200-gpu5-v3-recover` had PID 1942170 in process group 2220723 and had logged update 11 of 48 for the gated seed-3 run. That independent queue remains with its owner. Do not count it as a fresh pair.
+
+The next supervised session can check the original queue after the gateway check with this read-only command.
+
+```bash
+ssh brando9@skampere2.stanford.edu 'cd /lfs/skampere2/0/brando9/rl4cv_h200 && tail -1 e29/runs/B_strict_gated_s3/B_s3/log.jsonl && nvidia-smi'
+```
+
+See the [preflight and launch commands](expt_v1/cc.md#reproduce-the-run) for seeds 41–44. Run the preflight again when capacity changes. No scheduled retry.
 
 ## Next steps
 1. [p 10/10] Run the preregistered four pairs in order when a matched H200 is free. See [the exact preflight and batch commands](expt_v1/cc.md#reproduce-the-run). Keep the seed-2 control separate. No Wave 4 Slurm job or training process exists to restart.
@@ -36,6 +46,10 @@ None.
 12-31-2026 00:29 CST -- Archived strict and joint results reproduced. The control audit started from 18/18 complete partitions. Seven orphaned Lean children released after verified scorer timeouts. SNAP Slurm advertised no H200 devices.
 
 12-31-2026 00:39 CST -- All 144 gated partitions complete. Driver exited at 00:35:50 and process group 1656189 was empty at 00:36. The pre-existing 16 Dr.GRPO partitions passed source and compiler checks. All 15 receipt hashes matched after transfer. A second implementation reproduced the counts and all five registered intervals. No model or inference server started.
+
+12-31-2026 00:49 CST -- 00bbc38b and 5754ac86 on origin/main. Final CPU suite passed 1,499 tests and six subtests. Removed the isolated test tree. Stanford Claude Opus 5.5 made one supervised review. Addressed its four disclosure findings and verified the two non-target compiler failures against hashed logs. No changes to data, protocol, counts or intervals. The dated [Google Doc](https://docs.google.com/document/d/1TvlWon2UJFXfk8Ppk74wASK8TSEbsg3QHdgC83zgUJw/edit) includes both tables.
+
+12-31-2026 00:52 CST -- [Verification](../../paper_latex/ICML_2027_RL4CV/qa/wave4_12-31-2026.md) complete. All 12 focused tests passed after review. Both main texts end on page 8. All 206 source comments resolved. No further cluster activity after the 00:48 inventory.
 
 ## Supervised review manifest
 

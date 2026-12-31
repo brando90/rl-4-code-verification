@@ -3,9 +3,9 @@
 %% result-time: 00:39
 %% experiment: 41_paired_h200_grpo_joint_validation_start_30Dec2026
 %% headline: Joint passes on seed 2 ranged from 143--159 versus 48--55 of 270.
-The earlier seed-2 comparison used different GPUs. Here both runs trained Qwen3-1.7B on H200s for 48 updates from the same supervised checkpoint path.
+Both seed-2 runs trained Qwen3-1.7B on H200s for 48 updates from the same supervised checkpoint path.
 Dr.GRPO subtracts the group mean. The gated method also scales by the group standard deviation plus 0.0001 and zeros advantages for groups with no strict success.
-We selected seed 2 after a poor standard run. We fixed this analysis after generation, knowing the earlier Dr.GRPO score, before scoring the new gated outputs.
+We selected seed 2 after a poor standard run. We knew the Dr.GRPO score when we fixed this plan after generation and before scoring the gated outputs. Both audits used only the 135 validation references.
 
 \begin{center}
 \begin{tabular}{@{}lrr@{}}
@@ -28,7 +28,7 @@ Joint passes / 270 & 143--159 & 48--55 \\
 
 \textbf{How much does missing evidence matter?}
 A joint pass requires strict verification, fully applicable and passing hidden checks and a proof that fails when we erase the implementation after two controls succeed.
-We counted compile timeouts as failures, including two in the smaller gated panel.
+Two gated timeouts in this panel counted as failures. The unresolved draws include one Dr.GRPO adapter error and one gated control failure.
 Even assigning all seven unresolved gated outcomes to success and all 16 unresolved Dr.GRPO outcomes to failure leaves 88 more joint passes for Dr.GRPO.
 
 \begin{center}
@@ -44,7 +44,7 @@ Upper joint difference & $+41.11$ & $[32.75,49.31]$ \\
 \end{center}
 
 We resampled 100 task groups in pairs 20,000 times. Only the lower joint difference determined the decision, and its interval excluded zero. These intervals condition on the two checkpoints.
-Both gating and scaling changed. The gated run resumed from update 16, and token counts differed. The original prediction about the A4000 run remains failed.
+Both gating and scaling changed. The gated run resumed from update 16, and token counts differed. The original A4000 run still fails its prediction.
 
 \textbf{The primary comparison remains open.}
 All eight H200s were in use. None of the four planned pairs on seeds 41--44 ran. Comparing centering with ordinary GRPO on new seeds would isolate the scaling change. The decision requires a mean lower gain of at least five points and positive lower gains on at least three seeds.

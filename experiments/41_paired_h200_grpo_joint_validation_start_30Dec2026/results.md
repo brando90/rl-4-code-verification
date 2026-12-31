@@ -3,7 +3,9 @@
 **Doc link:** <https://github.com/brando90/rl-4-code-verification/blob/main/experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md>
 
 **Status:** PARTIAL, H41B complete and H41A blocked (started 12-31-2026 00:04 CST)
-**Last updated:** 12-31-2026 00:39 CST
+**Last updated:** 12-31-2026 00:52 CST
+
+**TLDR:** On H200 seed 2 the joint comparison favored centering by at least 32.59 points (95% task-group interval [23.90, 41.42] for the lower bound). This control changes both gating and scaling. The primary comparison has 0/4 fresh pairs.
 
 The [protocol](PREREG.md) excludes the test split. The release check confirmed veribench@1.3 on main at 055833c155. The plan was committed at [bbd22fed](https://github.com/brando90/rl-4-code-verification/commit/bbd22fed8ad9d24be5b59d0475f333d3f0828fe4) before new scoring. The earlier queue generated the control before this plan.
 
@@ -17,6 +19,16 @@ The [protocol](PREREG.md) excludes the test split. The release check confirmed v
 ## Primary comparison
 
 As of 12-31-2026 00:26 CST, [all eight H200s were in use](expt_v1/results/capacity.json). The fresh comparison has 0/8 runs and 0/4 pairs. Each arm has a fixed cap of 6,144 training draws and 75,497,472 generated tokens. Each would use 2,160 validation draws and 270 joint checks. There is no paired estimate, interval or p-value. The [launcher](scripts/run_pairs.sh) passed its read-only preflight on skampere2. We left the earlier seed-3 trainer alone.
+
+The [final inventory](expt_v1/results/capacity_final.json) at 00:48:17 CST preceded the 00:49:06 cutoff. All eight H200s were occupied. All Wave 4 CPU work had finished. There is no Wave 4 Slurm ID, GPU process or inference server. On skampere2 the pre-existing experiment 29 tmux session `h200-gpu5-v3-recover` had PID 1942170 in process group 2220723 and had logged update 11 of 48 for the gated seed-3 run. That independent queue remains with its owner. Do not count it as a fresh pair.
+
+The next supervised session can check the original queue after the gateway check with this read-only command.
+
+```bash
+ssh brando9@skampere2.stanford.edu 'cd /lfs/skampere2/0/brando9/rl4cv_h200 && tail -1 e29/runs/B_strict_gated_s3/B_s3/log.jsonl && nvidia-smi'
+```
+
+See the [preflight and launch commands](expt_v1/cc.md#reproduce-the-run) for seeds 41–44. Run the preflight again when capacity changes. No scheduled retry.
 
 ## What the matched H200 control shows
 
@@ -48,9 +60,17 @@ Each of the 214 strict successes in the smaller panel had a unique task and sour
 
 The joint difference ranges from +32.59 to +41.11 points under the missing outcomes. The two confidence intervals quantify sampling uncertainty for those endpoints separately. We resampled 100 validation groups in pairs 20,000 times with replacement, preserving each task's weight, and used the 2.5th and 97.5th percentiles. The lower endpoint of the interval for the conservative difference was +23.90 points, above the registered threshold of zero. This was the only inferential comparison. No separate p-value or multiplicity correction. The older prediction that both interventions would recover seed 2 remains failed on its original A4000 comparison (168/2,160). The separate seed-0 comparison remains unfavorable on the joint endpoint.
 
+## Compiler failures and reference access
+
+[Two nonzero probe exits](expt_v1/results/probe_failures.json) were outside the intended proof failures. For Dr.GRPO, 153/154 nonzero exits were failures after erasure with the original and theorem-free controls passing. The remaining exit was a type mismatch in the hidden-test adapter on the second draw for `humaneval_42_incr_list`. Only 11 of 14 checks could run and all 11 passed. This draw was already among the ten erasure-sensitive draws with incomplete tests. For gating, 52/53 were intended proof failures. The remaining exit was an unfold failure in the theorem-free control. Only 10 of 14 hidden checks applied, all passing. This was the one invalid control above. Neither case adds an extra draw.
+
+The new gated scorer and both joint audits used only the same 135 hash-checked validation references. Both audits read the validation-only suite manifest, SHA-256 starting `46b2aa04`. For archived Dr.GRPO strict results, we read validation generations, scored rows, solution files and their compiler receipts and snapshots. We did not invoke a new strict scorer or load a reference index for this archive check. The original historical scoring predates this protocol. The 896-reference index accessed during Wave 3 was not used in these Wave 4 checks.
+
 ## Evidence and reproducibility
 
-The [decode check](expt_v1/results/decode.json) verified the vLLM backend, checkpoint paths, generator settings and draw seeds on all 4,320 validation records. The archived and new scoring runs have 4,730 and 3,131 compiler invocations respectively. The two additional audits have 777 and 266 probe calls, including expected failures on erased code. The [hash list](expt_v1/results/receipts.sha256) binds all 15 transferred evidence files. Run `python experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/scripts/verify_numbers.py` at the repository root to reconstruct the summary from the scored rows. The [runbook](expt_v1/cc.md) covers the remote inputs. No new training or model generation, no test reference content or test predictions in this wave, and $0.00 in new charges.
+The [decode check](expt_v1/results/decode.json) verified the vLLM backend, checkpoint paths, generator settings and draw seeds on all 4,320 validation records. The archived and new scoring runs have 4,730 and 3,131 compiler invocations respectively. The two additional audits have 777 and 266 probe calls, including expected failures on erased code. The [hash list](expt_v1/results/receipts.sha256) binds all 15 original evidence files and the later diagnostic receipt. Run `python experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/scripts/verify_numbers.py` at the repository root to reconstruct the summary from the scored rows. The [runbook](expt_v1/cc.md) covers the remote inputs. No new training or model generation, no test reference content or test predictions in this wave, and $0.00 in new charges.
+
+**[Light QA](../../paper_latex/ICML_2027_RL4CV/qa/wave4_12-31-2026.md).** One Stanford Claude Opus 5.5 review (1 model, 1 stage) identified four reporting issues. We clarified selection, hardware and interval scope, reconciled every probe failure and documented reference access. The recomputed summary is unchanged. The four fresh pairs are still the only readiness decision.
 
 **ICML 2027 form.** Yes, the paper analyzes newly generated model outputs. The H200 control plan preceded its new scores and followed generation. The private commit is identifiable. Leave the optional anonymous public registration URL blank. See [the frozen answer](PREREG.md#icml-2027-form).
 
