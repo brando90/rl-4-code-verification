@@ -8,6 +8,8 @@
 
 ## ICML 2027 readiness as of 12-31-2026
 
+Experiment 41 tests whether removing reward scaling helps models learn to write Lean programs that both behave correctly and have proofs that depend on their implementation. [Wave 5 offline verification](experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/CKPT_wave5.md) checks the launcher and the receipts needed for that comparison.
+
 **6/10 · Submission ready NO · Award NO.** My assessment for the International Conference on Machine Learning (ICML) 2027 remains 6/10. The paper shows how to detect proofs that can survive removal of the program they describe. Its training claims are less secure. Two apparent rescues came from selecting failed seeds. On a previously successful seed the strict change was +0.42 points and fewer draws met the joint requirement. We have one model size for Lean training and an inconclusive environment comparison.
 
 **What changed in Wave 4.** The [H200 comparison](experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md) removes the difference in GPU model for one selected seed. Centering alone yielded 143–159 joint passes out of 270, compared with 48–55 for standardization plus gating. The two methods differ in both reward scaling and which groups contribute gradients. This comparison cannot tell us whether dropping scaling improves on ordinary group relative policy optimization (GRPO).
