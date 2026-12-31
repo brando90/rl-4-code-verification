@@ -3,7 +3,7 @@
 **Doc link:** <https://github.com/brando90/rl-4-code-verification/blob/main/experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md>
 
 **Status:** RUNNING (started 12-30-2026, 23:04 UTC)
-**Last updated:** 12-30-2026, 00:01 UTC on 12-31-2026
+**Last updated:** 12-30-2026, 18:13 CST
 
 As of 12-30-2026 the prior queue finished generation after its watcher stopped. The [analysis lock](https://github.com/brando90/rl-4-code-verification/commit/471ce33b2433a2ff62c9be9ccfe2e686504f0731) predates scoring. [Frozen plan](PREREG.md).
 
@@ -11,7 +11,8 @@ As of 12-30-2026 the prior queue finished generation after its watcher stopped. 
 |---|---|---|
 | Generation by earlier queue | DONE | 2,160 lines on disk |
 | Training harvest | DONE | 48/48 updates, 6,144 rollouts, 14,936,821 generated tokens |
-| Validation scoring and diagnostics | IN PROGRESS | 135 matched task IDs and prompt hashes, 16 candidate and 32 standard draws each |
+| Validation scoring | DONE | All 2,160 candidate and 4,320 historical scores reconciled. All nine archived digests matched. |
+| Behavior and erasure | IN PROGRESS | First two draws on 135 tasks |
 | Paired inference | PENDING | 100 groups |
 
 The [training receipt](expt_v1/results/training.json) shows 922/2,048 strict successes in updates 33–48. The maximum mismatch share was 0.1274% (1% limit). The trainer assigned zero to 24/6,144 unresolved training scores. These remain in the denominator.
@@ -46,4 +47,4 @@ done
 
 On skampere1 use `cd /lfs/skampere1/0/brando9/rl4cv_e40_471ce33b && tail logs/score1.log logs/audit.log` to inspect the seed-0 scoring and diagnostic records. The old watcher has exited. No restart or duplicate training is needed.
 
-**TLDR-end:** [rl-4-code-verification: Wave 3] Validation scoring is running on skampere1 CPUs.
+**TLDR-end:** [rl-4-code-verification: Wave 3] All validation scores reconciled. The proof audit follows.
