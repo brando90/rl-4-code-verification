@@ -5,7 +5,7 @@
 **TLDR:** The prior H200 queue completed one additional checkpoint. Codex owns validation scoring, local checks, cleanup and mail.
 
 Created: 12-30-2026 17:08 CST
-Last updated: 12-30-2026 18:01 CST
+Last updated: 12-30-2026 18:16 CST
 
 ## Goal
 
@@ -17,18 +17,18 @@ Test the advantage of reward centering without variance scaling on a previously 
 - The skampere1 watcher exited at 10:12 Pacific. H200 seed 0 completed generation at 13:30 Pacific. The old scorer allowlist omitted it. The new driver calls the logged shard scorer directly. Skampere3 had no new experiment 26 outputs. The live skampere2 session is h200-gpu5-v3-recover.
 - The first local make test invoked the repository’s split-reproduction check on the public dependency. It read source and gold files across splits for hashes and failed against the unpinned checkout. No test outcome was scored or used. Linux verification excludes the dataset and four judge integration fixtures that require historical candidate source. No locked test evaluation. Cost $0.00. The launch mail went to Brando alone.
 
-- The scoring process is skampere1 PID 2994842 in `/lfs/skampere1/0/brando9/rl4cv_e40_471ce33b`. The outer CPU budget was extended from 30 minutes to a fixed 23:59 UTC deadline with an exit listener. A second listener starts the bounded hidden and erasure audit after all validation receipts reconcile. The compiler limits and statistical plan are unchanged.
+- The scoring process was skampere1 PID 2994842 in `/lfs/skampere1/0/brando9/rl4cv_e40_471ce33b`. The outer CPU budget was extended from 30 minutes to a fixed 23:59 UTC deadline with an exit listener. The first audit listener exited without starting because the receipts were incomplete. The recovery command ran the audit once after reconciliation. The compiler limits and statistical plan are unchanged.
 - The isolated Linux test run passed 1,491 tests with 23 skipped and four excluded. The four new local experiment checks passed, including the stream-integrity test. The final isolated run included the new test. It passed 1,492 tests and six subtests with 23 skipped, four excluded and four warnings. The Linux transcript is archived under `logs/pytest_linux.log`. The temporary Linux test checkout was removed.
 
 ## Recovery and file access
 
-At 23:59 UTC on 12-30-2026 the CPU budget expired with 15 complete shards (2,025 draws). Draw index 14 lacked a final CSV. Its incomplete logs contained 124 finished initial compiles, two initial-compile timeouts and one interrupted kernel compilation. We preserved these records and retried this one shard under the infrastructure exception in the original plan. The [recovery script](scripts/recover_shard.py) uses the identical sources, public reference index, scoring code, limits and proof policy. It partitions the 135 tasks deterministically into 15 disjoint sets of nine and joins only the scorer's task rows. It takes no best-of-retry score. The other 15 shards are reused unchanged.
+At 23:59 UTC on 12-30-2026 the CPU budget expired with 15 complete shards (2,025 draws). Draw index 14 lacked a final CSV. Its incomplete logs contained 124 finished initial compiles, two initial-compile timeouts and one interrupted kernel compilation. We preserved these records and retried this one shard under the infrastructure exception in the original plan. The [retry record](expt_v1/results/retry.json) records the source hashes of the 15 partition receipts. The [recovery script](scripts/recover_shard.py) uses the identical sources, public reference index, scoring code, limits and proof policy. It partitions the 135 tasks deterministically into 15 disjoint sets of nine and joins only the scorer's task rows. It takes no best-of-retry score. The other 15 shards are reused unchanged.
 
-The frozen scoring CLI builds its lookup table by analyzing all 896 public Lean references before mapping the validation job. The local split check also read source and gold files across splits for hashing. Thus public files associated with the test split were read. No test prompt was sent to a model, no test prediction was scored, and no test outcome entered the analysis. The scoring panel was restricted to the hashed validation allowlist.
+The frozen scoring CLI builds its lookup table by analyzing all 896 public Lean references before mapping the validation job. The local split check also read source and gold files across splits for hashing and failed against an unpinned checkout. Thus public files associated with the test split were read. No test prompt was sent to a model, no test prediction was scored, and no test outcome entered the analysis. The scoring panel was restricted to the hashed validation allowlist.
 
 ## Minute-45 handoff on 12-30-2026
 
-At 23:48:46 UTC, skampere1 CPU driver PID 2994842 had written 9/16 complete shards. We archived all 1,215/2,160 finalized scores at that time in `/lfs/skampere1/0/brando9/rl4cv_e40_471ce33b/cutoff_20261230T234846Z.tar.gz`. The [snapshot](expt_v1/results/cutoff.json) records per-shard digests. Draw indices 1, 5, 8, 9, 10, 13, 14 had no final files yet. There was no interim estimate. The driver and audit report completion through exit notifications. No further polling.
+At 23:48:46 UTC, skampere1 CPU driver PID 2994842 had written 9/16 complete shards. We archived all 1,215/2,160 finalized scores at that time in `/lfs/skampere1/0/brando9/rl4cv_e40_471ce33b/cutoff_20261230T234846Z.tar.gz`. The [snapshot](expt_v1/results/cutoff.json) records per-shard digests. Draw indices 1, 5, 8, 9, 10, 13, 14 had no final files yet. There was no interim estimate. Completion was tracked by exit notifications after the cutoff.
 
 On skampere2 GPU 5 the existing `h200-gpu5-v3-recover` session (pane PID 2220723, trainer PID 1629496) was running the H200 gated seed 2. These are direct processes without Slurm IDs. There was no completed new validation run for the following controls.
 
@@ -52,15 +52,25 @@ On skampere1 use `cd /lfs/skampere1/0/brando9/rl4cv_e40_471ce33b && tail logs/sc
 
 ## Results
 
-See [the live ledger](results.md) for measured counts. No interim statistical test.
+| Phase | State | Measurement |
+|---|---|---|
+| Training harvest | DONE | 48/48 updates, 6,144 rollouts, 14,936,821 generated tokens |
+| Logged scoring | DONE | 2,160/2,160 candidate draws, 4,320/4,320 archived comparator draws, zero missing |
+| One paired test | DONE | 135 tasks in 100 groups. H40 did not meet the decision rule |
+| Hidden behavior and proof dependence | DONE | 107/270 joint passes, bounds 107–123 of 270 |
+
+All registered outputs are now complete. See [the live ledger](results.md). The cutoff snapshot and final scores agree for all overlapping shards.
+
+- The [compiler evidence](expt_v1/results/compiler.json) covers 4,323 logged invocations. The frozen scorer classified 7 initial-compile timeouts as failed compiles. All had a recorded score and stayed in the denominator. All source, setup and stream hashes for the finalized validation scores matched. The audit used 694 further Lean invocations.
 
 ## Stuck / blocked
 
-The ongoing GPU controls are incomplete. No intervention in another job.
+The three GPU controls were incomplete at cutoff. We started no GPU processes and left the existing trainers alone. All new CPU jobs exited. We terminated verified child processes left by the timed-out compiler calls.
 
 ## Next steps
 
-1. [p 10/10] On skampere1 run `cd /lfs/skampere1/0/brando9/rl4cv_e40_471ce33b && tail logs/score1.log`. After the listener exits check `logs/audit.log` and `python3 check_receipts.py` there. Do not start a second audit. Verify the copied summaries with `python scripts/verify_numbers.py` from this experiment folder.
+1. [p 10/10] For the three controls, use the training harvest command above once new checkpoints are available. No further seed-0 scoring is needed.
+2. To inspect the completed validation work on skampere1 run `cd /lfs/skampere1/0/brando9/rl4cv_e40_471ce33b && tail logs/score1.log`. Check `logs/audit.log` and `python3 check_receipts.py` there. Do not start a second audit. Verify the copied summaries with `python scripts/verify_numbers.py` from this experiment folder.
 
 ## Brando to-do
 
