@@ -126,10 +126,10 @@ if fc:
     fig.savefig(fig_dir / "fig_exp26_overview.pdf", bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
 
-# 2. Figure 2: Exp 25 Collapse + Exp 29C (2-seed Dr.GRPO + Strict-Gated) / Exp 38 Causal Interventions
+# 2. Figure 2: Exp 25 Collapse + Exp 29C (2-seed Dr.GRPO + Strict-Gated) / Exp 38 reruns
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.7, 2.42), gridspec_kw={"width_ratios": [1.30, 1.0]})
 
-# Panel (a): Held-out u48 strict pass@1 across Exp 25 + causal seed-2 & seed-3 rescues (Exp 29C & Exp 38)
+# Panel (a): Held-out u48 strict pass@1 across Exp 25 + selected seed-2 and seed-3 reruns (Exp 29C & Exp 38)
 labels = [r"A\_s0", r"A\_s1", r"A\_s2", r"B\_s0", r"B\_s1", r"B\_s2", r"B\_s3", r"Dr.G" + "\n" + r"B\_s2", r"Dr.G" + "\n" + r"B\_s3", r"Gate" + "\n" + r"B\_s2", r"bf16" + "\n" + r"A\_s2"]
 val_p1 = [37.34, 54.26, 61.06, 49.86, 50.23, 3.82, 15.65, 59.95, 62.41, 7.78, 54.58]
 bar_cols = ["#1f77b4", "#1f77b4", "#1f77b4", "#2ca02c", "#2ca02c", "#d62728", "#d62728", "#9467bd", "#6a3d9a", "#ff7f0e", "#17becf"]
@@ -138,18 +138,18 @@ ax1.bar(x, val_p1, color=bar_cols, edgecolor="black", linewidth=0.5, width=0.66)
 ax1.axvline(6.5, color="#444444", linestyle=":", linewidth=0.9)
 ax1.plot([-0.45, 6.45], [4.26, 4.26], color="#666666", linestyle="--", linewidth=0.85, label=r"Exp 25 u0 (4.26\%)")
 ax1.plot([6.55, 10.45], [4.44, 4.44], color="#222222", linestyle="-.", linewidth=0.85, label=r"gate\_u0 (4.44\%)")
-ax1.text(8.5, 69.5, "Causal s2/s3 (29C/38)", ha="center", va="top", fontsize=5.7, fontweight="bold", color="#333333")
+ax1.text(8.5, 79.0, "Reruns (seeds 2, 3)", ha="center", va="top", fontsize=6.3, fontweight="bold", color="#333333")
 for i, v in enumerate(val_p1):
-    ax1.text(i, v + 1.3, f"{v:.1f}", ha="center", va="bottom", fontsize=5.3, fontweight="bold")
+    ax1.text(i, v + 1.3, f"{v:.1f}", ha="center", va="bottom", fontsize=6.1, fontweight="bold")
 ax1.set_xticks(x)
-ax1.set_xticklabels(labels, fontsize=5.2)
-ax1.set_ylim(0, 75)
-ax1.set_ylabel(r"Held-out val strict pass@1 (\%)")
-ax1.set_title("(a) Exp 25 u48 + causal s2/s3 interventions")
-ax1.legend(frameon=False, loc="upper left", fontsize=5.8)
+ax1.set_xticklabels(labels, fontsize=6.0)
+ax1.set_ylim(0, 82)
+ax1.set_ylabel(r"Validation strict pass@1 (\%)")
+ax1.set_title("(a) Strict verification at update 48")
+ax1.legend(frameon=False, loc="upper left", fontsize=6.3, labelspacing=0.25)
 ax1.grid(True, axis="y", alpha=0.22, linewidth=0.5)
 
-# Panel (b): GRPO Partial-Credit Hijacking & Causal Suppression (mean_smooth | strict=0)
+# Panel (b): Partial credit conditional on failure (mean_smooth | strict=0)
 def _weighted_16u_smooth(receipt_rel: str) -> list[float]:
     rec = json.loads((repo / receipt_rel).read_text())["blocks"]
     out = []
@@ -172,13 +172,13 @@ ax2.plot(bx, [0.0490, 0.0970, 0.1142], "D-", color="#8c1515", linewidth=1.6, mar
 ax2.plot(bx, drgrpo_s2_sm16, "P-", color="#9467bd", linewidth=1.5, markersize=5.0, label=r"B\_s2 Dr.GRPO (60.0\%, +23\%)")
 ax2.plot(bx, drgrpo_s3_sm16, "s-", color="#6a3d9a", linewidth=1.5, markersize=4.6, label=r"B\_s3 Dr.GRPO (62.4\%, +43\%)")
 ax2.plot(bx, gated_sm16, "v--", color="#ff7f0e", linewidth=1.3, markersize=4.4, label=r"B\_s2 Gated (7.8\%, +17\%)")
-ax2.axhline(0.0, color="#1f77b4", linestyle=":", linewidth=1.0, label="Arm A (0 all-fail grad)")
+
 ax2.set_xticks(bx)
 ax2.set_xticklabels(blocks)
-ax2.set_ylim(-0.006, 0.185)
-ax2.set_ylabel(r"Mean smooth reward $\mid \mathrm{strict}=0$")
-ax2.set_title("(b) All-fail smooth inflation vs. causal fixes")
-ax2.legend(frameon=False, loc="upper left", fontsize=5.2, ncol=1)
+ax2.set_ylim(0, 0.19)
+ax2.set_ylabel(r"Mean credit for failures")
+ax2.set_title("(b) Credit for failed responses")
+ax2.legend(frameon=False, loc="upper left", fontsize=6.1, labelspacing=0.25)
 ax2.grid(True, axis="y", alpha=0.22, linewidth=0.5)
 
 fig.tight_layout(w_pad=1.6)

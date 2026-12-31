@@ -1,0 +1,21 @@
+%% title: Most proofs in one run survived erasing the program
+%% result-date: 12-29-2026
+%% result-time: 14:06
+%% experiment: 39_kernel_specification_coupling_and_mutant_rejection_audit_start_29Dec2026
+%% headline: Only one of 161 evaluable files at one checkpoint was sensitive to erasure.
+In the uniform-environment seed-2 run, proof checking still succeeded after replacing the target implementation by an uninterpreted constant for 160 of 161 evaluable files.
+The other 28 checkpoints had 2,489 sensitive files out of 2,491 evaluable files.
+Two controls first check the original file and the erased file with theorem proofs removed.
+Across the 29 checkpoints, 72 of 2,724 unique strict files could not be mapped or erased.
+For the affected checkpoint, the joint rate of strict success, complete hidden-test success and proof sensitivity was bounded between 0.37\% and 2.59\% on 270 draws.
+Erasure sensitivity alone cannot establish that a specification is complete.
+
+\begin{center}
+\includegraphics[width=\linewidth,height=.41\textheight,keepaspectratio]{../ICML_2027_RL4CV/figures/fig_exp39_spec_coupling.pdf}
+\end{center}
+{\small An implementation can pass examples while the proof remains valid for an arbitrary replacement function.\par}
+
+\smallskip
+\noindent\href{https://github.com/brando90/rl-4-code-verification/blob/7eaa6d0a/experiments/39_kernel_specification_coupling_and_mutant_rejection_audit_start_29Dec2026/results.md}{Experiment record} $\cdot$
+\href{https://github.com/brando90/rl-4-code-verification/commit/7eaa6d0a}{Commit \texttt{7eaa6d0a}}
+$\cdot$ \href{https://docs.google.com/document/d/1TvlWon2UJFXfk8Ppk74wASK8TSEbsg3QHdgC83zgUJw/edit}{Companion document}

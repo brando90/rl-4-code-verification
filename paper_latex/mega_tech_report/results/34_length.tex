@@ -1,0 +1,19 @@
+%% title: Environment ranking after controlling for response length
+%% result-date: 12-25-2026
+%% result-time: 15:28
+%% experiment: 34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026
+%% headline: The association with utility fell after adjusting for initial response length.
+Across 16 Reasoning Gym environments with three training seeds each, the fitted rule from mathematics correlated strongly with response length before training ($r=0.9441$).
+After adjusting for length the association with utility was $0.0553$ (95\% interval $[-0.4348,0.6267]$, permutation $p=0.8483$).
+Coverage alone gave $0.6143$ ($[0.1119,0.8713]$, raw $p=0.0167$).
+That result also fell short of significance after Holm correction ($p=0.1169$).
+This comparison motivates a separate test of coverage and signal density.
+
+\begin{center}
+\includegraphics[width=\linewidth,height=.41\textheight,keepaspectratio]{../ICML_2027_RL4CV/figures/fig_rg_length_audit.pdf}
+\end{center}
+{\small The analysis covers 16 environments.\par}
+
+\smallskip
+\noindent\href{https://github.com/brando90/rl-4-code-verification/blob/9f282223/experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md}{Experiment record} $\cdot$
+\href{https://github.com/brando90/rl-4-code-verification/commit/9f282223}{Commit \texttt{9f282223}}

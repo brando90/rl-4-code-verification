@@ -1,0 +1,21 @@
+%% title: Partial credit varied across training seeds
+%% result-date: 11-30-2026
+%% result-time: 22:18
+%% experiment: 25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013
+%% headline: Two of four smooth-reward runs ended below 16 percent.
+With the same Qwen3-1.7B starting policy, the three binary-reward runs reached 37.34\%, 54.26\% and 61.06\%.
+The four smooth-reward runs reached 49.86\%, 50.23\%, 3.82\% and 15.65\%.
+Each run used 48 updates and 4,320 validation responses.
+The average difference was $-21.00$ percentage points (smooth minus binary).
+Resampling tasks with the trained models held fixed gave a 95\% interval of $[-24.29,-17.73]$ points.
+Permuting the seven run means gave $p=0.286$.
+We cannot infer a consistent effect across training seeds from the task interval.
+
+\begin{center}
+\includegraphics[width=\linewidth,height=.41\textheight,keepaspectratio]{../ICML_2027_RL4CV/figures/fig_exp25_collapse.pdf}
+\end{center}
+{\small The left panel includes subsequent reruns from experiments 29 and 38. The right panel tracks reward among failed responses during training.\par}
+
+\smallskip
+\noindent\href{https://github.com/brando90/rl-4-code-verification/blob/1bc4faa4/experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md}{Experiment record} $\cdot$
+\href{https://github.com/brando90/rl-4-code-verification/commit/1bc4faa4}{Commit \texttt{1bc4faa4}}

@@ -1,0 +1,13 @@
+%% title: A precision warning did not predict complete training failure
+%% result-date: 12-26-2026
+%% result-time: 12:18
+%% experiment: 38_bf16_vs_fp16_downstream_rlvr_causal_impact_start_25Dec2026
+%% headline: One bfloat16 run reached 54.58 percent despite mismatch.
+The Qwen3-1.7B binary-reward control exceeded the 1\% log-probability mismatch threshold on all 48 updates.
+It still solved 1,179 of 2,160 validation draws (54.58\%).
+The change from the starting policy was $+50.14$ percentage points (95\% group interval $[43.10,57.03]$).
+This single training seed shows why a numerical mismatch warning and a downstream failure should be tracked separately.
+
+\smallskip
+\noindent\href{https://github.com/brando90/rl-4-code-verification/blob/dab38452/experiments/38_bf16_vs_fp16_downstream_rlvr_causal_impact_start_25Dec2026/results.md}{Experiment record} $\cdot$
+\href{https://github.com/brando90/rl-4-code-verification/commit/dab38452}{Commit \texttt{dab38452}}

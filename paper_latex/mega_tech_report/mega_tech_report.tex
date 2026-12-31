@@ -1,0 +1,18 @@
+% Combined record of experiments bearing on the ICML manuscript.
+\documentclass[11pt]{article}
+\input{mega_preamble}
+\input{mega_meta}
+\title{Learning to verify code in Lean 4}
+\author{Brando Miranda}
+\date{As of \MegaBuilt}
+\begin{document}
+\maketitle
+\noindent This report follows the evidence behind the ICML 2027 draft.
+Each section links to the experiment record.
+The \href{https://github.com/brando90/rl-4-code-verification/blob/main/experiments/README.md}{experiment index}
+also covers work outside this paper.
+For Lean results, \texttt{veribench@1.3} validation contains 135 tasks in 100 groups.
+Strict pass@1 is the fraction of sampled files that compile, pass their examples and prove every stated theorem, with at least one theorem required.
+All Lean comparisons below omit differential testing.
+\input{mega_results}
+\end{document}

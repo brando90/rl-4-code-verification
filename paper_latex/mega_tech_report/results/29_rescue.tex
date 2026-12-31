@@ -1,0 +1,26 @@
+%% title: Removing group scaling rescued two selected seeds
+%% result-date: 12-28-2026
+%% result-time: 12:50
+%% experiment: 29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026
+%% headline: Both selected seeds recovered but the original joint prediction failed.
+Group relative policy optimization (GRPO) scales centered rewards by their within-group standard deviation.
+Replay of 43,008 rollouts showed that groups with no strict success could absorb substantial squared advantage.
+The intervention called Dr.GRPO here keeps centered rewards without this division.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Seed & Standard GRPO & Dr.GRPO & Gated reward \\
+\midrule
+2 & 165/4,320 & 1,295/2,160 & 168/2,160 \\
+3 & 676/4,320 & 1,348/2,160 & Unavailable \\
+\bottomrule
+\end{tabular}
+\end{center}
+The two Dr.GRPO validation rates averaged 61.18\% (sample standard deviation 1.74 percentage points).
+Seed 3 was added after the original prediction.
+The seed-2 gated result missed the joint recovery criterion.
+These comparisons select two failed seeds, and hardware varied across methods.
+
+\smallskip
+\noindent\href{https://github.com/brando90/rl-4-code-verification/blob/19b3dd08/experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md}{Experiment record} $\cdot$
+\href{https://github.com/brando90/rl-4-code-verification/commit/19b3dd08}{Commit \texttt{19b3dd08}}
