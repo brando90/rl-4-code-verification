@@ -3,7 +3,7 @@
 **Doc link:** <https://github.com/brando90/rl-4-code-verification/blob/main/experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md>
 
 **Status:** RUNNING (started 12-30-2026, 23:04 UTC)
-**Last updated:** 12-30-2026, 23:48 UTC
+**Last updated:** 12-30-2026, 00:01 UTC on 12-31-2026
 
 As of 12-30-2026 the prior queue finished generation after its watcher stopped. The [analysis lock](https://github.com/brando90/rl-4-code-verification/commit/471ce33b2433a2ff62c9be9ccfe2e686504f0731) predates scoring. [Frozen plan](PREREG.md).
 
@@ -15,6 +15,12 @@ As of 12-30-2026 the prior queue finished generation after its watcher stopped. 
 | Paired inference | PENDING | 100 groups |
 
 The [training receipt](expt_v1/results/training.json) shows 922/2,048 strict successes in updates 33–48. The maximum mismatch share was 0.1274% (1% limit). The trainer assigned zero to 24/6,144 unresolved training scores. These remain in the denominator.
+
+## Recovery and file access
+
+At 23:59 UTC on 12-30-2026 the CPU budget expired with 15 complete shards (2,025 draws). Draw index 14 lacked a final CSV. Its incomplete logs contained 124 finished initial compiles, two initial-compile timeouts and one interrupted kernel compilation. We preserved these records and retried this one shard under the infrastructure exception in the original plan. The [recovery script](scripts/recover_shard.py) uses the identical sources, public reference index, scoring code, limits and proof policy. It partitions the 135 tasks deterministically into 15 disjoint sets of nine and joins only the scorer's task rows. It takes no best-of-retry score. The other 15 shards are reused unchanged.
+
+The frozen scoring CLI builds its lookup table by analyzing all 896 public Lean references before mapping the validation job. The local split check also read source and gold files across splits for hashing. Thus public files associated with the test split were read. No test prompt was sent to a model, no test prediction was scored, and no test outcome entered the analysis. The scoring panel was restricted to the hashed validation allowlist.
 
 ## Minute-45 handoff on 12-30-2026
 
