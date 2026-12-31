@@ -3,7 +3,7 @@
 **Doc link:** <https://github.com/brando90/rl-4-code-verification/blob/main/experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md>
 
 **Status:** RUNNING (started 12-31-2026 00:04 CST)
-**Last updated:** 12-31-2026 00:20 CST
+**Last updated:** 12-31-2026 00:29 CST
 
 The [protocol](PREREG.md) excludes the test split. The release check confirmed veribench@1.3 on main at 055833c155. The plan was committed at [bbd22fed](https://github.com/brando90/rl-4-code-verification/commit/bbd22fed8ad9d24be5b59d0475f333d3f0828fe4) before new scoring. The earlier queue generated the control before this plan.
 
@@ -11,8 +11,12 @@ The [protocol](PREREG.md) excludes the test split. The release check confirmed v
 |---|---|---|
 | Fresh standard and centered training | BLOCKED | 0/4 pairs. No idle H200 on skampere2 |
 | Historical H200 gated seed 2 | DONE, generation only | 2,160/2,160 responses from the earlier queue |
-| Archived Dr.GRPO | DONE, strict | Reproduced 1,295/2,160. Joint audit running |
-| New H200 control | IN PROGRESS | 37/144 scored partitions (555/2,160 draws) at 00:19 CST. No interim rate |
+| Archived Dr.GRPO | DONE | Reproduced 1,295/2,160 strict. Joint bounds 143–159/270 after 777 probe calls |
+| New H200 control | IN PROGRESS | 140/144 scored partitions (2,100/2,160 draws) at 00:29 CST. Both audit indices complete for strict scores. No interim rate |
+
+## Primary comparison
+
+As of 12-31-2026 00:26 CST, [all eight H200s were in use](expt_v1/results/capacity.json). The fresh comparison has 0/8 runs and 0/4 pairs. Each arm has a fixed cap of 6,144 training draws and 75,497,472 generated tokens. Each would use 2,160 validation draws and 270 joint checks. There is no paired estimate, interval or p-value. The [launcher](scripts/run_pairs.sh) passed its read-only preflight on skampere2. We left the earlier seed-3 trainer alone.
 
 ## Training and scoring checks
 
