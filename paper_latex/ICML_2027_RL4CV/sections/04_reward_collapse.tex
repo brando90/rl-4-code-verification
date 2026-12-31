@@ -19,7 +19,7 @@ Both arms cut stated theorems/cell from $9.16$ (u0) to $1.38$--$5.57$ (u48; \tex
 \includegraphics[width=0.84\textwidth]{figures/fig_exp25_collapse.pdf}
 \caption{\textbf{Partial rewards in training and validation.}
 \textbf{(a)} Strict validation pass rates after 48 updates. The original runs used 32 draws per task, the reruns 16.
-We selected seeds 2 and 3 for their low scores with standard normalization. Both recovered with Dr.GRPO on H200 hardware. The gated seed-2 rerun used an A4000.
+We selected seeds 2 and 3 for their low scores with standard normalization. Both recovered with Dr.GRPO on H200 hardware. The gated run shown here used an A4000.
 \textbf{(b)} Mean partial credit among failed responses rose by 103\% and 133\% in the two low-scoring runs, compared with 23\% and 43\% for Dr.GRPO over corresponding 16-update blocks.}
 \label{fig:exp25}
 \end{figure*}
@@ -47,8 +47,8 @@ Seed~3, added after the initial prediction, improved from $15.65\%$ to $62.41\%$
 These two reruns averaged $61.18\%$ (sample standard deviation $1.74$ points).
 The original prediction required both interventions to recover seed~2.
 It failed because zeroing all advantages in groups without a strict success reached only $7.78\%$ ($168/2{,}160$) on an A4000.
-Even at update~24 this run had consumed $20.79$ million tokens and reached only $3.80\%$ ($82/2{,}160$).
-\Cref{app:e29} gives training and behavioral diagnostics.
+Repeating the gate on an H200 yielded $22.64\%$ ($489/2{,}160$), still below $59.95\%$ for centering alone (\cref{app:e29,app:e41}).
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 489/2,160 (22.64%)
 
 \paragraph{A seed that already learned.}
 Choosing only failed seeds risks mistaking regression to the mean for a general benefit.
@@ -150,13 +150,14 @@ Seed & Standard & Dr.GRPO & Standard & Dr.GRPO \\
 
 \paragraph{Counting behavior and proof dependence together.}
 \Cref{tab:matchedseeds} counts a draw only when it passes strict verification, all hidden tests apply and pass, and erasure breaks a proof after both controls succeed.
-This stricter measure is descriptive.
+These cross-hardware comparisons are descriptive.
 On seed~0, 134 of 270 Dr.GRPO draws passed strict verification, and 107 met all three requirements.
 If every unresolved case passed, the latter count could be as high as 123.
 Even 123 falls below the 130 observed for standard training, which had two additional unknowns.
 Of 18 cases without fully applicable hidden tests, two were already known to fail erasure sensitivity.
 Only one of the $1{,}086$ strict passes in the full seed~0 rerun proved at least three theorems.
 % SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 1/1,086 proved at least three theorems.
-These bounds account for missing outcomes only.
-The training runs provide too few independent seeds to determine how often the effect will recur.
+On H200 seed~2, Dr.GRPO had 143--159 joint passes versus 48--55 for gating (\cref{app:e41}).
+These ranges capture missing checks only.
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 143–159/270 | 48–55/270
 % SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 107/270 joint passes

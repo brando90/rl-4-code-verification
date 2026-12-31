@@ -10,7 +10,7 @@ We also find that normalizing partial rewards within a group can give substantia
 In reruns without scaling, strict pass rates rose from $3.82\%$ and $15.65\%$ to $59.95\%$ and $62.41\%$ on two selected seeds.
 On a seed where standard training already reached $49.86\%$, the rerun reached $50.28\%$ ($+0.42$ points, 95\% task-group interval $[-3.69,+4.59]$).
 On two fixed draws per task, the missing-data bounds for passing verification, all hidden tests and a proof-dependence check were 107--123 of 270 for the rerun and 130--132 for standard training.
-Hardware differed across runs, so these comparisons cannot isolate the effect of scaling.
+Hardware differed in comparisons with standard training. A matched comparison changed both scaling and gating.
 To check what the proofs establish, we replace the target implementation with an uninterpreted constant and recheck each proof.
 At one checkpoint, 160 of 161 evaluable files still passed.
 These results suggest checking whether proofs depend on the implementation before using verification rates to select training environments.

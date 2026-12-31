@@ -107,9 +107,10 @@ Cell (Ckpt, \%$C$, host) & Val pass@1 & $\Delta$ vs.\ gate [95\% CI] & $p$ & Eq.
 \cref{tab:app_e29b} lists the exact counterfactual squared-$L_2$ advantage energy breakdown across all $43{,}008$ deduplicated Exp~25 rollouts ($768$ groups/run $\times 7$ runs).
 All 10 scalar advantage-energy and functional propositions in our standalone Lean~4 verification module (including Propositions~3A--3B over the explicit boolean existence predicate \texttt{anyStrict} / \texttt{strictGateIndicator} $\mathbb{1}[\exists i, s_i{=}\text{true}]$ and Propositions~5A--5B on $\varepsilon$-stabilized GRPO, Exp~36) compile with Lean~4.18.0 (exit $0$, zero \texttt{sorry}, axioms strictly within \{\texttt{propext}, \texttt{Quot.sound}\}) and pass $2{,}601$ exact \texttt{fractions.Fraction} assertions.
 The 48-update reruns on both collapsing Exp~25 seeds~2 and~3 (\texttt{fp16}, lr $5{\times}10^{-6}$, frozen forecast \texttt{75c0984e}---note original conjunctive \texttt{H29-2} requiring \emph{both} \texttt{s2} arms to recover on A4000 failed because gating stalled, while arm-specific Dr.GRPO succeeded on \texttt{s2} and post-hoc \texttt{s3} on H200 with $16$ vs.\ $32$ val samples/task, $2{,}160$ cells/ckpt, $0$ unscored, no DT) gave the following results.
-(i)~\texttt{B\_drgrpo\_s2} (H200, $13.33$M tok, mismatch $\le 0.1218\%$, grad norm $\le 0.0737$, $\E[\text{sm}\mid\text{st}{=}0]$ $0.0370{\to}0.0552$ [$+49.2\%{<}50\%$]) climbs monotonically across all six 8-update blocks ($7.03{\to}10.84{\to}11.52{\to}25.98{\to}38.09{\to}56.35\%$ train strict) to \textbf{$59.95\%$} held-out u48 strict pass@1 ($1{,}295/2{,}160$, $+56.13$ pp vs.\ \texttt{B\_s2}, $+55.51$ pp $[+48.19,+62.55]$ vs.\ \texttt{gate\_u0} $4.44\%$, $p{=}0.0001$, $106/135$ pass@16), passing $1{,}687/1{,}687$ ($100\%$) hidden tests ($52.96\%$ hidden e2e; $2{,}586$ thms, $0$ trivial \texttt{: True}, mean $2.00$ thms, $3.43\%{\ge}3$ thms);
+(i)~\texttt{B\_drgrpo\_s2} (H200, $13.33$M tok, mismatch $\le 0.1218\%$, peak gradient norm $0.1231$, $\E[\text{sm}\mid\text{st}{=}0]$ $0.0370{\to}0.0552$ [$+49.2\%{<}50\%$]) climbs monotonically across all six 8-update blocks ($7.03{\to}10.84{\to}11.52{\to}25.98{\to}38.09{\to}56.35\%$ train strict) to \textbf{$59.95\%$} held-out u48 strict pass@1 ($1{,}295/2{,}160$, $+56.13$ pp vs.\ \texttt{B\_s2}, $+55.51$ pp $[+48.19,+62.55]$ vs.\ \texttt{gate\_u0} $4.44\%$, $p{=}0.0001$, $106/135$ pass@16), passing $1{,}687/1{,}687$ ($100\%$) hidden tests ($52.96\%$ hidden e2e; $2{,}586$ thms, $0$ trivial \texttt{: True}, mean $2.00$ thms, $3.43\%{\ge}3$ thms);
 (ii)~\texttt{B\_drgrpo\_s3} (H200, post-hoc replicate, deduplicated $48/48$ updates, $12.87$M tok, $45/6{,}144{=}0.73\%$ unresolved, mismatch $\le 0.1088\%$, max grad norm $0.1171$, $\E[\text{sm}\mid\text{st}{=}0]$ $0.0363{\to}0.0534$ [$+47.1\%{<}50\%$, transient peak $0.0802$ in \texttt{u25--32}]) climbs monotonically across all six 8-update blocks ($4.10{\to}17.29{\to}22.95{\to}37.21{\to}52.05{\to}53.22\%$ train strict) to \textbf{$62.41\%$} held-out u48 strict pass@1 ($1{,}348/2{,}160$, $+46.76$ pp vs.\ \texttt{B\_s3} $15.65\%$, $+57.96$ pp $[+50.65,+65.11]$ vs.\ \texttt{gate\_u0}, $p{=}0.0001$, $110/135$ pass@16, $0.65\%$ trunc), passing $1{,}762/1{,}762$ ($100\%$) hidden tests ($55.56\%$ hidden e2e; $4{,}047$ thms, $0$ trivial \texttt{: True}, $100\%$ quantified, $33.38\%$ target-def) with \textbf{zero proof-surface compression} ($62.41\%{\ge}3$ thms, mean $3.00$ thms; 2-seed Dr.GRPO pooled mean $61.18\%$, SD $1.74$ pp);
-(iii)~\texttt{B\_strict\_gated\_s2} (RTX~A4000, mismatch $\le 0.2280\%$) bounds all-fail inflation ($0$ all-fail groups trained, $\E[\text{sm}\mid\text{st}{=}0]$ $0.0371{\to}0.0174$ in \texttt{u33--40} / $0.0479$ in \texttt{u41--48}) and keeps rich proofs ($4.22$ mean thms, $709$ thms, $0$ \texttt{: True}), \textbf{yet fails to rescue} at BOTH intermediate \texttt{u24} ($20.79$M tok $=1.56{\times}$--$1.62{\times}$ Dr.GRPO: \textbf{$3.80\%$}, $82/2{,}160$, $-0.65$ pp $[-2.71,+1.25]$ NS, $p{=}0.569$, $147/147$ hidden, $3.70\%$ \texttt{TCVP@1}; unevaluated \texttt{u16} sits at $13.51$M tok) AND \texttt{u48} ($35.47$M tok $=2.66{\times}$ Dr.GRPO: \textbf{$7.78\%$}, $168/2{,}160$, $+3.33$ pp $[+1.10,+5.82]$, $p{=}0.0046$, $22/135$ pass@16, $309/309$ hidden, $7.78\%$ \texttt{TCVP@1}, $-52.18$ pp vs.\ Dr.GRPO) with few training sequences contributing early ($7$--$20$ trained seqs/up; direct paired $100$-group \texttt{TCVP@1} Dr.GRPO lifts: $+51.00/+51.75$ pp vs.\ \texttt{u24} and $+48.25/+49.00$ pp vs.\ \texttt{u48}, $p{=}0.0001$). The H200 gated runs did not have complete validation scores at the analysis cutoff.
+(iii)~\texttt{B\_strict\_gated\_s2} (RTX~A4000, mismatch $\le 0.2280\%$) bounds all-fail inflation ($0$ all-fail groups trained, $\E[\text{sm}\mid\text{st}{=}0]$ $0.0371{\to}0.0174$ in \texttt{u33--40} / $0.0479$ in \texttt{u41--48}) and keeps rich proofs ($4.22$ mean thms, $709$ thms, $0$ \texttt{: True}), \textbf{yet fails to rescue} at BOTH intermediate \texttt{u24} ($20.79$M tok $=1.56{\times}$--$1.62{\times}$ Dr.GRPO: \textbf{$3.80\%$}, $82/2{,}160$, $-0.65$ pp $[-2.71,+1.25]$ NS, $p{=}0.569$, $147/147$ hidden, $3.70\%$ \texttt{TCVP@1}; unevaluated \texttt{u16} sits at $13.51$M tok) AND \texttt{u48} ($35.47$M tok $=2.66{\times}$ Dr.GRPO: \textbf{$7.78\%$}, $168/2{,}160$, $+3.33$ pp $[+1.10,+5.82]$, $p{=}0.0046$, $22/135$ pass@16, $309/309$ hidden, $7.78\%$ \texttt{TCVP@1}, $-52.18$ pp vs.\ Dr.GRPO) with few training sequences contributing early ($7$--$20$ trained seqs/up; direct paired $100$-group \texttt{TCVP@1} Dr.GRPO lifts: $+51.00/+51.75$ pp vs.\ \texttt{u24} and $+48.25/+49.00$ pp vs.\ \texttt{u48}, $p{=}0.0001$). The separate H200 comparison appears in \cref{app:e41}.
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: The maximum was 0.1231.
 % SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: **`59.95%`** (`1,295/2,160`)
 % SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: **`62.41%`** (`1,348/2,160`)
 % SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: **`7.78%`** (`168/2,160`)
@@ -171,6 +172,64 @@ We specified this check as descriptive.
 % SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 107/270 joint passes
 
 
+
+\subsection{Does the gap persist on the same hardware?}\label{app:e41}
+
+The first seed~2 comparison used different GPUs.
+We therefore compared the archived Dr.GRPO checkpoint with a second gated run trained on an H200, also for 48 updates.
+We selected seed~2 after its standard run had failed.
+We fixed this comparison after generation and before scoring the new gated responses.
+The archived strict result was known.
+We verified its scores and repeated the hidden tests and erasure probes for both runs.
+The scorer for the new run indexed only the 135 validation references.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Seed 2, both on H200 & Dr.GRPO & Gated \\
+\midrule
+Training tokens (millions) & 13.33 & 21.09 \\
+Strict passes / 2,160 & 1,295 & 489 \\
+Tasks with any pass / 135 & 106 & 86 \\
+Truncated draws / 2,160 & 24 & 7 \\
+\midrule
+First two draws per task & & \\
+Strict passes / 270 & 159 & 55 \\
+All hidden checks apply and pass & 143 & 48 \\
+Proof depends on implementation & 153 & 52 \\
+Joint passes / 270 & 143--159 & 48--55 \\
+\bottomrule
+\end{tabular}
+\end{center}
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 13,331,147 | 21,087,309
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 1,295/2,160 (59.95%) | 489/2,160 (22.64%)
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 106/135 | 86/135
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 24/2,160 | 7/2,160
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 159/270 | 55/270
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 143/159 | 48/55
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 153/159 | 52/55
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 143–159/270 | 48–55/270
+
+The strict difference was $+37.31$ percentage points (95\% interval $[31.65,42.99]$).
+Seven gated draws timed out during compilation, including two in the smaller panel. We counted them as failures.
+All evaluable hidden checks passed, but some suites were incomplete.
+We left 16 Dr.GRPO and seven gated outcomes unresolved.
+Even crediting all seven gated cases and none of the 16 Dr.GRPO cases leaves a difference of $(143-55)/270$, or $+32.59$ points.
+The opposite assignments give $+41.11$ points.
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: +37.31 | [31.65, 42.99]
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 16/270 | 7/270
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 0/2,160 | 7/2,160
+
+We resampled the same 100 task groups in both arms $20{,}000$ times, weighting each task equally within a resample.
+The separate 95\% percentile intervals for the lower and upper differences were $[23.90,41.42]$ and $[32.75,49.31]$ points.
+Only the lower difference was used for inference. Its interval excluded zero as required by the scoring plan.
+These intervals condition on two selected checkpoints.
+The gated run standardized the rewards and then zeroed advantages in groups without a strict success. Dr.GRPO only centered rewards.
+The number of training draws matched, but token counts differed and the gated run resumed at update 16.
+This comparison cannot isolate scaling. Testing it requires new seeds paired with standard GRPO.
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: +32.59 | [23.90, 41.42]
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: +41.11 | [32.75, 49.31]
+% SRC: experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md :: 100 validation groups in pairs 20,000 times
 
 \subsection{Experiment 31/34 Collider-Free Pre-RL Length Audit and Cross-Domain Selectors}\label{app:e31}
 

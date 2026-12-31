@@ -19,24 +19,20 @@ In Lean~4 \citep{moura2021lean4}, LeanDojo \citep{yang2023leandojo}, DeepSeek-Pr
 % SRC: docs/DATASETS.md :: **Do not use.** It is derived from HumanEval, which overlaps VeriBench's `humaneval_set`.
 
 \paragraph{Limitations.}
-We trained Lean policies at one scale, Qwen3-1.7B (\cref{app:gemma}).
-One environment run stopped at the numerical check. The amended comparison on complete waves was inconclusive ($p=0.191$).
-The design also ranked signal density and coverage in the same order, so it cannot establish which component explains the ranking.
-Hardware varied across reward interventions, and we lack a completed matched H200 gating comparison.
-Erasure tests detect proof dependence but cannot measure specification completeness.
+We evaluated one scale, Qwen3-1.7B, on Lean validation tasks (\cref{app:gemma}).
 Training tasks overlap supervised fine-tuning tasks.
-Our Lean comparisons use validation data.
-Our seed~0 plan prohibited test access.
-A repository check read public source and reference files across splits for hashing, and the frozen scorer indexed all 896 public references.
-These file reads departed from that restriction.
-We generated and scored no predictions on the 222 test tasks in this comparison.
+One run stopped at a numerical check. The amended comparison was inconclusive ($p=0.191$).
+Signal density and coverage ranked environments identically, so we cannot separate their contributions.
+The matched H200 comparison changes both scaling and gating. We lack fresh paired seeds.
+Erasure cannot establish specification completeness.
+Despite the seed~0 plan's test access restriction, a hash check read public files across splits and the scorer indexed all 896 references.
+That comparison generated and scored no predictions on the 222 test tasks.
 % SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: analyzing all 896 public Lean references
 
 \paragraph{Conclusion.}
-Small differences in partial credit among failed responses can dominate the squared advantage.
-The reruns without scaling recovered two selected seeds.
-For a previously successful seed, the strict rate barely changed and fewer draws passed the combined check even under favorable assumptions about missing outcomes.
-The hardware differed, so these comparisons cannot determine whether removing the scaling caused either pattern.
-The environment comparison also depends on what counts as success.
-One run passed strict verification on $62.13\%$ of draws although almost every evaluable proof survived erasure.
-Reporting both execution and proof dependence exposes that discrepancy.
+Small reward differences among failures can dominate the squared advantage.
+Removing scaling coincided with recovery on two selected seeds.
+On a previously successful seed, strict performance barely changed and fewer draws passed the joint check even under favorable assumptions.
+Hardware varied across those comparisons.
+In one environment, $62.13\%$ of draws passed strict verification yet 160 of 161 evaluable proofs survived erasure.
+Measuring proof dependence alongside execution revealed what the strict rate missed.
