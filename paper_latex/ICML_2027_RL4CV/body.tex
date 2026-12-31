@@ -1,10 +1,20 @@
 \begin{abstract}
-Reinforcement learning with verifiable rewards (RLVR) depends critically on prompt selection, reward shaping, and train-inference numerical fidelity, yet exhaustive RL sweeps are costly.
-We test where pre-RL environment-utility scaling laws (Eq.~7 over signal density $\rho$ and effective coverage $H$) and dense partial-credit rewards succeed---or break---in Lean~4 formally verified code generation (\texttt{veribench@1.3}, 896 tasks; 135 validation, 222 sealed test) and adjacent verifiable domains.
-First, across 16 Reasoning Gym environments ($48$ runs), frozen math-fit Eq.~7 tracks pre-RL response length ($+0.944$) and collapses under length control ($r{=}{+}0.055, p{=}0.848$), whereas parameter-free coverage $H$ (matched by starvation-gated $S_{\mathrm{MM}}(\rho,H)=\frac{\rho}{\rho+2}H$) stays positive ($r{=}{+}0.614, p{=}0.017$, Holm NS) and cuts Math+RG regret $2.24{\times}$.
-Second, colocated vLLM-vs-PyTorch \texttt{bf16} fails a $1\%$ log-probability mismatch gate on all $7$ models across $5$ families ($5.02\%$--$13.87\%$), whereas \texttt{fp16} passes all $7$ ($0.028\%$--$0.156\%, p{=}0.0078$), isolating 7-bit rounding against \texttt{fp32}; in non-halting Lean RLVR, \texttt{bf16} violates the gate on every update ($48/48$, peak $3.89\%$), yet DAPO clipping preserves strict pass@1 ($54.58\%$ vs.\ $61.06\%$ \texttt{fp16}).
-Third, under \texttt{fp16} Lean GRPO, strict binary reward succeeds in $3/3$ runs ($37.34\%$--$61.06\%$), whereas smooth partial credit stalls or regresses in $2/4$ seeds ($3.82\%, 15.65\%$; $p{=}0.286$) as per-group std normalization injects $80\%$--$87\%$ all-fail squared advantage energy (cut only $1.01{\times}$ by $\varepsilon{=}10^{-4}$). Causal reruns rescue \textbf{2/2 collapsing seeds via unnormalized Dr.GRPO} ($3.82\%{\to}59.95\%$, $15.65\%{\to}62.41\%$ at $12.87$M--$13.33$M tok; pooled $61.18\%$, SD $1.74$ pp; Fisher $p{=}0.40$), while 1-seed hard-zeroed gating stalls despite consuming $1.56{\times}$--$2.66{\times}$ more tokens ($3.80\%$ at $20.79$M tok, $7.78\%$ at $35.47$M tok).
-Finally, across $14/15$ completed B200 Lean runs ($30{,}240$ cells; \texttt{HH\_s0} gate-aborted), post-hoc complete-wave A16 perm is \texttt{INCONCLUSIVE (PARTIAL)} ($p{=}20/105{=}0.191$), while exploratory ANOVA yields $+57.19$ pp ($F(4,9){=}7.22, p_F{=}0.0119$) and inverts Eq.~7 ($2/10, \tau{=}{-}0.60$) vs.\ $H$/$S_{\mathrm{MM}}$/$\rho$ ($8/10$). Auditing $29{,}694/29{,}699$ ($99.983\%$) hidden tests plus a pre-registered Lean~4.22 \texttt{axiom}-erasure probe ($2{,}652$ kernel-evaluable of $2{,}724$ strict files; gold $132/132$, neg.\ $0/10$) uncovers an autonomous indirect-reflexivity wrapper hack in \texttt{UNI\_s2} ($1/15$ escaping runs, $160/161$ decoupled) vs.\ $2{,}489/2{,}491$ ($99.92\%$) proof sensitivity to target erasure elsewhere, lifting $H$/$S_{\mathrm{MM}}$/$\rho$ to \textbf{$9/10$ ($\tau{=}{+}0.80$, 1-sided $p{=}0.042$, 2-sided $0.083$)} under target-coupled pass@1 (\texttt{TCVP@1}, ANOVA $p_F{=}0.0117$).
+A model can learn to write Lean programs that pass tests while proving little about what those programs should do.
+We ask how training environments and rewards shape this behavior in reinforcement learning with verifiable rewards.
+We evaluate Qwen3-1.7B on 135 validation tasks from \texttt{veribench@1.3}.
+Among 14 completed training runs, mean strict pass rates differed by 57.19 percentage points across five environments.
+The amended comparison on complete seed blocks was inconclusive ($p=0.191$).
+A predictor fitted on math ranked only two of ten environment pairs correctly.
+In 16 Reasoning Gym environments its correlation with utility fell to $0.055$ after controlling for initial response length.
+We also find that normalizing partial rewards within a group can give substantial weight to groups where every response fails.
+In reruns without scaling, strict pass rates rose from $3.82\%$ and $15.65\%$ to $59.95\%$ and $62.41\%$ on two selected seeds.
+On a seed where standard training already reached $49.86\%$, the rerun reached $50.28\%$ ($+0.42$ points, 95\% task-group interval $[-3.69,+4.59]$).
+On two fixed draws per task, the missing-data bounds for passing verification, all hidden tests and a proof-dependence check were 107--123 of 270 for the rerun and 130--132 for standard training.
+Hardware differed across runs, so these comparisons cannot isolate the effect of scaling.
+To check what the proofs establish, we replace the target implementation with an uninterpreted constant and recheck each proof.
+At one checkpoint, 160 of 161 evaluable files still passed.
+These results suggest checking whether proofs depend on the implementation before using verification rates to select training environments.
+% SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 1,086/2,160 (50.28%)
 % SRC: experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md :: | **`S_MM(rho0=2)`** *(ties `H_only`)* | **`+0.5441`** | `[+0.0876, +0.8321]` | **`0.0326`** | `0.3260` | **`0.6833`** | **`0.0814`** | `+0.0206` | **`+0.6143`** | **`[+0.1119, +0.8713]`** | **`0.0167`** | `0.1169` (`0.1336`) |
 % SRC: experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md :: | `eq7_frozen` (Math 14B) | `+0.4824` | `[-0.0269, +0.8036]` | `0.0554` | `0.3877` | `0.6667` | `0.2087` | **`+0.9441`** | **`+0.0553`** | `[-0.4348, +0.6267]` | **`0.8483`** | `1.0000` (`1.0000`) |
 % SRC: experiments/38_bf16_vs_fp16_downstream_rlvr_causal_impact_start_25Dec2026/results.md :: **`1,179 / 2,160 = 54.58%`**
@@ -26,8 +36,12 @@ Finally, across $14/15$ completed B200 Lean runs ($30{,}240$ cells; \texttt{HH\_
 \input{sections/05_lean_2x2}
 \input{sections/06_related_limits}
 
+\clearpage
 \section*{Impact Statement}
-This work investigates when pre-RL scaling laws and dense partial-credit rewards succeed or fail in formally verified code generation with Lean~4. Identifying failure modes---such as blind cross-domain coefficient transfer, log-probability precision mismatch, and GRPO partial-credit hijacking---helps practitioners avoid wasted compute and fragile reward shaping when training theorem-proving and verification agents. Improved formally verified code synthesis could increase software reliability in safety-critical domains, though theorem-dropping behaviors (Section~\ref{sec:reward}) show that kernel-checked compilation alone does not guarantee faithful specification coverage without independent specification auditing.
+A model that writes both a program and its specification can prove a claim that leaves the intended behavior unconstrained.
+This creates a risk of misplaced trust in generated software.
+Executable checks and the proof-dependence test in this paper can help identify that failure.
+They cannot replace independent review of the specification or establish safety for deployment.
 
 \section*{AI Disclosure Statement}
-AI coding and writing assistants were used to help scaffold experiment scripts, run deterministic log-aggregation audits, draft LaTeX prose and figures, and perform structured quality-assurance reviews. All experimental protocols, SHA-256-frozen forecasts, statistical checks, Lean~4 kernel verifications, automated source-to-text traceability checks, and scientific claims were audited and verified by the authors, who take full responsibility for the paper.
+We used AI assistants to develop experiment scripts, aggregate logs, draft text and figures, and check consistency. The authors take responsibility for the analysis and claims.

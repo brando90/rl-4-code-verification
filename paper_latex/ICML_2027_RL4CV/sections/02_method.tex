@@ -38,9 +38,9 @@ Our clean implementation reproduces the published 14B math evaluation to within 
 
 We use \texttt{veribench@1.3} \citep{veribench_release} (896 tasks: 614-task core and 282-task IndustrySet), where each task asks for a complete Lean~4 file---implementation, executable \texttt{example} tests, formal specifications, and kernel-checked proofs---from a Python source program.
 % SRC: docs/FACTS_veribench_baselines.md :: **VBV1:** VeriBench V1, 896 tasks: a 614-task core plus the 282-task IndustrySet.
-We freeze a three-way task-group split: $539$ training tasks ($400$ groups), $135$ validation tasks ($100$ groups), and $222$ sealed test tasks ($164$ groups) never opened here ($0$ task-ID or \texttt{group\_id} overlaps across all split pairs; Exp~37, \cref{app:e37}).
+We freeze a three-way task-group split: $539$ training tasks ($400$ groups), $135$ validation tasks ($100$ groups), and $222$ test tasks ($164$ groups) excluded from evaluation ($0$ task-ID or \texttt{group\_id} overlaps across all split pairs; Exp~37, \cref{app:e37}).
 % SRC: experiments/37_meta_evaluation_power_and_split_integrity_start_23Dec2026/results.md :: `400` train groups, `100` validation groups, `164` sealed test groups: **`0` train∩val**, **`0` train∩test**, **`0` val∩test** `group_id` overlaps
-% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: (train 539 / validation 135 / test 222). Test is never touched.
+% SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/PROTOCOL.md :: (train 539 / validation 135 / test 222).
 % SRC: experiments/20_irt_ability_matched_prompt_selection_grpo_strict_vs_smooth_qwen3_1p7b_sft_vbv1_d013/results.md :: 539 train tasks in 400 groups
 Unless noted, all Lean metrics are \emph{strict} \texttt{kernel\_binary} pass@1 without differential testing (no DT) under the frozen Lean~4.22.0 scorer (\texttt{--skip-tc}): a file earns $1$ iff it typechecks, contains $\ge 1$ \texttt{example}, every stated theorem is kernel-proved using only standard axioms \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}, and no theorem is vacuous.
 % SRC: docs/PLAN.md :: | `kernel_binary` | 1 if the file typechecks, has ≥1 `example`, every stated theorem is kernel-proved and none is vacuous | no |

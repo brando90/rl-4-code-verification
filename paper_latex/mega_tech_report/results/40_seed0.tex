@@ -1,0 +1,59 @@
+%% title: Does removing group scaling help a previously successful seed?
+%% result-date: 12-30-2026
+%% result-time: 18:16
+%% experiment: 40_drgrpo_noncollapsed_seed_validation_start_30Dec2026
+%% headline: On seed 0, the strict rate changed by +0.42 percentage points.
+We chose seed 0 because standard group relative policy optimization (GRPO) already worked well on it.
+Earlier work had selected two unusually poor standard runs for a second attempt.
+We fixed the new comparison after generation and before scoring the new outputs.
+Both runs started from the same Qwen3-1.7B supervised checkpoint and trained for 48 updates.
+The hardware, token counts and number of validation draws differed.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & Strict passes & Rate & 95\% group interval \\
+\midrule
+Standard (A100) & 2,154 / 4,320 & 49.86\% & $[41.69, 57.72]$\% \\
+Dr.GRPO (H200) & 1,086 / 2,160 & 50.28\% & $[42.18, 58.01]$\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Strict verification.} Weighting all 135 tasks equally, the change was $ +0.42$ percentage points (95\% interval $[-3.69, +4.59]$).
+We resampled 100 task groups 20,000 times and used 100,000 group sign flips for a single two-sided test ($p=0.85702$).
+The difference did not meet the criterion for improvement.
+Uncertainty here concerns task groups and omits variation across training seeds.
+The three available Dr.GRPO runs averaged 57.55\% (sample standard deviation 6.41 points).
+
+\textbf{Do the proofs depend on the program?}
+We fixed two draws per task and checked both hidden behavior and sensitivity to removing the implementation.
+The counts below include repeated sources.
+An unresolved erasure check cannot establish dependence.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Criterion & Draws \\
+\midrule
+Pass strict verification & 134 / 270 \\
+Also pass every hidden test with full applicability & 116 / 270 \\
+Also require the implementation for a proof & 107 / 270 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The joint count lies between 107 and 123 of 270 when unresolved outcomes are allowed to vary.
+Even 123 falls below the historical 130 observed passes for standard training (132 including two unmapped cases).
+This is a descriptive check.
+It cannot show that the specification covers every requirement.
+
+\textbf{What would resolve the question?}
+Choose fresh seeds before training and compare both methods under the same hardware and token budget.
+Measure the joint endpoint so that an increase in vacuous proofs cannot count as a gain by itself.
+The public scorer indexed all 896 references. This experiment made no predictions on the 222 test tasks.
+
+\smallskip
+\noindent\href{https://github.com/brando90/rl-4-code-verification/blob/a4a8632f35fb296b1dc8adbe09f13ff76ff35d23/experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md}{Experiment record} $\cdot$
+\href{https://github.com/brando90/rl-4-code-verification/commit/a4a8632f35fb296b1dc8adbe09f13ff76ff35d23}{Commit \texttt{a4a8632f}}
+$\cdot$ \href{https://docs.google.com/document/d/1TvlWon2UJFXfk8Ppk74wASK8TSEbsg3QHdgC83zgUJw/edit}{Companion document}

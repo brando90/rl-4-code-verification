@@ -1,28 +1,31 @@
-\section{Reward-Channel Collapse: GRPO Group-Normalized Partial-Credit Hijacking}\label{sec:reward}
+\section{How Group Normalization Amplifies Partial Credit}\label{sec:reward}
 
 A natural response to sparse binary verification ($4.26\%$ starting pass@1) is to replace strict binary rewards with denser partial credit.
 Experiment~25 tested this directly on Qwen3-1.7B SFT (\texttt{step\_658}, $48$ updates, $539$ train tasks, lr $5{\times}10^{-6}$, \texttt{fp16} with mismatch $\le 0.14\%$ on all strict runs and $\le 0.384\%$ across all 7 runs, no DT): \textbf{Arm~A} trained on strict \texttt{kernel\_binary} reward ($3$ seeds), while \textbf{Arm~B} trained on a declaration-level smooth partial-credit adapter ($4$ seeds; seed~3 added post hoc after seed~2 stalled).
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: A 37.34, 54.26, 61.06; B 49.86, 50.23, 3.82, 15.65
 
-\paragraph{Strict reward trains reliably; smooth partial credit is bistable.}
-Evaluated on the 135-task validation split ($32$ samples/task $= 4{,}320$ cells/run at update~48), all three Arm~A runs improved dramatically from $4.26\%$ to $\mathbf{37.34\%}$, $\mathbf{54.26\%}$, and $\mathbf{61.06\%}$ (3-seed pooled $50.89\%$ $[43.55, 57.84]$).
+\paragraph{Two of four partial-credit runs stalled or regressed.}
+Evaluated on the 135-task validation split ($32$ samples/task $= 4{,}320$ cells/run at update~48), all three Arm~A runs improved from $4.26\%$ to $\mathbf{37.34\%}$, $\mathbf{54.26\%}$, and $\mathbf{61.06\%}$ (3-seed pooled $50.89\%$ $[43.55, 57.84]$).
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: A 50.89% [43.55, 57.84], B 34.64% [28.99, 40.15]
-Arm~B was sharply bimodal: seeds~0 and~1 reached $49.86\%$ and $50.23\%$, whereas seed~2 stalled at $\mathbf{3.82\%}$ ($165/4{,}320$) and seed~3 ended at $\mathbf{15.65\%}$ ($676/4{,}320$).
+Arm~B varied across seeds. Seeds~0 and~1 reached $49.86\%$ and $50.23\%$, whereas seed~2 stalled at $\mathbf{3.82\%}$ ($165/4{,}320$) and seed~3 ended at $\mathbf{15.65\%}$ ($676/4{,}320$).
 Pooled across all 7 runs ($3$A vs.\ $4$B), $B - A = \mathbf{-21.00}$ pp (task-only 95\% CI $[-24.29, -17.73]$, excluding seed variance; 3-vs-3 $-16.25$ pp $[-19.17, -13.28]$); exact 7-run permutation gives two-sided $p = 0.286$ (minimum doubled-tail $2/35{=}0.057$; abs-diff $1/35{=}0.029$).
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: exact permutation test over the 7 run means, two-sided p = 0.286
-Thus the pre-registered smooth-reward target ($B - A \ge +1.5$ pp) fails, and Arm~B exhibited bistable stalling/regression in $2/4$ Exp~25 seeds (though the 3-vs-4 run-level test is non-significant, $p{=}0.286$, and single-seed strict \texttt{UNI\_s0} in Exp~26 also stalled at $5.65\%$, \cref{sec:lean2x2}; \cref{fig:exp25}a).
+Thus the pre-registered smooth-reward target ($B - A \ge +1.5$ pp) fails, and Arm~B stalled or regressed in $2/4$ Exp~25 seeds (though the 3-vs-4 run-level test is non-significant, $p{=}0.286$, and single-seed strict \texttt{UNI\_s0} in Exp~26 also stalled at $5.65\%$, \cref{sec:lean2x2}; \cref{fig:exp25}a).
 Both arms cut stated theorems/cell from $9.16$ (u0) to $1.38$--$5.57$ (u48; \texttt{A\_s2} $1.38$, \texttt{B\_s2} $5.57$), showing kernel passes can still drop proof obligations under \texttt{--skip-tc}.
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/results.md :: stated theorems per cell at 48: A s2 1.38, B s2 5.57 (start 9.16
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.60\textwidth]{figures/fig_exp25_collapse.pdf}
-\caption{\textbf{GRPO partial-credit hijacking and 2-seed causal reruns (Exps~25, 29C, 38).} \textbf{(a)} Update-48 val strict pass@1 ($4{,}320$ cells/Exp~25 run vs.\ $4.26\%$ u0; $2{,}160$/causal run vs.\ $4.44\%$ \texttt{gate\_u0}): 3/3 strict runs succeed ($37.3\%$--$61.1\%$), 2/4 smooth collapse (\texttt{B\_s2} $3.8\%$, \texttt{B\_s3} $15.7\%$), and causal reruns succeed on \textbf{2/2 collapsing seeds via Dr.GRPO} ($59.95\%, 62.41\%$; pooled $61.18\%$, SD $1.74$ pp; Fisher $p{=}0.40$) while 1-seed \textbf{gating (A4000) stalls} ($3.80\%$ at \texttt{u24}, $7.78\%$ at \texttt{u48}; \texttt{bf16} \texttt{A\_s2} $54.58\%$). \textbf{(b)} 16-update all-fail smooth credit ($\mathrm{strict}{=}0$): collapsing \texttt{Std-GRPO} doubles credit ($+103\%, +133\%$), whereas Dr.GRPO ($+23\%, +43\%$ [16u]; $+49.2\%, +47.1\%{<}50\%$ [8u]) and gating ($+17\%$) stay bounded.}
+\includegraphics[width=0.84\textwidth]{figures/fig_exp25_collapse.pdf}
+\caption{\textbf{Partial rewards in training and validation.}
+\textbf{(a)} Strict validation pass rates after 48 updates. The original runs used 32 draws per task, the reruns 16.
+We selected seeds 2 and 3 for their low scores with standard normalization. Both recovered with Dr.GRPO on H200 hardware. The gated seed-2 rerun used an A4000.
+\textbf{(b)} Mean partial credit among failed responses rose by 103\% and 133\% in the two low-scoring runs, compared with 23\% and 43\% for Dr.GRPO over corresponding 16-update blocks.}
 \label{fig:exp25}
 \end{figure*}
 
-\paragraph{Mechanism audit: why smooth reward collapses.}
-Auditing all $48$ updates ($768$ groups, $6{,}144$ deduplicated rollouts/run; \cref{tab:exp25_audit}, \cref{fig:exp25}b, \cref{app:e25}) uncovers \textbf{GRPO group-normalized partial-credit hijacking}:
+\paragraph{Which groups influence learning?}
+Auditing all $48$ updates ($768$ groups, $6{,}144$ deduplicated rollouts/run; \cref{tab:exp25_audit}, \cref{fig:exp25}b, \cref{app:e25}) shows two related patterns.
 \begin{enumerate}[nosep,leftmargin=1.35em]
 \item \emph{All-fail variance amplification.} In Arm~A, zero-success groups carry zero variance and zero gradient (\texttt{trained\_seqs} ramps $17$--$37 \to 56.5$--$58.5/128$). In Arm~B, \textbf{$165$--$190/256$ groups ($64.5\%$--$74.2\%$)} in \texttt{u1--16} across all 4 seeds---and \textbf{$165$--$211/256$ ($64.5\%$--$82.4\%$)} across all blocks of \texttt{B\_s2}/\texttt{B\_s3}---have \emph{zero} strict proofs yet nonzero partial-credit variance (mean $\approx 0.045$). Dividing by within-group std promotes $O(0.04)$ non-proving noise to unit-variance $O(1)$ updates, inflating \texttt{trained\_seqs} to $109$--$123/128$.
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: `165–190 / 256` groups (`64.5%–74.2%`)
@@ -31,14 +34,32 @@ Auditing all $48$ updates ($768$ groups, $6{,}144$ deduplicated rollouts/run; \c
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: (`B_s2`: `0.0459 → 0.0934`, `+103%`; `B_s3`: `0.0490 → 0.1142`, `+133%`)
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: highest late-stage gradient norm of all seven runs (`0.4323` in `u33–48`
 \end{enumerate}
-\paragraph{8-estimator replay and live causal reruns (Exps~29, 36).}
+\paragraph{Replay and training interventions (Exps.~29, 36, 40).}
 Elementary scalar advantage-energy identities---mechanically verified in Lean~4.18 without \texttt{sorry} ($10$ propositions, $2{,}601$ exact \texttt{Fraction} checks; \cref{app:e29})---capture the mechanism: dividing by group std yields $\sum_i \hat{A}_i^2 \equiv G$ invariant to nuisance scale $\varepsilon>0$ (and $\ge G/(1+c)^2$ for additive $\varepsilon \le c\sigma$), whereas unnormalized Dr.GRPO \citep{liu2025drgrpo,popoviciu1935} bounds all-fail energy on $[0,\varepsilon]^G$ by $\le G\varepsilon^2/4$ and strict gating zeroes all-fail groups identically (noting these govern scalar advantages rather than full token-weighted gradients).
 Replaying all $43{,}008$ Exp~25 rollouts across 8 estimators (Exps~29B, 36; \cref{app:e29,app:e36}), \texttt{Std-GRPO} ($\varepsilon{=}10^{-8}$) assigns \textbf{$87.39\%$ ($6.93{\times}$)} all-fail squared energy in \texttt{B\_s2} and \textbf{$80.08\%$ ($4.02{\times}$)} in \texttt{B\_s3} (vs.\ $63.01\%$ \texttt{B\_s0}, $56.19\%$ \texttt{B\_s1}, $0.00\%$ Arm~A).
 Crucially, \textbf{our GRPO loss implementation already used $\varepsilon{=}10^{-4}$} (\texttt{trl} default; \texttt{verl} $10^{-6}$), cutting \texttt{B\_s2}'s all-fail:strict-mix energy ratio only \textbf{$1.01{\times}$} ($87.39\%{\to}87.23\%$), whereas \textbf{Dr.GRPO} cuts that ratio \textbf{$36.9{\times}$--$113.5{\times}$} (\texttt{B\_s2} $14.03\%$) and \textbf{Strict-Gated} cuts it to \textbf{$0.00\%$}.
 Chronological replay (Exp~34; \cref{app:e34}) shows $76.99\%$--$85.45\%$ all-fail energy already in \texttt{u1--8} across all 4 Arm~B seeds (supporting bistable risk rather than early separation; Exp~37 power: $0.0\%$--$7.3\%$ at $3$v$4$).
-\textbf{Live 48-update causal reruns on seeds~2 and~3} (forecast \texttt{75c0984e}, whose conjunctive \texttt{H29-2} failed as gating stalled; $2{,}160$ vs.\ $4{,}320$ cells, $0$ unscored, \texttt{fp16}; H200 Dr.GRPO vs.\ A4000 gating; \cref{fig:exp25}a, \cref{app:e29}) show \textbf{arm-specific Dr.GRPO rescues 2/2 collapsing seeds} (Fisher $p{=}0.40$):
-(i)~\textbf{Dr.GRPO (\texttt{s2}/\texttt{s3}, H200):} \texttt{s2} ($13.33$M tok, gate $\le 0.122\%$, $\E[\text{sm}\mid\text{st}{=}0]$ $+49.2\%{<}50\%$) jumps $3.82\%{\to}\mathbf{59.95\%}$ ($1{,}295/2{,}160$, \textbf{$+56.13$ pp}, $p{=}0.0001$, $106/135$ pass@16; $1{,}687/1{,}687$ hidden, $52.96\%$ e2e); post-hoc \texttt{s3} ($12.87$M tok, $45/6{,}144$ unres., gate $\le 0.109\%$, $+47.1\%{<}50\%$) jumps $15.65\%{\to}\mathbf{62.41\%}$ ($1{,}348/2{,}160$, \textbf{$+46.76$ pp}, $p{=}0.0001$, $110/135$ pass@16; $1{,}762/1{,}762$ hidden, $55.56\%$ e2e) with \textbf{zero compression} ($62.41\%{\ge}3$ thms, mean $3.00$; pooled $\mathbf{61.18\%}$, SD $1.74$ pp).
-(ii)~\textbf{Hard-zeroed gating (\texttt{s2}, A4000):} bounds all-fail inflation ($0$ all-fail trained, gate $\le 0.228\%$, $4.22$ thms), yet starves shaping ($7$--$20$ seqs/up) and stalls despite \textbf{$1.56{\times}$--$1.62{\times}$ more tokens} (\texttt{u24}, $20.79$M tok: $\mathbf{3.80\%}$ [$82/2{,}160$], $-0.65$ pp NS, $p{=}0.569$; $147/147$ hidden, $3.70\%$ e2e; \texttt{u16} $=13.51$M) and at $48$u ($35.47$M tok: $\mathbf{7.78\%}$, $168/2{,}160$, $p{=}0.0046$, $309/309$ hidden; same-H200 \texttt{s2} stalled at \texttt{u18}, $0$--$4$ active groups; \cref{app:e29}).
+\paragraph{Does removing the scaling help?}
+We reran the two low-scoring seeds for 48 updates on H200s.
+Our Dr.GRPO variant subtracts the group mean without dividing by the group standard deviation.
+Seed~2 improved from $3.82\%$ to $59.95\%$ ($1{,}295/2{,}160$).
+Seed~3, added after the initial prediction, improved from $15.65\%$ to $62.41\%$ ($1{,}348/2{,}160$).
+These two reruns averaged $61.18\%$ (sample standard deviation $1.74$ points).
+The original prediction required both interventions to recover seed~2.
+It failed because zeroing all advantages in groups without a strict success reached only $7.78\%$ ($168/2{,}160$) on an A4000.
+Even at update~24 this run had consumed $20.79$ million tokens and reached only $3.80\%$ ($82/2{,}160$).
+\Cref{app:e29} gives training and behavioral diagnostics.
+
+\paragraph{A seed that already learned.}
+Choosing only failed seeds risks mistaking regression to the mean for a general benefit.
+We therefore fixed a comparison on seed~0 after generation and before scoring its Dr.GRPO responses (Exp.~40).
+The rate changed from $49.86\%$ ($2{,}154/4{,}320$) to $50.28\%$ ($1{,}086/2{,}160$).
+The paired difference was $+0.42$ percentage points (95\% task-group interval $[-3.69,+4.59]$, two-sided $p=0.85702$).
+The comparison did not establish a strict improvement.
+Seven initial compilation timeouts counted as failures.
+% SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: +0.42 points, 95% interval [-3.69, +4.59], p=0.85702
+The interval conditions on the two checkpoints, which were trained on different hardware (\cref{app:e40}).
+% SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 1,086/2,160 (50.28%)
 % SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: **`59.95%`** (`1,295/2,160`)
 % SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: **`62.41%`** (`1,348/2,160`)
 % SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: **`7.78%`** (`168/2,160`)
@@ -50,11 +71,24 @@ Chronological replay (Exp~34; \cref{app:e34}) shows $76.99\%$--$85.45\%$ all-fai
 % SRC: experiments/34_statistical_robustness_sensitivity_and_temporal_precedence_start_23Dec2026/results.md :: All-fail gradient dominance (`76.99%–85.45%`) is already active in `u1–8` across **all 4** Arm B seeds
 % SRC: experiments/36_grpo_estimator_eps_and_batchstd_ablation_start_23Dec2026/results.md :: | **`Std-GRPO (eps=1e-4, trl default)`** | `62.12%` | `55.53%` | **`87.23%`** (`6.83×`) | **`79.88%`** (`3.97×`) | **`1.01×`** |
 
-\paragraph{Goodhart \& kernel erasure-sensitivity audit (Exps~30, 39).}
-Across \textbf{28 conditions}, \textbf{$29{,}694/29{,}699$ ($99.983\%$, $5$ fails)} unseen hidden tests pass, lifting hidden e2e $9.3{\times}$--$16.4{\times}$ over \texttt{gate\_u0} ($3.52\%$) to $32.59\%$--$57.78\%$ ($0$ \texttt{: True} in $76{,}936$ thms; \cref{app:e30}).
-\textbf{Pre-registered Exp~39} (\texttt{9527ca3c}, forecast \texttt{ab5e54b0}, Lean~4.22, $0$ LLM calls; \cref{app:e39}) strips \texttt{example}s (\texttt{B0}), erases the target \texttt{def} to an \texttt{axiom}, checks theorem-free elaboration (\texttt{M1\_notheorems}), and tests if proofs break (\texttt{TARGET\_COUPLED}; necessary body-dependence, not FSC): gold hits \textbf{$132/132$ ($100\%$)} vs.\ \textbf{$0/10$} neg.\ controls ($p_{\mathrm{Holm4}}{=}4.5{\times}10^{-15}$), with $0$ harness/timeout fails across $2{,}652$ kernel-evaluable of $2{,}724$ strict files.
-Strikingly, \textbf{$1/15$ escaping runs (\texttt{UNI\_s2}) invented an indirect-reflexivity hack}---\texttt{def f\_prop x r : Prop := r = f x; theorem f\_thm x : f\_prop x (f x) := rfl} (post-hoc AST: $1{,}324/1{,}342{=}98.66\%$ vs.\ $0/26{,}657$ elsewhere; $0/27{,}999$ \texttt{by change})---fooling strict ($62.13\%$), hidden tests ($53.70\%$), and Exp~30's regex ($92.88\%$), yet collapsing to \textbf{$1/161$ ($0.62\%$)} erasure-sensitive ($160/161$ decoupled; \texttt{TCVP@1} $\mathbf{0.37\%}$, bounds $[0.37\%,2.59\%]$; $\chi^2{=}2{,}142.6, p_{\mathrm{Holm4}}{=}0.0002$).
-Conversely, \textbf{$28/29$ other ckpts ($2{,}489/2{,}491{=}99.92\%$)}---incl.\ \texttt{LH\_s2} ($166/166$) and Dr.GRPO (\texttt{s2} $52.96\%$, \texttt{s3} $55.56\%$ \texttt{TCVP@1}; direct paired $+51.00/+51.75$ pp vs.\ \texttt{u24} $3.70\%$, $p{=}0.0001$)---are erasure-sensitive ($160/162$ semantic vs.\ $2/9$ multi-def literal \texttt{M1\_all} erratum in \cref{app:e39}; FSC unmeasured).
+\paragraph{Do the proofs depend on the program?}
+Across 28 conditions, programs passing strict verification passed $29{,}694/29{,}699$ applicable hidden tests (\cref{app:e30}).
+These tests exercise the code, but tell us little about what the proof establishes.
+For instance, suppose the specification for a function $f$ says that a proposed output $r$ equals $f(x)$.
+The theorem that $f(x)$ satisfies this specification follows from $f(x)=f(x)$, even if the program computes the wrong answer.
+
+To detect this behavior we replaced the target definition with an uninterpreted constant of the same type and rechecked the proof in Lean~4.22 (\cref{app:e39}).
+We removed examples and required both the original file and the erased file without the theorems to compile.
+If the proof then fails, it depended on the implementation.
+The procedure detected dependence for $132/132$ evaluable reference files and $0/10$ negative controls.
+Of $2{,}724$ distinct strict files, $2{,}652$ were evaluable.
+
+In one run (\texttt{UNI\_s2}), the strict pass rate was $62.13\%$, and $53.70\%$ of the audited draws passed both strict verification and hidden tests.
+Yet $160/161$ evaluable files remained provable after erasure.
+A subsequent syntax check found the self-referential pattern in $1{,}324/1{,}342$ strict files for this run and $0/26{,}657$ elsewhere.
+Requiring proof dependence as well reduced the observed joint rate to $0.37\%$ (maximum $2.59\%$ allowing for unmapped files).
+Across the other 28 checkpoints, erasure broke proofs in $2{,}489/2{,}491$ evaluable files.
+This diagnostic can expose empty claims, but even a proof that depends on the implementation may omit important requirements.
 % SRC: experiments/30_goodhart_substance_and_hidden_behavioral_tests_audit_start_23Dec2026/results.md :: | **`gate_u0` (Before RL)** | `1,080` | `4.44%` (`48`) | `38 / 38` (`100%`) | `8 / 8` (`100%`) | `2` | **`590 / 590` (`0` fail)** | **`3.52%` (`38`)** | `0.93` | `15.48%` |
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-28-2026.md :: **`29,694 / 29,699` (`99.983%`, `5` fails)** unique unseen hidden behavioral tests across **`28` unique conditions**, and **`76,936` kernel-proved post-RL theorems**
 % SRC: experiments/39_kernel_specification_coupling_and_mutant_rejection_audit_start_29Dec2026/results.md :: **`132 / 132 = 100.00%`**
@@ -88,3 +122,41 @@ Run & Val u48 & Trained seqs/up & Strict-mix & Smooth-only & $\E[\text{sm}\mid\t
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: | `B_s2` | `3.82%` |
 % SRC: experiments/25_smooth_vs_strict_reward_grpo_qwen3_1p7b_sft_vbv1_3_d013/RESULTS_rollout_collapse_audit_12-23-2026.md :: | `B_s3` | `15.65%` |
 \end{table}
+
+\begin{table}[t]
+\centering
+\caption{Validation after 48 updates with partial credit. On seed 0 the standard run used an A100 and Dr.GRPO an H200. Strict rates use 32 and 16 draws per task, respectively. Joint counts use the first two draws for each of 135 tasks.}
+\label{tab:matchedseeds}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Strict pass@1 (\%)} & \multicolumn{2}{c}{Joint passes / 270} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Seed & Standard & Dr.GRPO & Standard & Dr.GRPO \\
+\midrule
+0 & 49.86 & 50.28 & 130 & 107 \\
+2 & 3.82 & 59.95 & 9 & 143 \\
+3 & 15.65 & 62.41 & 30 & 150 \\
+\bottomrule
+\end{tabular}
+% SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 107/270 joint passes
+% SRC: experiments/39_kernel_specification_coupling_and_mutant_rejection_audit_start_29Dec2026/results.md :: (`130/270`)
+% SRC: experiments/39_kernel_specification_coupling_and_mutant_rejection_audit_start_29Dec2026/results.md :: (`9/270`)
+% SRC: experiments/39_kernel_specification_coupling_and_mutant_rejection_audit_start_29Dec2026/results.md :: (`30/270`)
+% SRC: experiments/39_kernel_specification_coupling_and_mutant_rejection_audit_start_29Dec2026/results.md :: (`143/270`)
+% SRC: experiments/39_kernel_specification_coupling_and_mutant_rejection_audit_start_29Dec2026/results.md :: (`150/270`)
+\end{table}
+
+\paragraph{Counting behavior and proof dependence together.}
+\Cref{tab:matchedseeds} counts a draw only when it passes strict verification, all hidden tests apply and pass, and erasure breaks a proof after both controls succeed.
+This stricter measure is descriptive.
+On seed~0, 134 of 270 Dr.GRPO draws passed strict verification, and 107 met all three requirements.
+If every unresolved case passed, the latter count could be as high as 123.
+Even 123 falls below the 130 observed for standard training, which had two additional unknowns.
+Of 18 cases without fully applicable hidden tests, two were already known to fail erasure sensitivity.
+Only one of the $1{,}086$ strict passes in the full seed~0 rerun proved at least three theorems.
+% SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 1/1,086 proved at least three theorems.
+These bounds account for missing outcomes only.
+The training runs provide too few independent seeds to determine how often the effect will recur.
+% SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 107/270 joint passes

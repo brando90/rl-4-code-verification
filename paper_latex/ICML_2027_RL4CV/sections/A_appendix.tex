@@ -102,18 +102,19 @@ Cell (Ckpt, \%$C$, host) & Val pass@1 & $\Delta$ vs.\ gate [95\% CI] & $p$ & Eq.
 % SRC: experiments/26_single_scale_lean_rho_h_law_2x2_grpo_qwen3_1p7b_sft_vbv1_d013/RESULTS_5CELL_HELDOUT_12-28-2026.md :: **`29,694 / 29,699` (`99.983%`, `5` fails)** unique unseen hidden behavioral tests across **`28` unique conditions**, and **`76,936` kernel-proved post-RL theorems**
 \end{table}
 
-\subsection{Experiment 29 Formal Lean~4 Proofs, Counterfactual Replay, and Causal Runs}\label{app:e29}
+\subsection{Experiment 29 Formal Lean~4 Proofs, Counterfactual Replay, and Training Runs}\label{app:e29}
 
 \cref{tab:app_e29b} lists the exact counterfactual squared-$L_2$ advantage energy breakdown across all $43{,}008$ deduplicated Exp~25 rollouts ($768$ groups/run $\times 7$ runs).
 All 10 scalar advantage-energy and functional propositions in our standalone Lean~4 verification module (including Propositions~3A--3B over the explicit boolean existence predicate \texttt{anyStrict} / \texttt{strictGateIndicator} $\mathbb{1}[\exists i, s_i{=}\text{true}]$ and Propositions~5A--5B on $\varepsilon$-stabilized GRPO, Exp~36) compile with Lean~4.18.0 (exit $0$, zero \texttt{sorry}, axioms strictly within \{\texttt{propext}, \texttt{Quot.sound}\}) and pass $2{,}601$ exact \texttt{fractions.Fraction} assertions.
-Live 48-update causal interventions on both collapsing Exp~25 seeds~2 and~3 (\texttt{fp16}, lr $5{\times}10^{-6}$, frozen forecast \texttt{75c0984e}---note original conjunctive \texttt{H29-2} requiring \emph{both} \texttt{s2} arms to recover on A4000 failed because gating stalled, while arm-specific Dr.GRPO succeeded on \texttt{s2} and post-hoc \texttt{s3} on H200 with $16$ vs.\ $32$ val samples/task, $2{,}160$ cells/ckpt, $0$ unscored, no DT) confirm a \textbf{2/2 Dr.GRPO rescue and seed-2 causal dissociation}:
+The 48-update reruns on both collapsing Exp~25 seeds~2 and~3 (\texttt{fp16}, lr $5{\times}10^{-6}$, frozen forecast \texttt{75c0984e}---note original conjunctive \texttt{H29-2} requiring \emph{both} \texttt{s2} arms to recover on A4000 failed because gating stalled, while arm-specific Dr.GRPO succeeded on \texttt{s2} and post-hoc \texttt{s3} on H200 with $16$ vs.\ $32$ val samples/task, $2{,}160$ cells/ckpt, $0$ unscored, no DT) gave the following results.
 (i)~\texttt{B\_drgrpo\_s2} (H200, $13.33$M tok, mismatch $\le 0.1218\%$, grad norm $\le 0.0737$, $\E[\text{sm}\mid\text{st}{=}0]$ $0.0370{\to}0.0552$ [$+49.2\%{<}50\%$]) climbs monotonically across all six 8-update blocks ($7.03{\to}10.84{\to}11.52{\to}25.98{\to}38.09{\to}56.35\%$ train strict) to \textbf{$59.95\%$} held-out u48 strict pass@1 ($1{,}295/2{,}160$, $+56.13$ pp vs.\ \texttt{B\_s2}, $+55.51$ pp $[+48.19,+62.55]$ vs.\ \texttt{gate\_u0} $4.44\%$, $p{=}0.0001$, $106/135$ pass@16), passing $1{,}687/1{,}687$ ($100\%$) hidden tests ($52.96\%$ hidden e2e; $2{,}586$ thms, $0$ trivial \texttt{: True}, mean $2.00$ thms, $3.43\%{\ge}3$ thms);
 (ii)~\texttt{B\_drgrpo\_s3} (H200, post-hoc replicate, deduplicated $48/48$ updates, $12.87$M tok, $45/6{,}144{=}0.73\%$ unresolved, mismatch $\le 0.1088\%$, max grad norm $0.1171$, $\E[\text{sm}\mid\text{st}{=}0]$ $0.0363{\to}0.0534$ [$+47.1\%{<}50\%$, transient peak $0.0802$ in \texttt{u25--32}]) climbs monotonically across all six 8-update blocks ($4.10{\to}17.29{\to}22.95{\to}37.21{\to}52.05{\to}53.22\%$ train strict) to \textbf{$62.41\%$} held-out u48 strict pass@1 ($1{,}348/2{,}160$, $+46.76$ pp vs.\ \texttt{B\_s3} $15.65\%$, $+57.96$ pp $[+50.65,+65.11]$ vs.\ \texttt{gate\_u0}, $p{=}0.0001$, $110/135$ pass@16, $0.65\%$ trunc), passing $1{,}762/1{,}762$ ($100\%$) hidden tests ($55.56\%$ hidden e2e; $4{,}047$ thms, $0$ trivial \texttt{: True}, $100\%$ quantified, $33.38\%$ target-def) with \textbf{zero proof-surface compression} ($62.41\%{\ge}3$ thms, mean $3.00$ thms; 2-seed Dr.GRPO pooled mean $61.18\%$, SD $1.74$ pp);
-(iii)~\texttt{B\_strict\_gated\_s2} (RTX~A4000, mismatch $\le 0.2280\%$) bounds all-fail inflation ($0$ all-fail groups trained, $\E[\text{sm}\mid\text{st}{=}0]$ $0.0371{\to}0.0174$ in \texttt{u33--40} / $0.0479$ in \texttt{u41--48}) and keeps rich proofs ($4.22$ mean thms, $709$ thms, $0$ \texttt{: True}), \textbf{yet fails to rescue} at BOTH intermediate \texttt{u24} ($20.79$M tok $=1.56{\times}$--$1.62{\times}$ Dr.GRPO: \textbf{$3.80\%$}, $82/2{,}160$, $-0.65$ pp $[-2.71,+1.25]$ NS, $p{=}0.569$, $147/147$ hidden, $3.70\%$ \texttt{TCVP@1}; unevaluated \texttt{u16} sits at $13.51$M tok) AND \texttt{u48} ($35.47$M tok $=2.66{\times}$ Dr.GRPO: \textbf{$7.78\%$}, $168/2{,}160$, $+3.33$ pp $[+1.10,+5.82]$, $p{=}0.0046$, $22/135$ pass@16, $309/309$ hidden, $7.78\%$ \texttt{TCVP@1}, $-52.18$ pp vs.\ Dr.GRPO) because hard zeroing starved early shaping ($7$--$20$ trained seqs/up; direct paired $100$-group \texttt{TCVP@1} Dr.GRPO lifts: $+51.00/+51.75$ pp vs.\ \texttt{u24} and $+48.25/+49.00$ pp vs.\ \texttt{u48}, $p{=}0.0001$). Same-H200 \texttt{B\_strict\_gated\_s2} reached \texttt{u18} ($0$--$4$ active groups/up, mirroring starvation) before co-tenant GPU-memory restarts; full same-H200 replicates (\texttt{s2}, \texttt{s3}, \texttt{A\_bf16\_s1}, \texttt{B\_drgrpo\_s0}) are deferred, while an independent cluster seed-3 run showed consistent training separation (\texttt{B\_drgrpo\_s3} u48 train strict $50.78\%$ vs.\ \texttt{B\_strict\_gated\_s3} $26.6\%$, max gate $\le 0.175\%$).
+(iii)~\texttt{B\_strict\_gated\_s2} (RTX~A4000, mismatch $\le 0.2280\%$) bounds all-fail inflation ($0$ all-fail groups trained, $\E[\text{sm}\mid\text{st}{=}0]$ $0.0371{\to}0.0174$ in \texttt{u33--40} / $0.0479$ in \texttt{u41--48}) and keeps rich proofs ($4.22$ mean thms, $709$ thms, $0$ \texttt{: True}), \textbf{yet fails to rescue} at BOTH intermediate \texttt{u24} ($20.79$M tok $=1.56{\times}$--$1.62{\times}$ Dr.GRPO: \textbf{$3.80\%$}, $82/2{,}160$, $-0.65$ pp $[-2.71,+1.25]$ NS, $p{=}0.569$, $147/147$ hidden, $3.70\%$ \texttt{TCVP@1}; unevaluated \texttt{u16} sits at $13.51$M tok) AND \texttt{u48} ($35.47$M tok $=2.66{\times}$ Dr.GRPO: \textbf{$7.78\%$}, $168/2{,}160$, $+3.33$ pp $[+1.10,+5.82]$, $p{=}0.0046$, $22/135$ pass@16, $309/309$ hidden, $7.78\%$ \texttt{TCVP@1}, $-52.18$ pp vs.\ Dr.GRPO) with few training sequences contributing early ($7$--$20$ trained seqs/up; direct paired $100$-group \texttt{TCVP@1} Dr.GRPO lifts: $+51.00/+51.75$ pp vs.\ \texttt{u24} and $+48.25/+49.00$ pp vs.\ \texttt{u48}, $p{=}0.0001$). The H200 gated runs did not have complete validation scores at the analysis cutoff.
 % SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: **`59.95%`** (`1,295/2,160`)
 % SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: **`62.41%`** (`1,348/2,160`)
 % SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: **`7.78%`** (`168/2,160`)
 % SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: `B_drgrpo_s3` u48 train strict `50.78%`
+
 
 \begin{table}[ht]
 \centering
@@ -134,6 +135,42 @@ Run & Val u48 & \texttt{Std-GRPO} all-fail & \texttt{Dr.GRPO} all-fail & \texttt
 % SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: | `B_s0` | Smooth (escaped) | `49.86%` | `63.01%` (`1.703×`) | **`2.19%` (`0.022×`)** | `4.72%` (`0.050×`) | **`0.00%`** | **`76.0×`** |
 % SRC: experiments/29_grpo_hijacking_proof_replay_and_drgrpo_intervention_start_23Dec2026/results.md :: | `B_s1` | Smooth (escaped) | `50.23%` | `56.19%` (`1.283×`) | **`1.12%` (`0.011×`)** | `2.55%` (`0.026×`) | **`0.00%`** | **`113.5×`** |
 \end{table}
+
+\subsection{Does the effect extend beyond selected failures?}\label{app:e40}
+Experiment~40 fixed one comparison after generation but before scoring the new seed~0 checkpoint.
+The standard result was already known.
+Both models started from the same supervised checkpoint and used the same 135 prompts, temperature $0.6$, top-$p$ $0.95$, top-$k$ 20 and a 12,288-token generation limit.
+We collected 16 draws per task from the H200 Dr.GRPO run and 32 from the A100 standard run.
+We averaged each model's binary outcomes within task and subtracted the standard mean.
+Averaging equally over tasks gave $+0.42$ points.
+We resampled 100 whole task groups 20,000 times for a percentile interval, weighting by the number of sampled tasks.
+Under symmetric group differences, 85,702 of 100,000 random group sign flips gave an absolute sum at least as large as observed.
+Adding one to both counts gave $p=0.85702$ for the single planned two-sided test.
+The criterion required a positive change, a positive lower endpoint and $p<0.05$.
+We planned no additional tests for this comparison.
+The three available Dr.GRPO seeds (0, 2, 3) averaged $57.55\%$ (sample standard deviation $6.41$ points).
+Selection of seeds 2 and 3 limits generalization.
+One scoring process stopped before writing its 135 scores.
+We repeated that draw index using the same inputs, compiler limits and scoring code, distributing the tasks across workers.
+The remaining 15 draw indices were unchanged.
+The frozen scorer indexed all 896 public reference files, and a separate integrity check read public files across splits to compute hashes.
+We generated and scored no predictions on the 222 test tasks in this experiment.
+The trainer assigned zero to 24 of 6,144 seed~0 rollouts with unresolved scores.
+% SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 1,086/2,160 (50.28%)
+% SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 57.55% (sample standard deviation 6.41 points)
+
+For the first two draws per task, 134/270 passed strict verification.
+Of these, 116 passed every hidden check with full applicability.
+Erasure broke proofs in 123 of 134 evaluable strict files.
+The missing-data bounds for satisfying all three conditions were 107--123 of 270.
+The upper bound is below the historical standard seed~0 range of 130--132.
+The 116 draws with full applicability passed all their tests. Four of the 18 incomplete checks returned an evaluation error.
+All $1{,}446$ evaluable checks passed, including tests in partially applicable suites.
+% SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 1,446/1,446 passed.
+We specified this check as descriptive.
+% SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 107/270 joint passes
+
+
 
 \subsection{Experiment 31/34 Collider-Free Pre-RL Length Audit and Cross-Domain Selectors}\label{app:e31}
 
@@ -303,7 +340,7 @@ Estimator & \texttt{B\_s0} (esc.) & \texttt{B\_s1} (esc.) & \texttt{B\_s2} (stal
 \subsection{Experiment 37: 2-Domain Meta-Evaluation, Calibrated Power Curves, and Split Integrity}\label{app:e37}
 
 \cref{tab:app_e37} aggregates per-budget normalized top-1 regret ($\text{mean}_b(\text{regret}_b/\text{span}_b)$) across Math~14B and Reasoning Gym alongside qualitative MDP/Lean regimes, exact Monte Carlo power calculations, and our frozen split-integrity audit.
-On the $896$-task \texttt{veribench@1.3} split ($539$ train / $135$ val / $222$ sealed test; $400$ / $100$ / $164$ problem-family \texttt{group\_id}s), there are \textbf{$0$ task-ID overlaps and $0$ \texttt{group\_id} overlaps} across all split pairs, and all five Exp~26 A12 cells contain exactly $104$ tasks with $0$ quadrant pairwise overlaps and $0$ tasks outside train (verified from manifest metadata without opening sealed test contents).
+On the $896$-task \texttt{veribench@1.3} split ($539$ train / $135$ val / $222$ test, $400$ / $100$ / $164$ problem-family \texttt{group\_id}s), there are \textbf{$0$ task-ID overlaps and $0$ \texttt{group\_id} overlaps} across all split pairs, and all five Exp~26 A12 cells contain exactly $104$ tasks with $0$ quadrant pairwise overlaps and $0$ tasks outside train (verified in the earlier split audit from manifest metadata).
 Under bimodal $50\%$ seed collapse ($5{,}000$ draws), run-level permutation power at $\alpha{=}0.05$ for $3$ vs.\ $4$ runs is $0.00\%$ under symmetric doubled-tail $2\min(p_L,p_R)$ (min $p{=}2/35{=}0.057$) or $7.28\%$ under asymmetric $|\bar B{-}\bar A|$ (min $p{=}1/35{=}0.029$), rising through $15.74\%$ ($4$v$4$), $30.36\%$ ($5$v$5$), $40.64\%$ ($6$v$6$), to only $56.50\%$--$57.08\%$ even at $8$ vs.\ $8$.
 For Exp~26's $5{\times}3$ design (seed SD $10$ pp, $20{,}000$ draws), exact $\alpha{=}0.05$ Studentized-range (Tukey HSD, $q_{0.95}{=}4.654$) and one-way ANOVA $F$-test ($F_{4,10,0.95}{=}3.478$) verify null Type-I error ($5.17\%$ / $5.15\%$ at $0$ pp spread) and give L1 power $36.65\%$ / $38.15\%$ at $20$ pp ($94.92\%$ L3 $P(\text{acc}\ge 0.70)$), $72.41\%$ / $74.87\%$ at $30$ pp ($99.51\%$), and $93.36\%$ / $94.72\%$ at $40$ pp ($99.97\%$).
 

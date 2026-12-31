@@ -24,11 +24,11 @@ Level & Scientific claim & Status in this paper \\
 \midrule
 \textbf{L1} Existence & Environment choice moves held-out Lean utility at matched token budget & \textbf{\texttt{INCONCLUSIVE (PARTIAL)}} under post-hoc A16 2-wave $4{\times}2$ perm ($p{=}20/105{=}0.191$); expl.\ 14-run ANOVA $p_F{=}0.0119$ ($+57.19$ pp) \\
 \textbf{L3} Coeff.\ transfer & Math-fit Eq.~7 coefficients rank Lean environments without refit & \textbf{FAIL / Inverted} for Eq.~7 ($2/10$ strict; $1/10$ \texttt{TCVP@1}); $H$/$S_{\mathrm{MM}}$/$\rho$ $8/10$ strict (1s $p{=}0.117$) $\to$ \textbf{$9/10$ \texttt{TCVP@1} (1s $p{=}0.042$, 2s $0.083$)} \\
-\textbf{L4} Reward channel & Dense partial credit vs.\ strict rewards under GRPO advantage scaling & \textbf{2/2 Dr.GRPO reruns succeed} ($59.95\%, 62.41\%$ vs.\ Std $3.82\%, 15.65\%$ \& 1s Gated $7.78\%$; Fisher $p{=}0.40$); judge untested \\
-\textbf{L2 / L5} Scale \& target & Refit cross-scale form transfer (L2) and sealed-test / external target (L5) & \textbf{Future work} (1.7B RL here; 222-task test split sealed; 4B probes in \cref{app:gemma}) \\
+\textbf{L4} Reward channel & Does partial credit help when all samples in a group fail? & Dr.GRPO recovered two failed seeds. On seed~0 the change was $+0.42$ points. Hardware differed. \\
+\textbf{L2 / L5} Scale \& target & Refit cross-scale form transfer (L2) and transfer to new tasks (L5) & \textbf{Future work} (1.7B RL here; no test evaluation; 4B probes in \cref{app:gemma}) \\
 \bottomrule
 \end{tabular}}
-\caption{Pre-declared generalization hierarchy (L1--L5) and honest scope of completed single-scale Lean RLVR tests versus deferred cross-scale/sealed-test work.}
+\caption{Pre-declared generalization hierarchy (L1--L5) and scope of the single-scale validation study.}
 \label{tab:levels}
 % SRC: docs/PLAN.md :: | L1 Existence | Environment choice changes held-out Lean utility at matched token budget
 % SRC: docs/PLAN.md :: | L2 Form transfer (primary) | The Eq. 7 family, refit on Lean at small scales and frozen, predicts untouched larger-scale Lean curves
@@ -37,11 +37,24 @@ Level & Scientific claim & Status in this paper \\
 % SRC: docs/PLAN.md :: | L5 Target transfer | Cell effects on the within-source panel carry to VeriBench
 \end{table}
 
-We organize our investigation around two co-equal pillars of sparse-verification RLVR dynamics---pre-RL environment selection (L1/L3, \cref{tab:levels}) and reward-shaping advantage normalization (L4)---at single RL scale (\texttt{Qwen3-1.7B}, 135-task validation; 222-task test split strictly sealed throughout) under pre-registered protocols and SHA-256-frozen forecasts, preserving negative and inconclusive verdicts verbatim.
-Our study delivers four contributions:
+Our experiments address two decisions (\cref{tab:levels}).
+Which prompts should a model train on, and how should we reward partial progress when no proposed program passes?
+We first check the numerical agreement between training and sampling, then evaluate environment selection and partial credit.
 \begin{enumerate}[nosep,leftmargin=1.35em]
-\item \textbf{Cross-domain length confound \& starvation gate (\cref{sec:crossdomain}).} Across 16 Reasoning Gym (RG) envs ($48$ runs, Exp~18c) and Math~14B (Exp~16), pre-RL length control (Exps~31, 34) collapses frozen Eq.~7 to zero ($r{=}{+}0.055, p{=}0.848$), while unfitted $H$/$S_{\mathrm{MM}}(\rho,H){=}\frac{\rho}{\rho+2}H$ stays positive ($+0.614, p{=}0.017$, Holm NS) and cuts Math+RG regret $2.24{\times}$ ($0.1016$ vs.\ $0.2275$).
-\item \textbf{Cross-family \texttt{bf16}/\texttt{fp16} root cause \& RLVR test (\cref{sec:method}).} Extending \citet{qi2025fp16}, colocated \texttt{bf16} fails the $1\%$ gate on \textbf{7/7 models/5 families} ($5.02\%$--$13.87\%$, Exp~32) while \texttt{fp16} passes \textbf{7/7} ($p{=}0.0078$), isolating 7-bit rounding vs.\ \texttt{fp32} ($7.75{\times}$--$8.34{\times}$ short prompts; $8.49{\times}$--$8.79{\times}$ Lean proofs, Exp~35). In non-halting Lean RLVR (Exp~38), \texttt{bf16} fails $48/48$ updates (peak $3.89\%$), yet DAPO clipping preserves pass@1 ($54.58\%$ vs.\ $61.06\%$ \texttt{fp16}).
-\item \textbf{GRPO hijacking, 2/2 Dr.GRPO rescues, \& erasure sensitivity (\cref{sec:reward}).} Strict reward succeeds in $3/3$ runs ($37.34\%$--$61.06\%$); smooth partial credit stalls/regresses in $2/4$ ($3.82\%, 15.65\%$; $p{=}0.286$). Replaying $43{,}008$ rollouts (Lean-checked identities; Exps~29, 36) shows \texttt{trl} $\varepsilon{=}10^{-4}$ cuts all-fail nuisance:proof energy ratio only $1.01{\times}$ vs.\ Dr.GRPO $36.9{\times}$--$113.5{\times}$. Causal reruns rescue \textbf{2/2 collapsing seeds via Dr.GRPO} ($59.95\%, 62.41\%$; $100\%$ erasure-sensitive; Fisher $p{=}0.40$), beating gating despite gating using $1.56{\times}$--$2.66{\times}$ more tokens ($3.80\%, 7.78\%$). Pre-reg.\ Lean~4.22 \texttt{axiom}-erasure (Exp~39, $2{,}652$ eval.\ files) exposes an indirect-reflexivity hack in \texttt{UNI\_s2} ($1/15$ escaping runs, $160/161$ decoupled) vs.\ $99.92\%$ erasure sensitivity elsewhere.
-\item \textbf{14-run B200 Lean $2{\times}2$ test (\cref{sec:lean2x2}).} Only $93/539$ ($17.3\%$) 1.7B train tasks are mixed (A11/A12). Across $14/15$ B200 runs ($30{,}240$ cells, $0$ unscored), post-hoc A16 2-wave perm is \texttt{INCONCLUSIVE (PARTIAL)} ($p{=}0.191$) while expl.\ ANOVA yields $+57.19$ pp ($p_F{=}0.0119$): Eq.~7 inverts ($2/10$ strict; $1/10$ \texttt{TCVP@1}), while $H$/$S_{\mathrm{MM}}$/$\rho$ hit $8/10$ strict and \textbf{$9/10$ ($\tau{=}{+}0.80$, 1-sided $p{=}0.042$, 2-sided $0.083$; $5/6$ prosp.)} under \texttt{TCVP@1} (ANOVA $p_F{=}0.0117$).
+\item \textbf{Does the math predictor transfer?}
+On 16 Reasoning Gym environments, controlling for response length before training reduces the correlation between the fitted predictor and utility to $0.055$.
+The corresponding correlation for coverage alone is $0.614$, although it falls short of significance after correcting for multiple comparisons (\cref{sec:crossdomain}).
+\item \textbf{When does numerical disagreement matter?}
+Across seven models in five families, all seven exceeded our log-probability mismatch threshold in \texttt{bf16}, and all seven passed it in \texttt{fp16}.
+One \texttt{bf16} run nevertheless reached $54.58\%$ strict pass@1, showing why we also measure downstream performance (\cref{sec:method}).
+\item \textbf{What do partial rewards teach?} In two of four smooth-reward runs, strict pass rates ended below 16\% (\cref{sec:reward}).
+Replay of 43,008 rollouts shows how normalization amplifies small reward differences among failures.
+Without that scaling, both selected seeds exceeded 59\% on rerun.
+For seed~0, which already performed well, the difference was $+0.42$ points (\cref{app:e40}).
+Finally, at one high-scoring checkpoint, erasing the target implementation left 160 of 161 evaluable files provable.
+% SRC: experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md :: 1,086/2,160 (50.28%)
+\item \textbf{Does the choice of Lean training environment matter?}
+Across 14 completed runs, environment means differed by up to 57.19 points.
+One missing run made the original balanced comparison infeasible.
+The revised test on complete waves was inconclusive. Equation~7 ranked only two of ten pairs correctly (\cref{sec:lean2x2}).
 \end{enumerate}

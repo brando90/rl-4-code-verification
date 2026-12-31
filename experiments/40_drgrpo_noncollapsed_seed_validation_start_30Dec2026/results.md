@@ -5,7 +5,7 @@
 **Status:** COMPLETE
 **Last updated:** 12-31-2026 00:16 UTC
 
-**Seed 0 showed no clear strict improvement. Even its most favorable joint count, 123/270, fell below the standard run’s 130 observed passes.** On public veribench@1.3 validation the change was **+0.42 points, 95% interval [-3.69, +4.59], p=0.85702**. This is one training-seed pair on different hardware. All 222 test tasks remain unevaluated.
+**Seed 0 showed no clear strict improvement. Even its most favorable joint count, 123/270, fell below the standard run’s 130 observed passes.** On public veribench@1.3 validation the change was **+0.42 points, 95% interval [-3.69, +4.59], p=0.85702**. This is one training-seed pair on different hardware. We did not evaluate the 222 test tasks. The [file-access deviation](#recovery-and-file-access) is documented below.
 
 [Analysis plan committed before scoring](https://github.com/brando90/rl-4-code-verification/blob/471ce33b2433a2ff62c9be9ccfe2e686504f0731/experiments/40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/PREREG.md) · [Reproduction](README.md) · [Numbers](expt_v1/results/summary.json) · [Companion document](https://docs.google.com/document/d/1TvlWon2UJFXfk8Ppk74wASK8TSEbsg3QHdgC83zgUJw/edit)
 
@@ -35,11 +35,11 @@ Across Dr.GRPO seeds 0, 2 and 3, the strict mean was 57.55% (sample standard dev
 
 ## Descriptive checks
 
-- The [compiler evidence](expt_v1/results/compiler.json) covers 4,323 logged invocations. The frozen scorer classified 7 initial-compile timeouts as failed compiles. All had a recorded score and stayed in the denominator. All source, setup and stream hashes for the finalized validation scores matched. The audit used 694 further Lean invocations.
+- The [compiler evidence](expt_v1/results/compiler.json) covers 4,323 logged invocations. The frozen scorer classified 7 initial-compile timeouts as failed compiles. All had a recorded score and stayed in the denominator. All source, setup and stream hashes for the finalized validation scores matched. The audit used 694 further Lean invocations. All 694 source snapshots matched their hashes. There were 123 expected proof failures after target erasure and four hidden-test evaluation errors.
 - [Training](expt_v1/results/training.json) reached 922/2,048 strict passes during updates 33–48. The largest mismatch share was 0.1274% (1% limit). All 24 unresolved training scores received zero among 6,144 rollouts. There were no nonfinite parameter events. [Hashes](expt_v1/results/training.sha256)
 - The candidate had 9/2,160 truncated draws. Of its strict files, 1/1,086 proved at least three theorems.
-- [Audit](expt_v1/results/audit.csv) used draws 0 and 1 for every task. Of 270 slots, 134 passed strict verification (134 unique task/source pairs). Hidden tests applied in full to 116/134. Of those, 116 passed every check. Across all applicable checks, 1,446/1,446 passed. Counts include repeated draws.
-- Lean 4.22.0 checked the original and theorem-free erased controls first. Replacing the implementation with an uninterpreted constant broke proofs in 123/134 evaluable strict files. All 134 had valid controls. Eleven files remained provable after erasure. Proof dependence does not establish specification completeness.
+- [Audit](expt_v1/results/audit.csv) used draws 0 and 1 for every task. Of 270 slots, 134 passed strict verification (134 unique task/source pairs). Hidden tests applied in full to 116/134. Of those, 116 passed every check. Across all applicable checks, 1,446/1,446 passed. The remaining 18 had incomplete coverage. Four returned a hidden-test evaluation error and 14 returned partial results without an error. All 134 passed both erasure controls.
+- Lean 4.22.0 checked the original and theorem-free erased controls first. Replacing the implementation with an uninterpreted constant broke proofs in 123/134 evaluable strict files. Eleven files remained provable after erasure. Proof dependence does not establish specification completeness.
 - There were 107/270 joint passes (39.63%). Counting unknowns either way gives [39.63%, 45.56%]. Of 18 files without fully applicable hidden tests, two also survived erasure. Those two cannot pass the joint check, leaving 16 unknowns. Even the upper count of 123 is below the [historical standard run](../39_kernel_specification_coupling_and_mutant_rejection_audit_start_29Dec2026/results.md) with 130 observed passes plus two unmapped. These bounds reflect missing outcomes only. They do not quantify sampling uncertainty.
 
 ## Chronology and limitations
@@ -52,7 +52,7 @@ Generation finished on 12-30-2026 before registration. The prior watcher had alr
 
 At 23:59 UTC on 12-30-2026 the CPU budget expired with 15 complete shards (2,025 draws). Draw index 14 lacked a final CSV. Its incomplete logs contained 124 finished initial compiles, two initial-compile timeouts and one interrupted kernel compilation. We preserved these records and retried this one shard under the infrastructure exception in the original plan. The [retry record](expt_v1/results/retry.json) records the source hashes of the 15 partition receipts. The [recovery script](scripts/recover_shard.py) uses the identical sources, public reference index, scoring code, limits and proof policy. It partitions the 135 tasks deterministically into 15 disjoint sets of nine and joins only the scorer's task rows. It takes no best-of-retry score. The other 15 shards are reused unchanged.
 
-The frozen scoring CLI builds its lookup table by analyzing all 896 public Lean references before mapping the validation job. The local split check also read source and gold files across splits for hashing and failed against an unpinned checkout. Thus public files associated with the test split were read. No test prompt was sent to a model, no test prediction was scored, and no test outcome entered the analysis. The scoring panel was restricted to the hashed validation allowlist.
+The frozen scoring CLI builds its lookup table by analyzing all 896 public Lean references before mapping the validation job. The local split check also read source and gold files across splits for hashing and failed against an unpinned checkout. **Protocol deviation.** Both operations read public files associated with the test split despite the plan’s no-access rule. No test prompt was sent to a model, no test prediction was scored, and no test outcome entered the analysis. The scoring panel was restricted to the hashed validation allowlist.
 
 ## Minute-45 handoff on 12-30-2026
 

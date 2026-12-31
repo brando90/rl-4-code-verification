@@ -4,6 +4,10 @@
 - **Benchmark:** `veribench@1.3` (D-013 `539` train / `135` validation; `222` test split strictly sealed; `no DT`)
 - **API Spend:** `$0.00`
 
+## Update as of 12-30-2026
+
+The H200 seed-0 continuation produced 1,086/2,160 (50.28%) on veribench@1.3 validation. Against the standard seed-0 run the difference was +0.42 points, 95% interval [-3.69, +4.59], p=0.85702. This is a separate [experiment 40 comparison](../40_drgrpo_noncollapsed_seed_validation_start_30Dec2026/results.md) on a seed that previously succeeded. It leaves the original seed-2 prediction unchanged. The same-H200 gated controls lack finished validation receipts at this cutoff.
+
 ---
 
 ## Part 29A — Machine-Checked Lean 4 Theorems (`0 sorry`) & Exact `Fraction` Verification

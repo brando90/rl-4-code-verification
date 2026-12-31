@@ -5,7 +5,7 @@
 **TLDR:** The prior H200 queue completed one additional checkpoint. Codex owns validation scoring, local checks, cleanup and mail.
 
 Created: 12-30-2026 17:08 CST
-Last updated: 12-30-2026 18:16 CST
+Last updated: 12-30-2026 18:21 CST
 
 ## Goal
 
@@ -24,7 +24,7 @@ Test the advantage of reward centering without variance scaling on a previously 
 
 At 23:59 UTC on 12-30-2026 the CPU budget expired with 15 complete shards (2,025 draws). Draw index 14 lacked a final CSV. Its incomplete logs contained 124 finished initial compiles, two initial-compile timeouts and one interrupted kernel compilation. We preserved these records and retried this one shard under the infrastructure exception in the original plan. The [retry record](expt_v1/results/retry.json) records the source hashes of the 15 partition receipts. The [recovery script](scripts/recover_shard.py) uses the identical sources, public reference index, scoring code, limits and proof policy. It partitions the 135 tasks deterministically into 15 disjoint sets of nine and joins only the scorer's task rows. It takes no best-of-retry score. The other 15 shards are reused unchanged.
 
-The frozen scoring CLI builds its lookup table by analyzing all 896 public Lean references before mapping the validation job. The local split check also read source and gold files across splits for hashing and failed against an unpinned checkout. Thus public files associated with the test split were read. No test prompt was sent to a model, no test prediction was scored, and no test outcome entered the analysis. The scoring panel was restricted to the hashed validation allowlist.
+The frozen scoring CLI builds its lookup table by analyzing all 896 public Lean references before mapping the validation job. The local split check also read source and gold files across splits for hashing and failed against an unpinned checkout. **Protocol deviation.** Both operations read public files associated with the test split despite the plan’s no-access rule. No test prompt was sent to a model, no test prediction was scored, and no test outcome entered the analysis. The scoring panel was restricted to the hashed validation allowlist.
 
 ## Minute-45 handoff on 12-30-2026
 
@@ -62,6 +62,11 @@ On skampere1 use `cd /lfs/skampere1/0/brando9/rl4cv_e40_471ce33b && tail logs/sc
 All registered outputs are now complete. See [the live ledger](results.md). The cutoff snapshot and final scores agree for all overlapping shards.
 
 - The [compiler evidence](expt_v1/results/compiler.json) covers 4,323 logged invocations. The frozen scorer classified 7 initial-compile timeouts as failed compiles. All had a recorded score and stayed in the denominator. All source, setup and stream hashes for the finalized validation scores matched. The audit used 694 further Lean invocations.
+
+## Checks after scoring
+
+- The complete evidence includes seven initial-compile timeouts, scored as failures by the frozen scorer. The 694 audit invocations include 123 expected proof failures after erasure and four incomplete hidden-test evaluations with errors. We checked every source hash and the complete local copies against the host.
+- The initial supervised review flagged two disclosure issues. Both were corrected in the paper. The paired test failed to establish improvement. [Deterministic checks and review scope](../../paper_latex/ICML_2027_RL4CV/qa/wave3_12-30-2026.md).
 
 ## Stuck / blocked
 
