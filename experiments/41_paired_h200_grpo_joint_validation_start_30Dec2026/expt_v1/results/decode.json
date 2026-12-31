@@ -1,0 +1,84 @@
+{
+  "gate_timeouts": [
+    {
+      "call": "call_1656758_f9jyf42h",
+      "k": 0,
+      "seconds": 600,
+      "shard": "parts/k00_p7/scores",
+      "stage": "initial_compile",
+      "task_id": "hypervisor_set_synthetic__my_boot_measure_extend"
+    },
+    {
+      "call": "call_1656789_7m1z_34q",
+      "k": 1,
+      "seconds": 600,
+      "shard": "parts/k01_p7/scores",
+      "stage": "initial_compile",
+      "task_id": "hypervisor_set_synthetic__my_boot_measure_extend"
+    },
+    {
+      "call": "call_1656810_y19qeyrf",
+      "k": 3,
+      "seconds": 600,
+      "shard": "parts/k03_p7/scores",
+      "stage": "initial_compile",
+      "task_id": "hypervisor_set_synthetic__my_boot_measure_extend"
+    },
+    {
+      "call": "call_1656788_e0j388ew",
+      "k": 4,
+      "seconds": 600,
+      "shard": "parts/k04_p0/scores",
+      "stage": "initial_compile",
+      "task_id": "humaneval_set__humaneval_39_prime_fib"
+    },
+    {
+      "call": "call_1925712_suayn01y",
+      "k": 4,
+      "seconds": 600,
+      "shard": "parts/k04_p7/scores",
+      "stage": "initial_compile",
+      "task_id": "hypervisor_set_synthetic__my_boot_measure_extend"
+    },
+    {
+      "call": "call_2006719_7zedncau",
+      "k": 6,
+      "seconds": 600,
+      "shard": "parts/k06_p7/scores",
+      "stage": "initial_compile",
+      "task_id": "finance_set_real__my_talib_obv_step"
+    },
+    {
+      "call": "call_2046374_2x3dzkco",
+      "k": 7,
+      "seconds": 600,
+      "shard": "parts/k07_p7/scores",
+      "stage": "initial_compile",
+      "task_id": "hypervisor_set_synthetic__my_boot_measure_extend"
+    }
+  ],
+  "runs": {
+    "dr": {
+      "n": 2160,
+      "run": "B_drgrpo_s2",
+      "sha256": "6384b70a67e6d189b0ae7f1531901ecb3b4863ce0985a7784feee67e855c6bba"
+    },
+    "gate": {
+      "n": 2160,
+      "run": "B_strict_gated_s2_h200",
+      "sha256": "95522d74746ab4121741a2cfadedb691de5ab39834985eb47da18cc7df7338a6"
+    }
+  },
+  "sampling": {
+    "max_tokens": 12288,
+    "stop_tokens": [
+      "<|im_end|>"
+    ],
+    "temperature": 0.6,
+    "thinking": "on",
+    "top_k": 20,
+    "top_p": 0.95
+  },
+  "seed": 91,
+  "stride": 100003
+}

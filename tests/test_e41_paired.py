@@ -83,3 +83,11 @@ def test_pending_ambiguous_and_threshold_equality():
     assert v.fresh(p)["decision"] == "missed"
     with pytest.raises(ValueError):
         v.fresh({2: (200, 200, 0, 0)})
+
+
+def test_reproduce_frozen_summary():
+    result = v.verify()
+    assert result == v.read("summary.json")
+    assert result["H41A"] == {"pairs": 0, "decision": "pending"}
+    assert result["dr"]["lower"] - result["gate"]["upper"] == 88
+    assert result["gate"]["timeouts_first"] == 2

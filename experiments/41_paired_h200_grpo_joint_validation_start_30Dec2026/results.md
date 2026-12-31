@@ -2,8 +2,8 @@
 
 **Doc link:** <https://github.com/brando90/rl-4-code-verification/blob/main/experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/results.md>
 
-**Status:** RUNNING (started 12-31-2026 00:04 CST)
-**Last updated:** 12-31-2026 00:29 CST
+**Status:** PARTIAL, H41B complete and H41A blocked (started 12-31-2026 00:04 CST)
+**Last updated:** 12-31-2026 00:39 CST
 
 The [protocol](PREREG.md) excludes the test split. The release check confirmed veribench@1.3 on main at 055833c155. The plan was committed at [bbd22fed](https://github.com/brando90/rl-4-code-verification/commit/bbd22fed8ad9d24be5b59d0475f333d3f0828fe4) before new scoring. The earlier queue generated the control before this plan.
 
@@ -12,15 +12,51 @@ The [protocol](PREREG.md) excludes the test split. The release check confirmed v
 | Fresh standard and centered training | BLOCKED | 0/4 pairs. No idle H200 on skampere2 |
 | Historical H200 gated seed 2 | DONE, generation only | 2,160/2,160 responses from the earlier queue |
 | Archived Dr.GRPO | DONE | Reproduced 1,295/2,160 strict. Joint bounds 143–159/270 after 777 probe calls |
-| New H200 control | IN PROGRESS | 140/144 scored partitions (2,100/2,160 draws) at 00:29 CST. Both audit indices complete for strict scores. No interim rate |
+| New H200 control | DONE | 144/144 partitions, 2,160/2,160 strict scores and 270/270 audit slots. Joint bounds 48–55/270 |
 
 ## Primary comparison
 
 As of 12-31-2026 00:26 CST, [all eight H200s were in use](expt_v1/results/capacity.json). The fresh comparison has 0/8 runs and 0/4 pairs. Each arm has a fixed cap of 6,144 training draws and 75,497,472 generated tokens. Each would use 2,160 validation draws and 270 joint checks. There is no paired estimate, interval or p-value. The [launcher](scripts/run_pairs.sh) passed its read-only preflight on skampere2. We left the earlier seed-3 trainer alone.
 
+## What the matched H200 control shows
+
+**H41B met its criterion on one selected seed.** Dr.GRPO centers each group's rewards. The gated method also divides by the group standard deviation plus 0.0001, then zeros the advantages of groups without a strict success. Both ran on H200 hardware for 48 updates on seed 2. The choice of seed followed a failure under standard training. These results rule out needing different GPU models to see a gap on this seed. They cannot separate scaling from gating or estimate the average effect across training seeds.
+
+We froze the comparison after generation and before scoring the new gated outputs. Earlier results, including the archived strict rate for Dr.GRPO, were known. We verified the archived scored rows against each original source and compiler record. We scored the gated outputs once and reran the joint checks on both arms. The two procedures differ in evaluation date and parallelism. All results are for veribench@1.3 validation without differential testing. The [machine-readable summary](expt_v1/results/summary.json) has full precision.
+
+| Validation measure | Center only (Dr.GRPO) | Standardize and gate |
+|---|---:|---:|
+| Strict passes | 1,295/2,160 (59.95%) | 489/2,160 (22.64%) |
+| Strict rate, 95% group interval | [51.96, 67.63]% | [17.94, 27.41]% |
+| Tasks with any strict pass in 16 draws | 106/135 | 86/135 |
+| Truncated responses | 24/2,160 | 7/2,160 |
+| Initial compile timeouts, counted as failures | 0/2,160 | 7/2,160 |
+| Strict passes on the first two draws per task | 159/270 | 55/270 |
+| All hidden checks applicable and passed | 143/159 | 48/55 |
+| Proof fails after erasure and both controls succeed | 153/159 | 52/55 |
+| Individual checks passed, including partial suites | 1,687/1,687 | 611/611 |
+| Joint passes, observed through best case | 143–159/270 | 48–55/270 |
+| Unresolved joint draws | 16/270 | 7/270 |
+
+Each of the 214 strict successes in the smaller panel had a unique task and source within its arm. Among the 16 unresolved centered draws, 10 were sensitive to erasure but lacked complete hidden checks and six had no usable target mapping or type. Among the seven unresolved gated draws, four were sensitive with incomplete checks, two lacked a usable mapping or type, and one failed the erasure control without theorems. Two initial compile timeouts affected this gated panel. They count as strict failures under the plan. The bounds apply only to unresolved joint checks after strict scoring. An erasure failure after both controls establishes dependence under this probe. It cannot establish that the proof covers every requirement.
+
+| Difference in percentage points, centered minus gated | Estimate | 95% task-group interval |
+|---|---:|---:|
+| Strict, 16 draws per task | +37.31 | [31.65, 42.99] |
+| Lower joint bound, (143 − 55)/270 | +32.59 | [23.90, 41.42] |
+| Upper joint bound, (159 − 48)/270 | +41.11 | [32.75, 49.31] |
+
+The joint difference ranges from +32.59 to +41.11 points under the missing outcomes. The two confidence intervals quantify sampling uncertainty for those endpoints separately. We resampled 100 validation groups in pairs 20,000 times with replacement, preserving each task's weight, and used the 2.5th and 97.5th percentiles. The lower endpoint of the interval for the conservative difference was +23.90 points, above the registered threshold of zero. This was the only inferential comparison. No separate p-value or multiplicity correction. The older prediction that both interventions would recover seed 2 remains failed on its original A4000 comparison (168/2,160). The separate seed-0 comparison remains unfavorable on the joint endpoint.
+
+## Evidence and reproducibility
+
+The [decode check](expt_v1/results/decode.json) verified the vLLM backend, checkpoint paths, generator settings and draw seeds on all 4,320 validation records. The archived and new scoring runs have 4,730 and 3,131 compiler invocations respectively. The two additional audits have 777 and 266 probe calls, including expected failures on erased code. The [hash list](expt_v1/results/receipts.sha256) binds all 15 transferred evidence files. Run `python experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/scripts/verify_numbers.py` at the repository root to reconstruct the summary from the scored rows. The [runbook](expt_v1/cc.md) covers the remote inputs. No new training or model generation, no test reference content or test predictions in this wave, and $0.00 in new charges.
+
+**ICML 2027 form.** Yes, the paper analyzes newly generated model outputs. The H200 control plan preceded its new scores and followed generation. The private commit is identifiable. Leave the optional anonymous public registration URL blank. See [the frozen answer](PREREG.md#icml-2027-form).
+
 ## Training and scoring checks
 
-As of 12-31-2026 00:20 CST, the [training records](expt_v1/results/training.json) show 48/48 updates on each arm, the same 539 prompt hashes and the same Qwen3-1.7B supervised starting checkpoint on skampere2. Each run generated 6,144 retained training draws. The gate run resumed from update 16. We used the last log row and last 128 draws per update, retaining 48 of 50 logged updates for gating and all 48 for centering. Two superseded update records do not add training replicates.
+As of 12-31-2026 00:20 CST, the [training records](expt_v1/results/training.json) show 48/48 updates on each arm, the same 539 prompt hashes and the same path to the Qwen3-1.7B supervised starting checkpoint on skampere2. The file currently at that path matches the registered hash. The original manifests omitted the starting weight digest, so we cannot independently attest to its historical contents. Each run generated 6,144 retained training draws. The gate run resumed from update 16. We used the last log row and last 128 draws per update, retaining 48 of 50 logged updates for gating and all 48 for centering. Two superseded update records do not add training replicates.
 
 | Seed 2 on NVIDIA H200 | Center only (Dr.GRPO) | Standardize and gate |
 |---|---:|---:|
@@ -32,6 +68,8 @@ As of 12-31-2026 00:20 CST, the [training records](expt_v1/results/training.json
 
 Both use vLLM 0.30.0, PyTorch 2.13.0+cu130, Transformers 5.17.0 and TRL 1.16.0. The host trainer at 87598e19 differs from the tracked version in port defaults, an unused mode alias and the absence of the optional theorem floor (disabled in the tracked recipe). The previous appendix called 0.0737 the maximum gradient norm. It is the last eight-update mean. The maximum was 0.1231. Both training histories were already complete. We did not rerun baseline fitting or one-batch overfitting.
 
-The CPU scorer checked both 135 × 16 grids, matching system and user prompt hashes. It materialized a validation-only index after checking all 135 reference files against the split manifest. The frozen scoring script receives both this index and a partition of the validation pack. The joint audit reconstructs tests from those same files. Each partition contains 15 tasks at one draw index. The 600-second initial compile limit is unchanged.
+This wave checked both 135 × 16 grids, matching system and user prompt hashes. For the gated run we materialized a validation-only index after checking all 135 reference files against the split manifest. The frozen scoring script receives both this index and a partition of the validation pack. The joint audit reconstructs tests from those same files. Each partition contains 15 tasks at one draw index. The 600-second initial compile limit is unchanged.
+
+[Companion document](https://docs.google.com/document/d/1TvlWon2UJFXfk8Ppk74wASK8TSEbsg3QHdgC83zgUJw/edit) · [Manuscript](../../paper_latex/ICML_2027_RL4CV/00_main_icml2027.pdf) · [Technical report](../../paper_latex/mega_tech_report/mega_tech_report.pdf)
 
 **TLDR-end:** [rl-4-code-verification: Wave 4] The seed-2 check cannot replace the four fresh pairs.

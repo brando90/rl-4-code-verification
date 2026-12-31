@@ -129,11 +129,25 @@ def load_arm(arm, groups):
     if arm == "gate":
         a["compiler_calls"] = sum(sum(p["calls"].values()) for p in files.values())
         a["timeouts"] = sum(len(p["timeouts"]) for p in files.values())
+        timeouts = read("decode.json")["gate_timeouts"]
+        require(len({r["call"] for r in timeouts}) == len(timeouts) == a["timeouts"], "Lost timeout")
+        for r in timeouts:
+            key = (r["task_id"], r["k"])
+            require(strict[key]["strict"] == "0", "Timeout counted as a pass")
+            require(r["stage"] == "initial_compile" and r["seconds"] == 600, "Unexpected timeout")
+            rec = {k: r[k] for k in ("stage", "seconds", "call")}
+            require(rec in files[r["shard"]]["timeouts"], "Wrong timeout shard")
+        a["timeouts_first"] = sum(r["k"] < 2 for r in timeouts)
         with (D / arm / "first.csv").open() as f:
             first = grid(csv.DictReader(f), groups, 2)
         require(all(r == strict[key] for key, r in first.items()), "Early and final rows disagree")
     else:
         require(a["strict"] == 1295, "Comparator changed")
+        archive = read("dr/compiles.json")
+        require(set(archive) == set(files), "Wrong archived scorer evidence")
+        a["compiler_calls"] = sum(sum(r["calls"].values()) for r in archive.values())
+        a["timeouts"] = sum(len(r["timeouts"]) for r in archive.values())
+        a["timeouts_first"] = sum(len(r["timeouts"]) for k, r in archive.items() if k.endswith(("_s0", "_s1")))
     meta = read(f"{arm}/audit_provenance.json")
     probes = read(f"{arm}/probes.json")
     require(meta["unique"] == len(sources) and meta["invocations"] == len(probes), "Probe accounting")
@@ -195,17 +209,34 @@ def fresh(pairs):
 
 def verify():
     groups = plan()
+    for line in (D / "receipts.sha256").read_text().splitlines():
+        digest, path = line.split("  ", 1)
+        require((D / path).resolve().is_relative_to(D), "Unexpected receipt location")
+        require(sha(D / path) == digest, f"Changed receipt {path}")
     inputs = read("inputs.json")
     require((inputs["ids"], inputs["refs"], inputs["scorer"]) == (IDS, 135, SCORER), "Wrong material")
     training = read("training.json")
     require(training["start"] == START, "Wrong initial weights")
+    decode = read("decode.json")
+    require(decode["seed"] == 91 and decode["stride"] == 100003, "Wrong validation seed")
+    require(decode["sampling"] == dict(
+        temperature=0.6, top_p=0.95, top_k=20, max_tokens=12288, thinking="on", stop_tokens=["<|im_end|>"]
+    ), "Wrong validation sampler")
+    require(inputs["prompt_checks"] == 4320, "Missing prompt checks")
     for arm, mode in (("dr", "drgrpo"), ("gate", "strict_gated")):
+        run = decode["runs"][arm]
+        require(run["n"] == 2160 and run["sha256"] == inputs["raw"][arm], "Wrong generation file")
+        require(run["run"] + "_u48" == inputs["labels"][arm], "Wrong evaluated checkpoint")
+        require(len(training[arm]["attempts"]) == (2 if arm == "gate" else 1), "Attempt mismatch")
         for cfg in training[arm]["attempts"]:
             require(
                 cfg["adv_mode"] == mode
                 and cfg["arm"] == "B"
                 and cfg["seed"] == 2
                 and cfg["gpu"] == "NVIDIA H200"
+                and cfg["model"] == training["dr"]["attempts"][0]["model"]
+                and cfg["versions"] == training["dr"]["attempts"][0]["versions"]
+                and not (cfg["debug_fake_advantage"] or cfg["reward_proxy"])
                 and cfg["n_prompts"] == 539,
                 "Training mismatch",
             )
