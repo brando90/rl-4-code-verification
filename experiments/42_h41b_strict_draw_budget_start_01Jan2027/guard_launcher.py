@@ -37,30 +37,47 @@ idle() {
     [[ $free =~ ^[0-9]{1,9}$ ]] && (( 10#$free > 140000 ))
 }
 verify_done() {
-    local manifest
-    manifest=$(cat verified.sha256) || return 1
-    # Validate the canonical digest format and exact file set before any file is hashed.
-    if ! printf '%s\n' "$manifest" | LC_ALL=C awk '
-        BEGIN {
-            expected["log.jsonl"] = expected["rollouts.jsonl"] = expected["raw.jsonl"] = 1
-            expected["ckpt_u048/model/model.safetensors"] = 1
-        }
-        {
-            digest = substr($0, 1, 64)
-            file = substr($0, 67)
-            if (length(digest) != 64 || digest ~ /[^0-9a-f]/ ||
-                substr($0, 65, 2) != "  " || !(file in expected) || seen[file]++) bad = 1
-        }
-        END { exit (NR != 4 || bad) }
-    '; then
-        echo "Expected four unique artifact checksums" >&2
-        return 1
-    fi
-    printf '%s\n' "$manifest" | sha256sum --strict -c -
+    # Keep the manifest out of shell variables so NULs and blank records survive.
+    "$PY" -I - "$OUT" "$code" "$seed" <<'VERIFY'
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+root, arm, seed = sys.argv[1:]
+run = Path(root).resolve() / arm / f"B_s{seed}"
+abort = run / "ABORT.json"
+if run.resolve() != run or abort.exists() or abort.is_symlink():
+    sys.exit("Unexpected run path or saved abort")
+
+def local_file(name):
+    path = run / name
+    if not path.is_file() or not path.resolve().is_relative_to(run):
+        sys.exit(f"Missing or nonlocal receipt file: {name}")
+    return path
+
+done = json.loads(local_file("RUN_DONE").read_text(encoding="utf-8"))
+expected = dict(arm="B", seed=int(seed), update=48, generated_rollouts=6144)
+if not isinstance(done, dict) or any(done.get(k) != v for k, v in expected.items()):
+    sys.exit("Training completion mismatch")
+
+manifest = local_file("verified.sha256").read_bytes()
+remaining = {"log.jsonl", "rollouts.jsonl", "raw.jsonl", "ckpt_u048/model/model.safetensors"}
+for line in manifest.decode("ascii").splitlines():
+    digest, sep, name = line.partition("  ")
+    if not sep or not re.fullmatch("[0-9a-f]{64}", digest) or name not in remaining:
+        sys.exit("Malformed checksum list")
+    remaining.remove(name)
+    local_file(name)
+if remaining:
+    sys.exit("Incomplete checksum list")
+subprocess.run(["sha256sum", "--strict", "-c", "-"], input=manifest, cwd=run, check=True)
+VERIFY
 }'''
 
 SKIP = r'''        if [[ -f "$run/verified.sha256" ]]; then
-            (cd "$run" && verify_done) || { echo "Retain and reconcile $run" >&2; exit 3; }
+            verify_done || { echo "Retain and reconcile $run" >&2; exit 3; }
             continue
         fi'''
 

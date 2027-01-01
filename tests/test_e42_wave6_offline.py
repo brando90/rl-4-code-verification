@@ -4,15 +4,14 @@ import csv
 import hashlib
 import importlib.util
 import io
-from itertools import combinations
 import json
 import os
-from pathlib import Path
 import re
 import shlex
 import shutil
 import subprocess
-import sys
+from itertools import combinations
+from pathlib import Path
 
 import pytest
 
@@ -43,7 +42,8 @@ def matrix_fixture():
         strict = int(k in (0, 15))
         values = ("synthetic_a", "group_1", k, strict, int(k == 1), strict, strict, strict, strict)
         rows.append(dict(zip(labels, values)))
-    totals = dict(strict=2, strict_first=1, truncated=1, timeouts=1, timeouts_first=0, tasks_with_pass=1)
+    totals = {"strict": 2, "strict_first": 1, "truncated": 1, "timeouts": 1,
+              "timeouts_first": 0, "tasks_with_pass": 1}
     return labels, rows, totals
 
 
@@ -175,6 +175,9 @@ def write_slot(run):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(f"fixture {name}\n")
         manifest.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {name}\n")
+    done = {"arm": "B", "seed": int(run.name.removeprefix("B_s")), "update": 48,
+            "generated_rollouts": 6144}
+    (run / "RUN_DONE").write_text(json.dumps(done))
     (run / "verified.sha256").write_text("".join(manifest))
     return manifest
 
@@ -223,6 +226,9 @@ import os
 from pathlib import Path
 import sys
 args = sys.argv[1:]
+if args[:2] == ["-I", "-"]:
+    # Run the embedded receipt check with the local interpreter.
+    os.execv(sys.executable, [sys.executable, *args])
 if args == ["-"]:
     sys.stdin.read()
     sys.exit(0)
@@ -230,7 +236,8 @@ with open(os.environ["CALLS"], "a") as stream:
     stream.write(json.dumps(args) + "\\n")
 if "--run-root" in args:
     run = Path(args[args.index("--run-root") + 1]) / ("B_s" + args[args.index("--seed") + 1])
-    (run / "RUN_DONE").touch()
+    done = dict(arm="B", seed=int(args[args.index("--seed") + 1]), update=48, generated_rollouts=6144)
+    (run / "RUN_DONE").write_text(json.dumps(done))
     for name in ("log.jsonl", "rollouts.jsonl", "ckpt_u048/model/model.safetensors"):
         file = run / name
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -246,8 +253,9 @@ else:
     def run(arg, frozen=False, **settings):
         payload = original if frozen else shell
         for variable, path in (("H", home), ("OUT", output), ("export CUDA_HOME", tmp_path / "cuda")):
+            assignment = f"{variable}={shlex.quote(str(path))}"
             payload, count = re.subn(
-                rf"^{variable}=/[^\n]+$", lambda _: f"{variable}={shlex.quote(str(path))}",
+                rf"^{variable}=/[^\n]+$", lambda _, value=assignment: value,
                 payload, flags=re.MULTILINE,
             )
             assert count == 1
@@ -256,7 +264,7 @@ else:
                    COUNTER=str(counter), REAL_SHA256SUM=shutil.which("sha256sum"), **settings)
         return subprocess.run(
             ["bash", "-s", "--", arg], cwd=tmp_path, input=payload, text=True,
-            capture_output=True, env=env, timeout=15,
+            capture_output=True, env=env, timeout=15, check=False,
         )
 
     return run, output, calls
@@ -325,27 +333,56 @@ def test_owner_lock_blocks_children(launcher):
     assert not calls.exists()
 
 
-@pytest.mark.parametrize("bad_manifest", ["short", "duplicate", "extra", "foreign", "malformed", "corrupt", "missing"])
-def test_bad_completion_stops_without_overwriting_or_advancing(launcher, bad_manifest):
+@pytest.mark.parametrize("fault", [
+    "short", "duplicate", "extra", "foreign", "malformed", "corrupt", "missing",
+    "nul_digest", "nul_name", "blank_line", "aborted", "missing_done", "malformed_done",
+    "wrong_seed", "wrong_arm", "wrong_update", "wrong_generated_rollouts", "external_artifact",
+    "external_manifest", "external_done",
+])
+def test_bad_completion_stops_without_overwriting_or_advancing(launcher, fault):
     run, output, calls = launcher
     slot = output / "std/B_s41"
     manifest = write_slot(slot)
-    if bad_manifest == "short":
+    if fault == "short":
         manifest.pop()
-    elif bad_manifest == "duplicate":
+    elif fault == "duplicate":
         manifest[-1] = manifest[0]
-    elif bad_manifest == "extra":
+    elif fault == "extra":
         manifest.append(manifest[0])
-    elif bad_manifest == "foreign":
+    elif fault == "foreign":
         manifest[-1] = "0" * 64 + "  ../../foreign\n"
-    elif bad_manifest == "malformed":
+    elif fault == "malformed":
         manifest[-1] = manifest[-1][1:]
-    elif bad_manifest == "corrupt":
+    elif fault == "corrupt":
         (slot / "raw.jsonl").write_text("corruption fixture\n")
-    elif bad_manifest == "missing":
+    elif fault == "missing":
         (slot / "raw.jsonl").unlink()
-    receipt = slot / "verified.sha256"
-    receipt.write_text("".join(manifest))
+    elif fault == "nul_digest":
+        manifest[0] = manifest[0][:8] + "\0" + manifest[0][8:]
+    elif fault == "nul_name":
+        manifest[2] = manifest[2].replace("raw.jsonl", "ra\0w.jsonl")
+    elif fault == "blank_line":
+        manifest.append("\n")
+    elif fault == "aborted":
+        (slot / "ABORT.json").write_text("{}")
+    elif fault == "missing_done":
+        (slot / "RUN_DONE").unlink()
+    elif fault == "malformed_done":
+        (slot / "RUN_DONE").write_text("{")
+    elif fault.startswith("wrong_"):
+        done = slot / "RUN_DONE"
+        marker = json.loads(done.read_text())
+        marker[fault.removeprefix("wrong_")] = 0
+        done.write_text(json.dumps(marker))
+    (slot / "verified.sha256").write_text("".join(manifest))
+    if fault.startswith("external_"):
+        target = {"external_artifact": "raw.jsonl", "external_manifest": "verified.sha256",
+                  "external_done": "RUN_DONE"}[fault]
+        source = slot / target
+        sibling = output / "std/B_s42" / target
+        sibling.parent.mkdir()
+        source.rename(sibling)
+        source.symlink_to(sibling)
     before = {path.relative_to(slot): path.read_bytes() for path in slot.rglob("*") if path.is_file()}
     result = run("0")
     assert result.returncode == 3, result.stderr
