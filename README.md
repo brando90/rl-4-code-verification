@@ -8,6 +8,8 @@
 
 ## ICML 2027 readiness as of 12-31-2026
 
+Experiment 43 tests whether allocating the same 16 draws across two reward-training methods covers more Lean 4 verification tasks than using the centered method alone. [Wave 7 protocol](experiments/43_h41b_fixed_split_coverage_start_01Jan2027/PROTOCOL.md)
+
 Experiment 42 tests how the strict validation advantage of one reward-training method changes with the number of draws per task, helping distinguish single-draw reliability from broader coverage of Lean 4 verification tasks. [Wave 6 results](experiments/42_h41b_strict_draw_budget_start_01Jan2027/results.md)
 
 Experiment 41 tests whether removing reward scaling helps models learn to write Lean programs that both behave correctly and have proofs that depend on their implementation. [Wave 5 offline verification](experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/CKPT_wave5.md) checks the launcher and the receipts needed for that comparison.
