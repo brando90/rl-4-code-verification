@@ -8,6 +8,8 @@
 
 ## ICML 2027 readiness as of 12-31-2026
 
+Experiment 42 tests how the strict validation advantage of one reward-training method changes with the number of draws per task, helping distinguish single-draw reliability from broader coverage of Lean 4 verification tasks. [Wave 6 protocol](experiments/42_h41b_strict_draw_budget_start_01Jan2027/PROTOCOL.md)
+
 Experiment 41 tests whether removing reward scaling helps models learn to write Lean programs that both behave correctly and have proofs that depend on their implementation. [Wave 5 offline verification](experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/CKPT_wave5.md) checks the launcher and the receipts needed for that comparison.
 
 **6/10 · Submission ready NO · Award NO.** My assessment for the International Conference on Machine Learning (ICML) 2027 remains 6/10. The paper shows how to detect proofs that can survive removal of the program they describe. Its training claims are less secure. Two apparent rescues came from selecting failed seeds. On a previously successful seed the strict change was +0.42 points and fewer draws met the joint requirement. We have one model size for Lean training and an inconclusive environment comparison.
