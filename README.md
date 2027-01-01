@@ -8,7 +8,7 @@
 
 ## ICML 2027 readiness as of 12-31-2026
 
-Experiment 42 tests how the strict validation advantage of one reward-training method changes with the number of draws per task, helping distinguish single-draw reliability from broader coverage of Lean 4 verification tasks. [Wave 6 protocol](experiments/42_h41b_strict_draw_budget_start_01Jan2027/PROTOCOL.md)
+Experiment 42 tests how the strict validation advantage of one reward-training method changes with the number of draws per task, helping distinguish single-draw reliability from broader coverage of Lean 4 verification tasks. [Wave 6 results](experiments/42_h41b_strict_draw_budget_start_01Jan2027/results.md)
 
 Experiment 41 tests whether removing reward scaling helps models learn to write Lean programs that both behave correctly and have proofs that depend on their implementation. [Wave 5 offline verification](experiments/41_paired_h200_grpo_joint_validation_start_30Dec2026/CKPT_wave5.md) checks the launcher and the receipts needed for that comparison.
 
@@ -86,7 +86,7 @@ Details: [docs/PLAN.md](docs/PLAN.md).
 | [`docs/SMOOTH_TO_HARSH.md`](docs/SMOOTH_TO_HARSH.md) | Project line: Azalia's suggestion that the smooth score should improve the harsh score. Source email, what experiments 04 to 24 already did, state, first-step sketch |
 | [`docs/meeting_notes/`](docs/meeting_notes/README.md) | Summaries plus the verbatim meeting notes |
 | [`docs/related_work/`](docs/related_work/README.md) | AlphaApollo and AlphaDiana (Zhanke Zhou's agent systems): summary, AlphaApollo PDF, links to our factorized-metric experiments |
-| [`experiments/`](experiments/README.md) | Numbered experiment lines `01`–`41`, including locked protocols, SHA-256-frozen forecasts, machine-readable receipts, and live `results.md` logs |
+| [`experiments/`](experiments/README.md) | Numbered experiment lines `01`–`42`, including locked protocols, SHA-256-frozen forecasts, machine-readable receipts, and live `results.md` logs |
 | [`src/rl4cv/`](src/rl4cv/__init__.py) | `experience` (ρ, H), `utility_model` (Eq. 7, LOSO, baselines), `forecast` (hash-frozen forecasts), `cells` (2×2 construction), `rewards` (reward channels), `screens` (contamination), `probe`, `veribench/` (experiment 103 prompt reuse, vLLM generation, scorer jobs, collection) |
 | [`tests/`](tests/) | Full pytest suite (`1,162` test functions across core `rl4cv` + experiment harnesses, including exact reproduction of the frozen 14B math forecast scores) |
 | [`external/deps.lock.json`](external/deps.lock.json) | Pinned commits of VeriBench, its frozen scorer, and the rl-env-scaling fork |

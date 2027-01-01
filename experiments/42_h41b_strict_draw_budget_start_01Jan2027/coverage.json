@@ -1,0 +1,356 @@
+{
+  "archived_joint": {
+    "draw_slots_per_arm": 270,
+    "pass_bounds": {
+      "dr": [
+        143,
+        159
+      ],
+      "gate": [
+        48,
+        55
+      ]
+    }
+  },
+  "benchmark": "veribench@1.3",
+  "bootstrap": {
+    "replicates": 20000,
+    "seed": 4101
+  },
+  "draws_per_task_per_arm": 16,
+  "full_budget_paired_counts": {
+    "both": 83,
+    "centered_only": 23,
+    "neither": 26,
+    "standardized_gated_only": 3
+  },
+  "groups": 100,
+  "h41b_training_seed": 2,
+  "receipt_accounting": {
+    "dr": {
+      "actual_strict_passes": 1295,
+      "archived_tasks_with_pass": 106,
+      "strict": 1295,
+      "strict_first": 159,
+      "timeouts": 0,
+      "timeouts_first": 0,
+      "truncated": 24,
+      "truncated_archived_passes": 0
+    },
+    "gate": {
+      "actual_strict_passes": 489,
+      "archived_tasks_with_pass": 86,
+      "strict": 489,
+      "strict_first": 55,
+      "timeouts": 7,
+      "timeouts_first": 2,
+      "truncated": 7,
+      "truncated_archived_passes": 0
+    }
+  },
+  "source": "8d329738421f8a2af78b967beb36d0557be48f8c",
+  "split": "validation",
+  "strict_task_coverage": {
+    "1": {
+      "prefix_delta": {
+        "ci95_pct_or_pp": [
+          29.104477611940297,
+          49.285714285714285
+        ],
+        "exact_share": "53/135",
+        "pct_or_pp": 39.25925925925926
+      },
+      "prefix_dr": {
+        "ci95_pct_or_pp": [
+          49.6124031007752,
+          67.44186046511628
+        ],
+        "covered_tasks": 79,
+        "exact_share": "79/135",
+        "pct_or_pp": 58.51851851851851
+      },
+      "prefix_gate": {
+        "ci95_pct_or_pp": [
+          12.121212121212121,
+          27.06766917293233
+        ],
+        "covered_tasks": 26,
+        "exact_share": "26/135",
+        "pct_or_pp": 19.25925925925926
+      },
+      "prefix_minus_uniform_delta": {
+        "ci95_pct_or_pp": [
+          -6.9768861282703485,
+          10.139022435897425
+        ],
+        "exact_share": "7/360",
+        "pct_or_pp": 1.9444444444444444
+      },
+      "uniform_delta": {
+        "ci95_pct_or_pp": [
+          31.785714285714285,
+          43.066512398097814
+        ],
+        "exact_share": "403/1080",
+        "pct_or_pp": 37.31481481481482
+      },
+      "uniform_dr": {
+        "ci95_pct_or_pp": [
+          51.93006067558602,
+          67.84513546798026
+        ],
+        "exact_share": "259/432",
+        "pct_or_pp": 59.95370370370371
+      },
+      "uniform_gate": {
+        "ci95_pct_or_pp": [
+          17.857142857142858,
+          27.508819488903114
+        ],
+        "exact_share": "163/720",
+        "pct_or_pp": 22.63888888888889
+      }
+    },
+    "2": {
+      "prefix_delta": {
+        "ci95_pct_or_pp": [
+          23.703703703703702,
+          41.843971631205676
+        ],
+        "exact_share": "44/135",
+        "pct_or_pp": 32.592592592592595
+      },
+      "prefix_dr": {
+        "ci95_pct_or_pp": [
+          56.2043795620438,
+          74.07407407407408
+        ],
+        "covered_tasks": 88,
+        "exact_share": "88/135",
+        "pct_or_pp": 65.18518518518519
+      },
+      "prefix_gate": {
+        "ci95_pct_or_pp": [
+          24.427480916030536,
+          40.84507042253521
+        ],
+        "covered_tasks": 44,
+        "exact_share": "44/135",
+        "pct_or_pp": 32.592592592592595
+      },
+      "prefix_minus_uniform_delta": {
+        "ci95_pct_or_pp": [
+          -7.5001477541371155,
+          6.510044220262886
+        ],
+        "exact_share": "-7/2025",
+        "pct_or_pp": -0.34567901234567905
+      },
+      "uniform_delta": {
+        "ci95_pct_or_pp": [
+          27.338103577288546,
+          38.964849000336024
+        ],
+        "exact_share": "667/2025",
+        "pct_or_pp": 32.93827160493827
+      },
+      "uniform_dr": {
+        "ci95_pct_or_pp": [
+          59.27005425967065,
+          75.66304561586448
+        ],
+        "exact_share": "5473/8100",
+        "pct_or_pp": 67.56790123456791
+      },
+      "uniform_gate": {
+        "ci95_pct_or_pp": [
+          27.89179104477612,
+          41.30326597744361
+        ],
+        "exact_share": "187/540",
+        "pct_or_pp": 34.629629629629626
+      }
+    },
+    "4": {
+      "prefix_delta": {
+        "ci95_pct_or_pp": [
+          16.438356164383563,
+          31.428571428571427
+        ],
+        "exact_share": "32/135",
+        "pct_or_pp": 23.703703703703706
+      },
+      "prefix_dr": {
+        "ci95_pct_or_pp": [
+          62.99212598425197,
+          80.43478260869566
+        ],
+        "covered_tasks": 97,
+        "exact_share": "97/135",
+        "pct_or_pp": 71.85185185185186
+      },
+      "prefix_gate": {
+        "ci95_pct_or_pp": [
+          38.93129770992366,
+          57.241379310344826
+        ],
+        "covered_tasks": 65,
+        "exact_share": "13/27",
+        "pct_or_pp": 48.148148148148145
+      },
+      "prefix_minus_uniform_delta": {
+        "ci95_pct_or_pp": [
+          -7.0799197381086065,
+          2.81178929765886
+        ],
+        "exact_share": "-5413/245700",
+        "pct_or_pp": -2.203093203093203
+      },
+      "uniform_delta": {
+        "ci95_pct_or_pp": [
+          20.034247448979592,
+          32.228733039384274
+        ],
+        "exact_share": "63653/245700",
+        "pct_or_pp": 25.90679690679691
+      },
+      "uniform_dr": {
+        "ci95_pct_or_pp": [
+          64.25633393964578,
+          80.2657473478902
+        ],
+        "exact_share": "659/910",
+        "pct_or_pp": 72.41758241758241
+      },
+      "uniform_gate": {
+        "ci95_pct_or_pp": [
+          38.377573742047424,
+          54.31853449992037
+        ],
+        "exact_share": "114277/245700",
+        "pct_or_pp": 46.51078551078551
+      }
+    },
+    "8": {
+      "prefix_delta": {
+        "ci95_pct_or_pp": [
+          13.768115942028986,
+          29.545454545454547
+        ],
+        "exact_share": "29/135",
+        "pct_or_pp": 21.48148148148148
+      },
+      "prefix_dr": {
+        "ci95_pct_or_pp": [
+          67.40700483091787,
+          83.33333333333333
+        ],
+        "covered_tasks": 102,
+        "exact_share": "34/45",
+        "pct_or_pp": 75.55555555555556
+      },
+      "prefix_gate": {
+        "ci95_pct_or_pp": [
+          44.44444444444444,
+          63.38028169014085
+        ],
+        "covered_tasks": 73,
+        "exact_share": "73/135",
+        "pct_or_pp": 54.074074074074076
+      },
+      "prefix_minus_uniform_delta": {
+        "ci95_pct_or_pp": [
+          -2.552459360767983,
+          6.14919145182302
+        ],
+        "exact_share": "14983/868725",
+        "pct_or_pp": 1.7247115024892803
+      },
+      "uniform_delta": {
+        "ci95_pct_or_pp": [
+          13.541947015099879,
+          26.55078738287693
+        ],
+        "exact_share": "171632/868725",
+        "pct_or_pp": 19.7567699789922
+      },
+      "uniform_dr": {
+        "ci95_pct_or_pp": [
+          67.83155575361458,
+          83.23360325412563
+        ],
+        "exact_share": "1315429/1737450",
+        "pct_or_pp": 75.7103225992115
+      },
+      "uniform_gate": {
+        "ci95_pct_or_pp": [
+          47.02843264141999,
+          64.29819058010546
+        ],
+        "exact_share": "64811/115830",
+        "pct_or_pp": 55.953552620219284
+      }
+    },
+    "16": {
+      "prefix_delta": {
+        "ci95_pct_or_pp": [
+          7.638888888888889,
+          22.55639097744361
+        ],
+        "exact_share": "4/27",
+        "pct_or_pp": 14.814814814814813
+      },
+      "prefix_dr": {
+        "ci95_pct_or_pp": [
+          70.63492063492063,
+          85.93941215034948
+        ],
+        "covered_tasks": 106,
+        "exact_share": "106/135",
+        "pct_or_pp": 78.51851851851852
+      },
+      "prefix_gate": {
+        "ci95_pct_or_pp": [
+          54.19847328244275,
+          72.51908396946565
+        ],
+        "covered_tasks": 86,
+        "exact_share": "86/135",
+        "pct_or_pp": 63.70370370370371
+      },
+      "prefix_minus_uniform_delta": {
+        "ci95_pct_or_pp": [
+          0.0,
+          0.0
+        ],
+        "exact_share": "0",
+        "pct_or_pp": 0.0
+      },
+      "uniform_delta": {
+        "ci95_pct_or_pp": [
+          7.638888888888889,
+          22.55639097744361
+        ],
+        "exact_share": "4/27",
+        "pct_or_pp": 14.814814814814813
+      },
+      "uniform_dr": {
+        "ci95_pct_or_pp": [
+          70.63492063492063,
+          85.93941215034948
+        ],
+        "exact_share": "106/135",
+        "pct_or_pp": 78.51851851851852
+      },
+      "uniform_gate": {
+        "ci95_pct_or_pp": [
+          54.19847328244275,
+          72.51908396946565
+        ],
+        "exact_share": "86/135",
+        "pct_or_pp": 63.70370370370371
+      }
+    }
+  },
+  "tasks": 135
+}
